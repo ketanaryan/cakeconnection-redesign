@@ -11,6 +11,7 @@ import { CakeArtRecipes } from './components/CakeArtRecipes';
 import { ReviewsSection } from './components/ReviewsSection';
 import { CakeArtInstagram } from './components/CakeArtInstagram';
 import { CakeArtFooter } from './components/CakeArtFooter';
+import { LiveOrderToast } from './components/LiveOrderToast';
 import { QuickViewModal } from './components/QuickViewModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CAKE_PRODUCTS } from './data/mockData';
@@ -141,7 +142,7 @@ export const App: React.FC = () => {
       <main className="overflow-x-hidden w-full max-w-full">
         {/* 2. Hero Section: Slider Revolution Style */}
         <CakeArtHero
-          featuredCake={CAKE_PRODUCTS[0]}
+          featuredCakes={CAKE_PRODUCTS}
           onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
           onOpenStudio={scrollToStudio}
         />
@@ -201,6 +202,8 @@ export const App: React.FC = () => {
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
       />
+      {/* Live Social Proof Order Notification */}
+      <LiveOrderToast />
     </div>
   );
 };

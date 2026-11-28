@@ -23,19 +23,91 @@
   }
 }
 
-/* Cake Art Theme Boutique Card Styles */
+/* Subtle Artisanal Parchment Texture Overlay */
+.bg-parchment {
+  background-color: #FDFBF7;
+  background-image: radial-gradient(#E8DCD5 0.75px, transparent 0.75px), radial-gradient(#F5EFEB 0.75px, #FDFBF7 0.75px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+/* Gold Foil Stamping */
+.gold-foil {
+  background: linear-gradient(135deg, #D4AF37 0%, #FFDF73 50%, #AA771C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-foil-bg {
+  background: linear-gradient(135deg, #D4AF37 0%, #FFDF73 50%, #AA771C 100%);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+/* Cake Art Luxury Card with Double Bezel */
 .cakeart-card {
   background: #FFFFFF;
   border: 1px solid #EFEAE4;
-  border-radius: 1.25rem;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px -2px rgba(43, 37, 35, 0.05);
+  border-radius: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(43, 37, 35, 0.04), 0 1px 3px rgba(43, 37, 35, 0.02);
+  position: relative;
 }
 
 .cakeart-card:hover {
   border-color: #F6C5C0;
-  box-shadow: 0 16px 32px -4px rgba(232, 108, 96, 0.12), 0 4px 12px -2px rgba(43, 37, 35, 0.06);
-  transform: translateY(-3px);
+  box-shadow: 0 20px 40px -4px rgba(232, 108, 96, 0.15), 0 8px 16px -2px rgba(43, 37, 35, 0.04);
+  transform: translateY(-4px);
+}
+
+/* Gentle Levitation Floating Animation */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Rotating Seal Animation */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 20s linear infinite;
+}
+
+/* Shimmer Light Sweep */
+@keyframes lightSweep {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
+
+.shimmer-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-hover::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+}
+
+.shimmer-hover:hover::after {
+  animation: lightSweep 1.2s ease-in-out;
 }
 
 /* Custom Scrollbar for Cake Art */
@@ -51,9 +123,4 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #E86C60;
-}
-
-/* Sweet Decorative Wave & Fluted Ribbons */
-.fluted-border {
-  border-bottom: 2px dashed #E8DCD5;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles } from 'lucide-react';
+import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles, Check } from 'lucide-react';
 import { CakeProduct } from '../types';
 
 interface CakeArtShopProps {
@@ -58,7 +58,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="font-script text-2xl text-[#E86C60] block mb-1">
+          <span className="font-script text-3xl text-[#E86C60] block mb-1">
             Our Sweet Creations
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#2B2523] tracking-tight">
@@ -78,7 +78,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
               onClick={() => onSelectCategory(cat.id)}
               className={`px-5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all ${
                 activeCategory === cat.id
-                  ? 'bg-[#E86C60] text-white shadow-[0_4px_12px_rgba(232,108,96,0.3)]'
+                  ? 'bg-[#E86C60] text-white shadow-[0_4px_15px_rgba(232,108,96,0.35)]'
                   : 'bg-[#FDFBF7] text-[#5E524D] hover:text-[#2B2523] hover:bg-[#F5EFEB] border border-[#EFEAE4]'
               }`}
             >
@@ -166,6 +166,18 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
                       {cake.description}
                     </p>
 
+                    {/* Flavor Notes Pills */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {cake.flavors.map((fl) => (
+                        <span
+                          key={fl}
+                          className="px-2 py-0.5 rounded-md bg-[#FDFBF7] border border-[#EFEAE4] text-[10px] text-[#5E524D] font-medium"
+                        >
+                          {fl}
+                        </span>
+                      ))}
+                    </div>
+
                     {/* Weight Selection Buttons */}
                     <div>
                       <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold block mb-1.5">
@@ -178,7 +190,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
                             onClick={() => handleWeightChange(cake.id, w.weight)}
                             className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
                               currentWeight === w.weight
-                                ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] font-bold'
+                                ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] font-bold shadow-xs'
                                 : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
                             }`}
                           >
@@ -206,7 +218,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSelectProduct(cake)}
-                      className="p-2 rounded-full border border-[#EFEAE4] bg-white text-stone-600 hover:text-[#E86C60] hover:border-[#F6C5C0] text-xs transition-colors"
+                      className="p-2.5 rounded-full border border-[#EFEAE4] bg-white text-stone-600 hover:text-[#E86C60] hover:border-[#F6C5C0] text-xs transition-colors"
                       title="View Details"
                     >
                       <Eye className="w-4 h-4" />
@@ -214,7 +226,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
 
                     <button
                       onClick={() => onAddToCart(cake, currentWeight)}
-                      className="px-4 py-2 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+                      className="shimmer-hover px-4 py-2.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>Order</span>

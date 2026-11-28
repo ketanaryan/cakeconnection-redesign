@@ -1,11 +1,13 @@
 import React from 'react';
-import { ShieldCheck, Heart, Sparkles, Award, Check } from 'lucide-react';
+import { ShieldCheck, Heart, Sparkles, Award, Check, X } from 'lucide-react';
 
 export const CakeArtAbout: React.FC = () => {
   return (
     <section id="about" className="py-20 md:py-28 bg-[#FDFBF7] border-b border-[#EFEAE4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        
+        {/* Main 2-Column Story */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-20">
           
           {/* Left Column: Framed Photography & Baker Artistry */}
           <div className="lg:col-span-6 relative">
@@ -22,7 +24,7 @@ export const CakeArtAbout: React.FC = () => {
                 </div>
               </div>
 
-              {/* Inset Secondary Image (Cake Decoration Detail) */}
+              {/* Inset Secondary Image */}
               <div className="hidden sm:block absolute -bottom-8 -right-8 w-48 h-48 rounded-2xl p-2 bg-white border-2 border-[#EFEAE4] shadow-2xl">
                 <div className="w-full h-full rounded-xl overflow-hidden">
                   <img
@@ -64,7 +66,7 @@ export const CakeArtAbout: React.FC = () => {
 
             {/* 3 Pillars List */}
             <div className="space-y-4 mb-8 w-full">
-              <div className="flex items-start gap-3.5 p-3 rounded-xl bg-white border border-[#EFEAE4]">
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-[#EFEAE4] shadow-xs">
                 <div className="w-8 h-8 rounded-full bg-[#EBF7EE] text-[#2E7D32] flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-4 h-4 font-bold" />
                 </div>
@@ -74,7 +76,7 @@ export const CakeArtAbout: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5 p-3 rounded-xl bg-white border border-[#EFEAE4]">
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-[#EFEAE4] shadow-xs">
                 <div className="w-8 h-8 rounded-full bg-[#FDF2F0] text-[#E86C60] flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-4 h-4 font-bold" />
                 </div>
@@ -84,7 +86,7 @@ export const CakeArtAbout: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5 p-3 rounded-xl bg-white border border-[#EFEAE4]">
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-[#EFEAE4] shadow-xs">
                 <div className="w-8 h-8 rounded-full bg-[#FFF2DE] text-[#C68B59] flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-4 h-4 font-bold" />
                 </div>
@@ -108,6 +110,103 @@ export const CakeArtAbout: React.FC = () => {
           </div>
 
         </div>
+
+        {/* The Artisan Standard Comparison Matrix (Awwwards-Tier Upgrade) */}
+        <div className="p-8 sm:p-12 rounded-3xl bg-white border-2 border-[#EFEAE4] shadow-xl">
+          <div className="text-center max-w-xl mx-auto mb-10">
+            <span className="font-script text-2xl text-[#E86C60] block mb-1">
+              The Purity Benchmark
+            </span>
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B2523]">
+              Cake Connection vs Commercial Bakeries
+            </h3>
+            <p className="text-xs text-[#5E524D] mt-2">
+              Why Vadodara&apos;s families have trusted us for over 1,200+ milestone celebrations.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b-2 border-[#EFEAE4]">
+                  <th className="py-4 px-4 font-serif font-bold text-[#2B2523] text-sm sm:text-base">Artisanal Pillar</th>
+                  <th className="py-4 px-4 font-serif font-bold text-[#E86C60] text-sm sm:text-base bg-[#FDF2F0] rounded-t-xl">
+                    Cake Connection Standard
+                  </th>
+                  <th className="py-4 px-4 font-serif font-bold text-stone-500 text-sm sm:text-base">
+                    Ordinary Commercial Bakeries
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EFEAE4]">
+                <tr>
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Vegetarian Integrity</td>
+                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>100% Dedicated Eggless Facility</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-stone-500">
+                    <div className="flex items-center gap-2">
+                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>Shared pans & egg cross-contamination</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Baking Freshness</td>
+                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Live baked only upon your order</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-stone-500">
+                    <div className="flex items-center gap-2">
+                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>Pre-baked frozen sponges stored for days</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Chocolate Quality</td>
+                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>54% Callebaut Belgian Cocoa Butter</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-stone-500">
+                    <div className="flex items-center gap-2">
+                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>Hydrogenated compound fats & palm oil</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Delivery Logistics</td>
+                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>4°C Chilled Refrigerated Cold-Vans</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-stone-500">
+                    <div className="flex items-center gap-2">
+                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>Standard bike footboards in summer heat</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
     </section>
   );
