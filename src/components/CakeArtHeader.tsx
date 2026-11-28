@@ -31,52 +31,74 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
   return (
     <header className="w-full z-40 relative">
       {/* 1. Cake Art Top Utility Bar */}
-      <div className="bg-[#231E1C] text-[#EFEAE4] text-[11px] py-2 px-4 sm:px-8 border-b border-[#382F2C]">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div className="bg-[#231E1C] text-[#EFEAE4] text-[11px] py-1.5 sm:py-2 px-3 sm:px-8 border-b border-[#382F2C]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           
-          {/* Left Contact & Hours */}
-          <div className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-start">
+          {/* Mobile Single Row (Left Call, Right Express Active) */}
+          <div className="flex sm:hidden items-center justify-between w-full text-[11px]">
             <a
               href="tel:+917203824012"
-              className="flex items-center gap-1.5 hover:text-[#E86C60] transition-colors"
+              className="flex items-center gap-1.5 text-white font-semibold hover:text-[#E86C60] transition-colors"
             >
-              <Phone className="w-3.5 h-3.5 text-[#E86C60]" />
-              <span className="font-medium tracking-wide">+91 72038 24012</span>
+              <Phone className="w-3 h-3 text-[#E86C60]" />
+              <span>+91 72038 24012</span>
             </a>
-            <span className="hidden md:inline text-stone-600">✦</span>
-            <a
-              href="mailto:order.cakeconnection@gmail.com"
-              className="hidden md:flex items-center gap-1.5 hover:text-[#E86C60] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#E86C60]" />
-              <span>order.cakeconnection@gmail.com</span>
-            </a>
-            <span className="hidden sm:inline text-stone-600">✦</span>
-            <div className="hidden sm:flex items-center gap-1.5 text-stone-300">
-              <Clock className="w-3.5 h-3.5 text-[#E86C60]" />
-              <span>Daily Live Baking: 09:00 AM – 12:30 AM</span>
-            </div>
-          </div>
 
-          {/* Right Live Express & WhatsApp Link */}
-          <div className="flex items-center gap-3">
             <button
               onClick={onOpenDelivery}
-              className="flex items-center gap-1.5 text-emerald-400 font-semibold hover:text-emerald-300 transition-colors"
+              className="flex items-center gap-1 text-emerald-400 font-bold hover:text-emerald-300 transition-colors"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Vadodara 90m Express Active</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Vadodara 90m Express</span>
             </button>
-            <span className="text-stone-600">✦</span>
-            <a
-              href="https://wa.me/917203824012?text=Hello%20Cake%20Connection,%20I%20would%20like%20to%20order%20a%20fresh%20cake"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1.5 text-[#E86C60] hover:text-white font-bold transition-colors"
-            >
-              <Send className="w-3 h-3" />
-              <span>Fast WhatsApp Order</span>
-            </a>
+          </div>
+
+          {/* Tablet & Desktop Full Row */}
+          <div className="hidden sm:flex items-center justify-between w-full">
+            {/* Left Contact & Hours */}
+            <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
+              <a
+                href="tel:+917203824012"
+                className="flex items-center gap-1.5 hover:text-[#E86C60] transition-colors font-medium"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#E86C60]" />
+                <span>+91 72038 24012</span>
+              </a>
+              <span className="hidden md:inline text-stone-600">✦</span>
+              <a
+                href="mailto:order.cakeconnection@gmail.com"
+                className="hidden md:flex items-center gap-1.5 hover:text-[#E86C60] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#E86C60]" />
+                <span>order.cakeconnection@gmail.com</span>
+              </a>
+              <span className="text-stone-600">✦</span>
+              <div className="flex items-center gap-1.5 text-stone-300">
+                <Clock className="w-3.5 h-3.5 text-[#E86C60]" />
+                <span>Daily Live Baking: 09:00 AM – 12:30 AM</span>
+              </div>
+            </div>
+
+            {/* Right Live Express & WhatsApp Link */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={onOpenDelivery}
+                className="flex items-center gap-1.5 text-emerald-400 font-semibold hover:text-emerald-300 transition-colors"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Vadodara 90m Express Active</span>
+              </button>
+              <span className="text-stone-600">✦</span>
+              <a
+                href="https://wa.me/917203824012?text=Hello%20Cake%20Connection,%20I%20would%20like%20to%20order%20a%20fresh%20cake"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 text-[#E86C60] hover:text-white font-bold transition-colors"
+              >
+                <Send className="w-3 h-3" />
+                <span>Fast WhatsApp Order</span>
+              </a>
+            </div>
           </div>
 
         </div>
@@ -86,23 +108,23 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
       <div
         className={`w-full transition-all duration-300 ${
           scrolled
-            ? 'fixed top-0 left-0 right-0 bg-[#FFFFFF]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(43,37,35,0.06)] border-b border-[#EFEAE4] py-3 z-50'
-            : 'relative bg-[#FFFFFF] py-4 border-b border-[#EFEAE4]'
+            ? 'fixed top-0 left-0 right-0 bg-[#FFFFFF]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(43,37,35,0.06)] border-b border-[#EFEAE4] py-2.5 sm:py-3 z-50'
+            : 'relative bg-[#FFFFFF] py-2.5 sm:py-4 border-b border-[#EFEAE4]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex items-center justify-between">
           
           {/* Logo & Brand Identity (Cake Art Crest) */}
-          <a href="#" className="flex items-center gap-2 sm:gap-3 group mr-2 sm:mr-4 xl:mr-8 min-w-0">
-            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-[#FDF2F0] via-white to-[#FCEBE9] border border-[#F6C5C0] flex items-center justify-center text-[#E86C60] shadow-sm group-hover:scale-105 transition-transform shrink-0">
-              <span className="font-serif text-xl sm:text-2xl font-bold">C</span>
+          <a href="#" className="flex items-center gap-2 group mr-1 sm:mr-4 xl:mr-8 min-w-0">
+            <div className="relative w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-[#FDF2F0] via-white to-[#FCEBE9] border border-[#F6C5C0] flex items-center justify-center text-[#E86C60] shadow-sm group-hover:scale-105 transition-transform shrink-0">
+              <span className="font-serif text-lg sm:text-2xl font-bold">C</span>
               <div className="absolute -inset-1 rounded-full border border-dashed border-[#E86C60]/30 animate-spin-slow pointer-events-none" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-serif text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-[#2B2523] group-hover:text-[#E86C60] transition-colors leading-none truncate">
                 Cake Connection
               </span>
-              <span className="font-script text-xs sm:text-sm text-[#E86C60] tracking-wide mt-0.5 sm:mt-1 truncate hidden sm:block">
+              <span className="font-script text-xs sm:text-sm text-[#E86C60] tracking-wide mt-0.5 sm:mt-1 truncate hidden md:block">
                 Handmade 100% Eggless Cake Art
               </span>
             </div>
@@ -145,7 +167,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
           </nav>
 
           {/* Right Action Utilities (Veg Seal, Cart Trigger) */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Pure Vegetarian Certified Seal */}
             <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF7EE] text-[#2E7D32] border border-[#C8E6C9] text-xs font-bold shadow-xs shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-[#2E7D32]" />
@@ -156,7 +178,8 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
             {/* Shopping Cart Pill */}
             <button
               onClick={onOpenCart}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#FDF2F0] hover:bg-[#FCEBE9] text-[#E86C60] border border-[#F6C5C0] font-bold text-xs transition-all shadow-sm group active:scale-95 shrink-0"
+              className="flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-full bg-[#FDF2F0] hover:bg-[#FCEBE9] text-[#E86C60] border border-[#F6C5C0] font-bold text-xs transition-all shadow-xs group active:scale-95 shrink-0"
+              aria-label="Shopping Cart"
             >
               <div className="relative">
                 <ShoppingBag className="w-4 h-4 text-[#E86C60] group-hover:scale-110 transition-transform" />
@@ -166,7 +189,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
                   </span>
                 )}
               </div>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#2B2523]">
+              <span className="font-mono text-xs sm:text-sm font-bold text-[#2B2523] hidden xs:inline">
                 ₹{cartSubtotal}
               </span>
             </button>
@@ -174,10 +197,10 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-stone-100 text-stone-700 hover:text-stone-950 transition-colors shrink-0"
+              className="lg:hidden p-1.5 sm:p-2 rounded-xl bg-stone-100 text-stone-700 hover:text-stone-950 transition-colors shrink-0"
               aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
 
