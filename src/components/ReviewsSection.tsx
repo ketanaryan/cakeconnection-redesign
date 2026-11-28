@@ -46,12 +46,12 @@ export const ReviewsSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#EFEAE4] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#EFEAE4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="font-serif font-bold text-sm text-[#2B2523]">{rev.author}</h4>
                   <p className="text-[11px] text-[#5E524D]">{rev.location} • <span className="text-[#E86C60] font-semibold">{rev.occasion}</span></p>
                 </div>
-                <div className="text-[10px] text-stone-400 text-right">
+                <div className="text-[10px] text-stone-400 text-left sm:text-right">
                   <span className="font-semibold text-[#2B2523] block">{rev.cakeName}</span>
                   <span className="text-stone-400">{rev.date}</span>
                 </div>

@@ -51,8 +51,8 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
               <Mail className="w-3.5 h-3.5 text-[#E86C60]" />
               <span>order.cakeconnection@gmail.com</span>
             </a>
-            <span className="hidden md:inline text-stone-600">✦</span>
-            <div className="flex items-center gap-1.5 text-stone-300">
+            <span className="hidden sm:inline text-stone-600">✦</span>
+            <div className="hidden sm:flex items-center gap-1.5 text-stone-300">
               <Clock className="w-3.5 h-3.5 text-[#E86C60]" />
               <span>Daily Live Baking: 09:00 AM – 12:30 AM</span>
             </div>
@@ -93,16 +93,16 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between">
           
           {/* Logo & Brand Identity (Cake Art Crest) */}
-          <a href="#" className="flex items-center gap-3 group mr-4 xl:mr-8 shrink-0">
-            <div className="relative w-12 h-12 rounded-full bg-gradient-to-tr from-[#FDF2F0] via-white to-[#FCEBE9] border border-[#F6C5C0] flex items-center justify-center text-[#E86C60] shadow-sm group-hover:scale-105 transition-transform">
-              <span className="font-serif text-2xl font-bold">C</span>
+          <a href="#" className="flex items-center gap-2 sm:gap-3 group mr-2 sm:mr-4 xl:mr-8 min-w-0">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-[#FDF2F0] via-white to-[#FCEBE9] border border-[#F6C5C0] flex items-center justify-center text-[#E86C60] shadow-sm group-hover:scale-105 transition-transform shrink-0">
+              <span className="font-serif text-xl sm:text-2xl font-bold">C</span>
               <div className="absolute -inset-1 rounded-full border border-dashed border-[#E86C60]/30 animate-spin-slow pointer-events-none" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#2B2523] group-hover:text-[#E86C60] transition-colors leading-none">
+            <div className="flex flex-col min-w-0">
+              <span className="font-serif text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-[#2B2523] group-hover:text-[#E86C60] transition-colors leading-none truncate">
                 Cake Connection
               </span>
-              <span className="font-script text-sm text-[#E86C60] tracking-wide mt-1">
+              <span className="font-script text-xs sm:text-sm text-[#E86C60] tracking-wide mt-0.5 sm:mt-1 truncate hidden sm:block">
                 Handmade 100% Eggless Cake Art
               </span>
             </div>
@@ -145,7 +145,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
           </nav>
 
           {/* Right Action Utilities (Veg Seal, Cart Trigger) */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Pure Vegetarian Certified Seal */}
             <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF7EE] text-[#2E7D32] border border-[#C8E6C9] text-xs font-bold shadow-xs shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-[#2E7D32]" />
@@ -156,7 +156,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
             {/* Shopping Cart Pill */}
             <button
               onClick={onOpenCart}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#FDF2F0] hover:bg-[#FCEBE9] text-[#E86C60] border border-[#F6C5C0] font-bold text-xs transition-all shadow-sm group active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#FDF2F0] hover:bg-[#FCEBE9] text-[#E86C60] border border-[#F6C5C0] font-bold text-xs transition-all shadow-sm group active:scale-95 shrink-0"
             >
               <div className="relative">
                 <ShoppingBag className="w-4 h-4 text-[#E86C60] group-hover:scale-110 transition-transform" />
@@ -166,7 +166,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
                   </span>
                 )}
               </div>
-              <span className="font-mono text-sm font-bold text-[#2B2523]">
+              <span className="font-mono text-xs sm:text-sm font-bold text-[#2B2523]">
                 ₹{cartSubtotal}
               </span>
             </button>
@@ -174,10 +174,10 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-stone-100 text-stone-700 hover:text-stone-950 transition-colors"
+              className="lg:hidden p-2 rounded-xl bg-stone-100 text-stone-700 hover:text-stone-950 transition-colors shrink-0"
               aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
           </div>
 

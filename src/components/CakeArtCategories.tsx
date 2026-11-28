@@ -60,7 +60,7 @@ export const CakeArtCategories: React.FC<CakeArtCategoriesProps> = ({ onSelectCa
               key={cat.id}
               href="#shop"
               onClick={() => onSelectCategory(cat.id)}
-              className="flex flex-col items-center text-center group cursor-pointer"
+              className="flex flex-col items-center text-center group cursor-pointer last:col-span-2 sm:last:col-span-1"
             >
               {/* Circular Framed Photo */}
               <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 border-2 border-dashed border-[#E8DCD5] group-hover:border-[#E86C60] transition-colors mb-4">

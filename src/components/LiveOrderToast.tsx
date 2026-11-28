@@ -49,7 +49,7 @@ export const LiveOrderToast: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
           transition={{ type: 'spring', damping: 20, stiffness: 200 }}
-          className="fixed bottom-5 left-4 right-4 sm:right-auto sm:left-6 z-40 sm:max-w-sm bg-white/95 backdrop-blur-md border border-[#EFEAE4] rounded-2xl p-3.5 shadow-[0_12px_30px_rgba(43,37,35,0.12)] flex items-center gap-3 text-xs text-[#2B2523]"
+          className="hidden sm:flex fixed bottom-5 left-6 z-40 max-w-sm bg-white/95 backdrop-blur-md border border-[#EFEAE4] rounded-2xl p-3.5 shadow-[0_12px_30px_rgba(43,37,35,0.12)] items-center gap-3 text-xs text-[#2B2523]"
         >
           <div className="w-9 h-9 rounded-full bg-[#EBF7EE] text-[#2E7D32] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />

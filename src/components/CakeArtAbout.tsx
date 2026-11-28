@@ -112,8 +112,8 @@ export const CakeArtAbout: React.FC = () => {
         </div>
 
         {/* The Artisan Standard Comparison Matrix (Awwwards-Tier Upgrade) */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-white border-2 border-[#EFEAE4] shadow-xl">
-          <div className="text-center max-w-xl mx-auto mb-10">
+        <div className="p-4 sm:p-8 md:p-12 rounded-3xl bg-white border-2 border-[#EFEAE4] shadow-xl">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
             <span className="font-script text-2xl text-[#E86C60] block mb-1">
               The Purity Benchmark
             </span>
@@ -125,8 +125,12 @@ export const CakeArtAbout: React.FC = () => {
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+          <div className="text-[11px] text-[#E86C60] font-medium text-right sm:hidden mb-2">
+            ← Swipe horizontally to compare →
+          </div>
+
+          <div className="overflow-x-auto -mx-2 sm:mx-0">
+            <table className="w-full min-w-[520px] text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b-2 border-[#EFEAE4]">
                   <th className="py-4 px-4 font-serif font-bold text-[#2B2523] text-sm sm:text-base">Artisanal Pillar</th>

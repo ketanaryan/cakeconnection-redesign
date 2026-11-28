@@ -177,18 +177,18 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
               </div>
 
               {/* Price and Action Bar */}
-              <div className="w-full pt-4 mt-4 border-t border-[#EFEAE4] flex items-center justify-between">
-                <div>
+              <div className="w-full pt-4 mt-4 border-t border-[#EFEAE4] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="flex items-center justify-between sm:block">
                   <span className="text-[10px] text-stone-500 uppercase tracking-wider block">Estimated Price</span>
                   <span className="text-2xl font-bold font-serif text-[#2B2523]">₹{totalPrice}</span>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow"
+                    className="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
@@ -196,7 +196,7 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
 
                   <button
                     onClick={handleOrder}
-                    className="px-5 py-2.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                    className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Add to Cart</span>
@@ -211,11 +211,11 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
           <div className="lg:col-span-7 flex flex-col gap-6">
             
             {/* Step 1: Silhouette & Tiers */}
-            <div className="cakeart-card p-6 bg-white">
+            <div className="cakeart-card p-4 sm:p-6 bg-white">
               <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-3 block">
                 1. Select Silhouette & Tiers
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {[
                   { id: 'single', label: 'Single Tier Classic', desc: 'Standard Round (₹850)' },
                   { id: 'double', label: 'Double Tier Grand', desc: 'Tiered Majestic (₹1750)' },

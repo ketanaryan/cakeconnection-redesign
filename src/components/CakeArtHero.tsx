@@ -119,12 +119,12 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             <div className="relative mx-auto max-w-[440px]">
               
               {/* Interactive Flavor Switcher Tabs */}
-              <div className="flex items-center justify-between mb-3 px-2">
-                <span className="text-[11px] font-bold text-[#E86C60] uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  Taste Tasting Reel
+              <div className="flex items-center justify-between mb-3 px-1 sm:px-2">
+                <span className="text-[10px] sm:text-[11px] font-bold text-[#E86C60] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+                  <Sparkles className="w-3 h-3 shrink-0" />
+                  <span><span className="hidden sm:inline">Taste </span>Tasting Reel</span>
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1 sm:gap-1.5 shrink-0">
                   {featuredCakes.slice(0, 3).map((cake, idx) => (
                     <button
                       key={cake.id}
@@ -204,8 +204,8 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
               </div>
 
               {/* Floating Handcrafted Stamp Badge */}
-              <div className="absolute -bottom-6 -left-3 sm:-left-6 bg-[#FFFFFF] p-3 rounded-2xl shadow-xl border border-[#EFEAE4] flex items-center gap-2.5 z-20">
-                <div className="w-9 h-9 rounded-full bg-[#FDF2F0] text-[#E86C60] flex items-center justify-center font-serif text-base font-bold shadow-xs">
+              <div className="absolute -bottom-5 left-3 sm:-left-6 bg-[#FFFFFF] p-2.5 sm:p-3 rounded-2xl shadow-xl border border-[#EFEAE4] flex items-center gap-2.5 z-20">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FDF2F0] text-[#E86C60] flex items-center justify-center font-serif text-sm sm:text-base font-bold shadow-xs">
                   CC
                 </div>
                 <div>
