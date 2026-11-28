@@ -1,0 +1,233 @@
+import React, { useState } from 'react';
+import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles } from 'lucide-react';
+import { CakeProduct } from '../types';
+
+interface CakeArtShopProps {
+  products: CakeProduct[];
+  activeCategory: string;
+  onSelectCategory: (category: string) => void;
+  onSelectProduct: (cake: CakeProduct) => void;
+  onAddToCart: (cake: CakeProduct, weight: string) => void;
+}
+
+export const CakeArtShop: React.FC<CakeArtShopProps> = ({
+  products,
+  activeCategory,
+  onSelectCategory,
+  onSelectProduct,
+  onAddToCart,
+}) => {
+  const [selectedWeights, setSelectedWeights] = useState<Record<string, string>>({});
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+
+  const categories = [
+    { id: 'all', label: 'All Cake Art' },
+    { id: 'birthday', label: 'Birthday Specials' },
+    { id: 'wedding', label: 'Wedding Tiers' },
+    { id: 'truffle', label: 'Belgian Truffles' },
+    { id: 'cheesecake', label: 'Cheesecakes' },
+    { id: 'cupcakes', label: 'Cupcakes & Bites' },
+  ];
+
+  const filteredProducts =
+    activeCategory === 'all'
+      ? products
+      : products.filter((p) => p.category === activeCategory);
+
+  const getWeightForProduct = (cake: CakeProduct) => {
+    return selectedWeights[cake.id] || cake.weights[0].weight;
+  };
+
+  const getPriceForProduct = (cake: CakeProduct) => {
+    const w = getWeightForProduct(cake);
+    const weightObj = cake.weights.find((item) => item.weight === w) || cake.weights[0];
+    return Math.round(cake.basePrice * weightObj.priceMultiplier);
+  };
+
+  const handleWeightChange = (cakeId: string, weightStr: string) => {
+    setSelectedWeights((prev) => ({ ...prev, [cakeId]: weightStr }));
+  };
+
+  const toggleFavorite = (cakeId: string) => {
+    setFavorites((prev) => ({ ...prev, [cakeId]: !prev[cakeId] }));
+  };
+
+  return (
+    <section id="shop" className="py-20 md:py-28 bg-[#FFFFFF] border-b border-[#EFEAE4]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="font-script text-2xl text-[#E86C60] block mb-1">
+            Our Sweet Creations
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#2B2523] tracking-tight">
+            The Cake Art Shop
+          </h2>
+          <p className="text-sm text-[#5E524D] mt-3">
+            Handcrafted 100% eggless cakes baked freshly in Vadodara upon order. Available in express 90-minute and midnight delivery slots.
+          </p>
+          <div className="w-16 h-0.5 bg-[#E86C60] mx-auto mt-4" />
+        </div>
+
+        {/* Filter Tabs (Classic Cake Art Tab Bar) */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => onSelectCategory(cat.id)}
+              className={`px-5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all ${
+                activeCategory === cat.id
+                  ? 'bg-[#E86C60] text-white shadow-[0_4px_12px_rgba(232,108,96,0.3)]'
+                  : 'bg-[#FDFBF7] text-[#5E524D] hover:text-[#2B2523] hover:bg-[#F5EFEB] border border-[#EFEAE4]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Products Grid (Classic Cake Art 3-Column WooCommerce Grid) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredProducts.map((cake) => {
+            const currentWeight = getWeightForProduct(cake);
+            const currentPrice = getPriceForProduct(cake);
+            const isFav = favorites[cake.id];
+
+            return (
+              <div
+                key={cake.id}
+                className="cakeart-card flex flex-col justify-between overflow-hidden group"
+              >
+                <div>
+                  {/* Product Thumbnail with Hover Zoom */}
+                  <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
+                    <img
+                      src={cake.image}
+                      alt={cake.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+
+                    {/* Veg Symbol & Badges */}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      <span className="w-5 h-5 rounded-md bg-white/95 border border-emerald-500/40 shadow-sm flex items-center justify-center">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+                      </span>
+
+                      {cake.isBestseller && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#E86C60] text-white text-[10px] font-bold shadow-sm flex items-center gap-1">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          Bestseller
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Top Right Buttons (Heart, Quick View) */}
+                    <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => toggleFavorite(cake.id)}
+                        className="w-8 h-8 rounded-full bg-white/90 text-stone-700 hover:text-rose-500 shadow-sm flex items-center justify-center transition-colors"
+                        aria-label="Wishlist"
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                      <button
+                        onClick={() => onSelectProduct(cake)}
+                        className="w-8 h-8 rounded-full bg-white/90 text-stone-700 hover:text-[#E86C60] shadow-sm flex items-center justify-center transition-colors"
+                        aria-label="Quick View Details"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Prep Time pill */}
+                    <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-semibold text-stone-800 flex items-center gap-1 shadow-sm">
+                      <Clock className="w-3 h-3 text-[#E86C60]" />
+                      <span>{cake.prepTime}</span>
+                    </div>
+
+                    {/* Rating pill */}
+                    <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-md text-[10px] font-bold text-stone-800 flex items-center gap-1 shadow-sm">
+                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                      <span>{cake.rating}</span>
+                      <span className="text-stone-500 font-normal">({cake.reviewsCount})</span>
+                    </div>
+                  </div>
+
+                  {/* Cake Information */}
+                  <div className="p-5">
+                    <h3 className="font-serif text-lg font-bold text-[#2B2523] group-hover:text-[#E86C60] transition-colors mb-1">
+                      {cake.name}
+                    </h3>
+                    <p className="text-xs text-[#E86C60] font-medium line-clamp-1 mb-2">
+                      {cake.tagline}
+                    </p>
+                    <p className="text-xs text-[#5E524D] leading-relaxed line-clamp-2 mb-4">
+                      {cake.description}
+                    </p>
+
+                    {/* Weight Selection Buttons */}
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold block mb-1.5">
+                        Select Portion Size
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cake.weights.map((w) => (
+                          <button
+                            key={w.weight}
+                            onClick={() => handleWeightChange(cake.id, w.weight)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
+                              currentWeight === w.weight
+                                ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] font-bold'
+                                : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
+                            }`}
+                          >
+                            {w.weight.split(' ')[0]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Bottom: Price & Add To Cart Button */}
+                <div className="p-5 pt-3 border-t border-[#EFEAE4] flex items-center justify-between bg-[#FDFBF7]/50">
+                  <div>
+                    {cake.originalPrice && (
+                      <span className="text-[11px] text-stone-400 line-through mr-1.5">
+                        ₹{Math.round(cake.originalPrice * (cake.weights.find(w => w.weight === currentWeight)?.priceMultiplier || 1))}
+                      </span>
+                    )}
+                    <span className="font-serif text-xl font-bold text-[#2B2523]">
+                      ₹{currentPrice}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => onSelectProduct(cake)}
+                      className="p-2 rounded-full border border-[#EFEAE4] bg-white text-stone-600 hover:text-[#E86C60] hover:border-[#F6C5C0] text-xs transition-colors"
+                      title="View Details"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      onClick={() => onAddToCart(cake, currentWeight)}
+                      className="px-4 py-2 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+                    >
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>Order</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            );
+          })}
+        </div>
+
+      </div>
+    </section>
+  );
+};

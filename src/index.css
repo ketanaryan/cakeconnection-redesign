@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-script: 'Great Vibes', cursive;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FDFBF7;
+    color: #2B2523;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-serif-title {
+    font-family: var(--font-serif);
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+  }
+}
+
+/* Cake Art Theme Boutique Card Styles */
+.cakeart-card {
+  background: #FFFFFF;
+  border: 1px solid #EFEAE4;
+  border-radius: 1.25rem;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(43, 37, 35, 0.05);
+}
+
+.cakeart-card:hover {
+  border-color: #F6C5C0;
+  box-shadow: 0 16px 32px -4px rgba(232, 108, 96, 0.12), 0 4px 12px -2px rgba(43, 37, 35, 0.06);
+  transform: translateY(-3px);
+}
+
+/* Custom Scrollbar for Cake Art */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FDFBF7;
+}
+::-webkit-scrollbar-thumb {
+  background: #E8DCD5;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E86C60;
+}
+
+/* Sweet Decorative Wave & Fluted Ribbons */
+.fluted-border {
+  border-bottom: 2px dashed #E8DCD5;
+}
