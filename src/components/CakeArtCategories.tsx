@@ -78,10 +78,10 @@ export const CakeArtCategories: React.FC<CakeArtCategoriesProps> = ({ onSelectCa
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: idx * 0.05, ease: 'easeOut' }}
-              className="group relative w-[calc(50%-10px)] sm:w-[215px] lg:w-[224px] rounded-2xl bg-[#FFFFFF] border border-[#EFEAE4] hover:border-[#E5B97A] p-2.5 shadow-[0_8px_24px_rgba(43,37,35,0.04)] hover:shadow-[0_18px_38px_rgba(43,37,35,0.10)] hover:-translate-y-1.5 transition-all duration-300 ease-out flex flex-col cursor-pointer"
+              className="group relative w-full sm:w-[218px] lg:w-[224px] rounded-2xl bg-[#FFFFFF] border border-[#EFEAE4] hover:border-[#E5B97A] p-2.5 shadow-[0_8px_24px_rgba(43,37,35,0.04)] hover:shadow-[0_18px_38px_rgba(43,37,35,0.10)] hover:-translate-y-1.5 transition-all duration-300 ease-out flex flex-col cursor-pointer"
             >
-              {/* Crisp Image Frame */}
-              <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F4ECE2] mb-3">
+              {/* Crisp Image Frame (Big & Lush on Mobile, Balanced on Desktop) */}
+              <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F4ECE2] mb-3">
                 <img
                   src={cat.image}
                   alt={cat.title}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from 'motion/react';
 import { ShoppingBag, ArrowRight, Eye } from 'lucide-react';
 import { CakeProduct } from '../types';
@@ -18,6 +18,14 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
   const items = products.slice(0, 6);
   const total = items.length;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -32,13 +40,7 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
     }
   });
 
-  // Horizontal track translation so active cake sits centered and next cake peeks from right
-  const trackX = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ['12%', `-${(total - 1) * 46 - 12}%`]
-  );
-  const cakeRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-3, 3, -3]);
+  const cakeRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-2.5, 2.5, -2.5]);
 
   const activeCake = items[activeIndex] || items[0];
 
@@ -100,9 +102,12 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
             </div>
 
             {/* Horizontal Rolling Cake Track */}
-            <div className="flex-1 h-full relative overflow-hidden flex items-center pl-4 sm:pl-8">
+            <div className="flex-1 h-full relative overflow-hidden flex items-center pl-0 sm:pl-8">
               <motion.div
-                style={{ x: trackX }}
+                animate={{
+                  x: isMobile ? `-${activeIndex * 100}%` : `${12 - activeIndex * 46}%`,
+                }}
+                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
                 className="flex items-center w-full will-change-transform"
               >
                 {items.map((cake, idx) => {
@@ -111,7 +116,7 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
                     <div
                       key={cake.id}
                       onClick={() => scrollToIndex(idx)}
-                      className={`shrink-0 w-[85%] sm:w-[46%] flex flex-col items-center justify-center cursor-pointer px-4 relative ${
+                      className={`shrink-0 w-full sm:w-[46%] flex flex-col items-center justify-center cursor-pointer px-2 sm:px-4 relative ${
                         isActive ? 'z-20' : 'z-10'
                       }`}
                     >

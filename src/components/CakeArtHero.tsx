@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Sparkles, ChevronLeft, ChevronRight, Star, Shield, Clock3 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'motion/react';
 import { CakeProduct } from '../types';
 
@@ -197,31 +197,33 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             }}
           />
 
-          {/* Interactive Real-Time Specular Studio Light Following Cursor */}
-          <div
-            className="absolute inset-0 transition-opacity duration-300 mix-blend-soft-light"
-            style={{
-              background: `radial-gradient(circle 420px at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(255, 232, 185, 0.55) 0%, transparent 75%)`,
-            }}
-          />
+          {/* Subtle Specular Studio Light (Dark Theme Only — Zero Wash on Light Cakes) */}
+          {isDark && (
+            <div
+              className="hidden sm:block absolute inset-0 transition-opacity duration-300 mix-blend-soft-light"
+              style={{
+                background: `radial-gradient(circle 380px at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(255, 232, 185, 0.35) 0%, transparent 72%)`,
+              }}
+            />
+          )}
 
-          {/* Left-Side Readability Scrim (Keeps Real Cake 100% Crisp) */}
+          {/* Left-Side Readability Scrim (Desktop Edge Only — Keeps Cake 100% Crystal Clear) */}
           <div
-            className="absolute inset-0"
+            className="hidden sm:block absolute inset-0"
             style={{
               background: isDark
-                ? 'linear-gradient(90deg, rgba(16,10,6,0.88) 0%, rgba(16,10,6,0.48) 38%, rgba(16,10,6,0.02) 72%)'
-                : 'linear-gradient(90deg, rgba(242,235,224,0.92) 0%, rgba(242,235,224,0.65) 34%, rgba(242,235,224,0) 66%)',
+                ? 'linear-gradient(90deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.32) 32%, rgba(16,10,6,0) 56%)'
+                : 'linear-gradient(90deg, rgba(242,235,224,0.52) 0%, rgba(242,235,224,0.18) 26%, rgba(242,235,224,0) 46%)',
             }}
           />
 
-          {/* Mobile Bottom Scrim */}
+          {/* Mobile Bottom Scrim (Gentle & Low — Zero Milky Haze Over Cake) */}
           <div
             className="absolute inset-0 sm:hidden"
             style={{
               background: isDark
-                ? 'linear-gradient(0deg, rgba(16,10,6,0.9) 0%, rgba(16,10,6,0.35) 55%, transparent 100%)'
-                : 'linear-gradient(0deg, rgba(242,235,224,0.92) 0%, rgba(242,235,224,0.35) 55%, transparent 100%)',
+                ? 'linear-gradient(0deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.22) 35%, transparent 55%)'
+                : 'linear-gradient(0deg, rgba(242,235,224,0.68) 0%, rgba(242,235,224,0.16) 30%, transparent 50%)',
             }}
           />
         </motion.div>
@@ -257,35 +259,10 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
         ))}
       </motion.div>
 
-      {/* Minimalist Carousel Arrows (Video 1 Style) */}
-      <button
-        onClick={handlePrev}
-        aria-label="Previous Hero Scene"
-        className={`absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
-          isDark
-            ? 'bg-black/35 hover:bg-[#C68B59] text-white border-white/20'
-            : 'bg-white/65 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
-        }`}
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
-
-      <button
-        onClick={handleNext}
-        aria-label="Next Hero Scene"
-        className={`absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
-          isDark
-            ? 'bg-black/35 hover:bg-[#C68B59] text-white border-white/20'
-            : 'bg-white/65 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
-        }`}
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
-
       {/* EDITORIAL TYPOGRAPHY OVERLAY */}
       <motion.div
         style={{ y: scrollTextY, opacity: scrollTextOpacity }}
-        className="max-w-7xl mx-auto px-12 sm:px-16 lg:px-20 w-full relative z-20 flex flex-col justify-end sm:justify-center h-full pb-14 sm:pb-0"
+        className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 w-full relative z-20 flex flex-col justify-end sm:justify-center h-full pb-14 sm:pb-0"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -296,14 +273,6 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="max-w-md lg:max-w-lg"
           >
-            <span
-              className={`text-[11px] font-bold uppercase tracking-[0.2em] block mb-2.5 ${
-                isDark ? 'text-[#E5B97A]' : 'text-[#8C552E]'
-              }`}
-            >
-              {scene.eyebrow}
-            </span>
-
             <h1
               className={`font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] mb-3.5 ${
                 isDark ? 'text-[#FDFBF7]' : 'text-[#2B2523]'
@@ -321,7 +290,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
 
             <p
               className={`text-xs sm:text-sm lg:text-base leading-relaxed mb-6 max-w-sm ${
-                isDark ? 'text-[#E5DDD5]' : 'text-[#4E433E]'
+                isDark ? 'text-[#E5DDD5]' : 'text-[#3D332E]'
               }`}
             >
               {scene.subtitle}
@@ -340,39 +309,9 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                     : 'bg-[#2B2523] hover:bg-[#3F3633] text-white'
                 }`}
               >
-                <span>{scene.ctaLabel}</span>
+                <span>Order Now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-
-              <button
-                onClick={onOpenStudio}
-                className={`px-6 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider border backdrop-blur-md transition-all flex items-center gap-1.5 ${
-                  isDark
-                    ? 'bg-white/10 hover:bg-white/20 text-white border-white/25'
-                    : 'bg-white/75 hover:bg-white text-[#2B2523] border-[#2B2523]/20'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#E86C60]" />
-                <span>Live Oven Studio</span>
-              </button>
-            </div>
-
-            {/* Trust Strip */}
-            <div className={`mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-widest ${isDark ? 'text-white/75' : 'text-[#2B2523]/70'}`}>
-              <span className="flex items-center gap-1.5">
-                <Star className="w-3 h-3 text-[#E5B97A] fill-[#E5B97A]" />
-                4.9★ — 2,400+ Deliveries
-              </span>
-              <span className={`w-px h-3 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />
-              <span className="flex items-center gap-1.5">
-                <Clock3 className="w-3 h-3" />
-                90-min Express
-              </span>
-              <span className={`w-px h-3 ${isDark ? 'bg-white/20' : 'bg-black/15'}`} />
-              <span className="flex items-center gap-1.5">
-                <Shield className="w-3 h-3" />
-                100% Eggless Certified
-              </span>
             </div>
           </motion.div>
         </AnimatePresence>
