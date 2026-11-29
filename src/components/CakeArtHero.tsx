@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { ArrowRight, Sparkles, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useRef } from 'react';
+import { ArrowRight, Sparkles, ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { CakeProduct } from '../types';
 
 interface CakeArtHeroProps {
@@ -9,13 +9,63 @@ interface CakeArtHeroProps {
   onOpenStudio: () => void;
 }
 
-const FLOATING_PARTICLES = [
-  { top: '12%', left: '8%', size: 6, delay: 0, duration: 4.5, color: '#E5B97A' },
-  { top: '24%', left: '88%', size: 8, delay: 0.6, duration: 5.2, color: '#FFD700' },
-  { top: '68%', left: '6%', size: 5, delay: 1.1, duration: 4.8, color: '#E86C60' },
-  { top: '82%', left: '91%', size: 7, delay: 0.3, duration: 5.5, color: '#E5B97A' },
-  { top: '44%', left: '48%', size: 4, delay: 1.5, duration: 6.0, color: '#F6C5C0' },
-  { top: '15%', left: '54%', size: 5, delay: 0.9, duration: 4.2, color: '#FFD700' },
+interface HeroScene {
+  id: string;
+  theme: 'dark' | 'taupe' | 'cream';
+  bgClass: string;
+  eyebrow: string;
+  title: string;
+  highlight: string;
+  subtitle: string;
+  ctaLabel: string;
+  cakeIndex: number;
+  image: string;
+  layout: 'centered' | 'split-art';
+}
+
+const HERO_SCENES: HeroScene[] = [
+  {
+    id: 'velvet-crumb',
+    theme: 'dark',
+    bgClass: 'from-[#19110C] via-[#281B13] to-[#120C08] text-[#FDFBF7]',
+    eyebrow: 'Velvet Atelier • 100% Pure Eggless',
+    title: 'Handcrafted',
+    highlight: 'Belgian Cake Art',
+    subtitle:
+      'Live-baked in Vadodara upon your order with 54% Callebaut couverture, gold leaf flakes, and 90-minute chilled doorstep delivery.',
+    ctaLabel: 'Shop All Cakes',
+    cakeIndex: 0,
+    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=85',
+    layout: 'centered',
+  },
+  {
+    id: 'cacao-floral',
+    theme: 'taupe',
+    bgClass: 'from-[#DED3C4] via-[#EFE7DC] to-[#D4C5B2] text-[#2B2523]',
+    eyebrow: '3D Couture Wedding & Milestone Tiers',
+    title: 'Sculpted',
+    highlight: 'Floral Tiered Cakes',
+    subtitle:
+      'Bespoke multi-tier buttercream & floral centerpieces surrounded by handcrafted macarons, cocoa truffles, and pure dairy cream.',
+    ctaLabel: 'Design in Live Oven',
+    cakeIndex: 1,
+    image: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=1000&q=85',
+    layout: 'centered',
+  },
+  {
+    id: 'perfect-cheesecake',
+    theme: 'cream',
+    bgClass: 'from-[#F7F3EC] via-[#EFE8DD] to-[#E5DBCC] text-[#2B2523]',
+    eyebrow: 'Cacao & Cream Collection',
+    title: 'THE ART OF PERFECT',
+    highlight: 'CHEESECAKE',
+    subtitle:
+      'Velvety eggless New York baked cheesecake crowned with dark ganache glaze and wild bursting blueberries.',
+    ctaLabel: 'Order Cheesecake',
+    cakeIndex: 2,
+    image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=1000&q=85',
+    layout: 'split-art',
+  },
 ];
 
 export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
@@ -23,267 +73,318 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   onOrderCake,
   onOpenStudio,
 }) => {
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const showcaseCakes = featuredCakes.slice(0, 3);
-  const currentCake = showcaseCakes[selectedIdx] || featuredCakes[0];
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const containerRef = useRef<HTMLElement>(null);
 
-  const handlePrev = () => {
-    setSelectedIdx((prev) => (prev - 1 + showcaseCakes.length) % showcaseCakes.length);
+  // Smooth 3D mouse-tracking parallax values
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 20 });
+
+  const cakeRotateX = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
+  const cakeRotateY = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const floatFarX = useTransform(smoothX, [-0.5, 0.5], [-28, 28]);
+  const floatFarY = useTransform(smoothY, [-0.5, 0.5], [-22, 22]);
+  const floatNearX = useTransform(smoothX, [-0.5, 0.5], [22, -22]);
+  const floatNearY = useTransform(smoothY, [-0.5, 0.5], [18, -18]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const handleNext = () => {
-    setSelectedIdx((prev) => (prev + 1) % showcaseCakes.length);
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
   };
+
+  const scene = HERO_SCENES[sceneIdx];
+  const activeCake = featuredCakes[scene.cakeIndex] || featuredCakes[0];
+  const isDark = scene.theme === 'dark';
+
+  const handlePrev = () => setSceneIdx((prev) => (prev - 1 + HERO_SCENES.length) % HERO_SCENES.length);
+  const handleNext = () => setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length);
 
   return (
-    <section className="relative bg-gradient-to-br from-[#19110C] via-[#261A13] to-[#120C08] text-[#FDFBF7] pt-10 md:pt-16 pb-16 md:pb-24 overflow-hidden border-b border-[#3A2B22]">
-      {/* Warm Radial Atelier Spotlight & Ambient Glows */}
+    <section
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`relative bg-gradient-to-br ${scene.bgClass} min-h-[600px] lg:min-h-[680px] flex items-center py-12 md:py-16 overflow-hidden transition-colors duration-700 border-b ${
+        isDark ? 'border-[#3A2B22]' : 'border-[#E2D6C8]'
+      }`}
+      style={{ perspective: '1200px' }}
+    >
+      {/* Dramatic Studio Radial Spotlight */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-700"
         style={{
-          background:
-            'radial-gradient(circle at 72% 48%, rgba(212, 163, 115, 0.18) 0%, rgba(232, 108, 96, 0.08) 35%, transparent 70%)',
+          background: isDark
+            ? 'radial-gradient(circle at 50% 48%, rgba(212, 163, 115, 0.24) 0%, rgba(232, 108, 96, 0.08) 32%, transparent 68%)'
+            : 'radial-gradient(circle at 55% 48%, rgba(255, 255, 255, 0.75) 0%, rgba(198, 139, 89, 0.12) 45%, transparent 75%)',
         }}
       />
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#C68B59]/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-[#E86C60]/10 blur-3xl pointer-events-none" />
 
-      {/* 3D Floating Gold-Foil & Crumb Particles */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {FLOATING_PARTICLES.map((p, idx) => (
+      {/* Flour / Sugar / Gold Dust Exploding Cloud Rings (Reel 2 Aesthetic) */}
+      <motion.div
+        style={{ x: floatFarX, y: floatFarY }}
+        className="absolute inset-0 pointer-events-none flex items-center justify-center"
+      >
+        <div
+          className={`w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full blur-3xl opacity-35 ${
+            isDark ? 'bg-[#C68B59]/25' : 'bg-white/80'
+          }`}
+        />
+      </motion.div>
+
+      {/* Left / Right Full-Bleed Carousel Arrows (Reel 1 Style) */}
+      <button
+        onClick={handlePrev}
+        aria-label="Previous 3D Hero Scene"
+        className={`absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
+          isDark
+            ? 'bg-black/40 hover:bg-[#C68B59] text-white border-white/20'
+            : 'bg-white/70 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
+        }`}
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+
+      <button
+        onClick={handleNext}
+        aria-label="Next 3D Hero Scene"
+        className={`absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
+          isDark
+            ? 'bg-black/40 hover:bg-[#C68B59] text-white border-white/20'
+            : 'bg-white/70 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
+        }`}
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
+
+      {/* FLOATING 3D LEVITATING PASTRY & BERRY ELEMENTS (Mouse Parallax) */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
+        {/* Top-Left Floating 3D Berry / Cocoa Truffle */}
+        <motion.div
+          style={{ x: floatFarX, y: floatFarY }}
+          animate={{ y: [-8, 10, -8], rotate: [0, 12, 0] }}
+          transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
+          className="hidden sm:flex absolute top-[16%] left-[12%] lg:left-[18%] flex-col items-center"
+        >
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#4F5D8C] via-[#2C3559] to-[#14192E] shadow-[0_14px_25px_rgba(0,0,0,0.35)] border border-white/20 relative">
+            <div className="absolute top-2 left-2.5 w-3 h-2 rounded-full bg-white/40 blur-[1px]" />
+          </div>
+        </motion.div>
+
+        {/* Top-Right Floating 3D Pastel Macaron */}
+        <motion.div
+          style={{ x: floatNearX, y: floatNearY }}
+          animate={{ y: [10, -10, 10], rotate: [-8, 8, -8] }}
+          transition={{ repeat: Infinity, duration: 6.2, ease: 'easeInOut' }}
+          className="hidden sm:flex absolute top-[18%] right-[12%] lg:right-[16%] flex-col items-center"
+        >
+          <div className="w-14 h-5 rounded-t-full bg-gradient-to-b from-[#F9D5D3] to-[#E89B96] shadow-md border-b border-white/40" />
+          <div className="w-13 h-2.5 bg-[#FFF7EE] rounded-sm" />
+          <div className="w-14 h-4 rounded-b-full bg-gradient-to-t from-[#D6827D] to-[#F3B7B4] shadow-xl" />
+        </motion.div>
+
+        {/* Bottom-Left Floating 3D Golden Cocoa & Gold Foil */}
+        <motion.div
+          style={{ x: floatNearX, y: floatFarY }}
+          animate={{ y: [-6, 12, -6], rotate: [5, -10, 5] }}
+          transition={{ repeat: Infinity, duration: 4.8, ease: 'easeInOut' }}
+          className="hidden md:flex absolute bottom-[22%] left-[16%] lg:left-[22%]"
+        >
+          <div className="w-9 h-9 rounded-2xl rotate-12 bg-gradient-to-br from-[#FFE382] via-[#D4A373] to-[#8C5B2E] shadow-[0_12px_25px_rgba(0,0,0,0.4)] border border-white/30" />
+        </motion.div>
+
+        {/* Bottom-Right Floating 3D Strawberry / Berry */}
+        <motion.div
+          style={{ x: floatFarX, y: floatNearY }}
+          animate={{ y: [8, -12, 8], rotate: [-12, 6, -12] }}
+          transition={{ repeat: Infinity, duration: 5.2, ease: 'easeInOut' }}
+          className="hidden md:flex absolute bottom-[20%] right-[15%] lg:right-[20%]"
+        >
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#E86C60] via-[#B82D24] to-[#6E120C] shadow-[0_14px_28px_rgba(0,0,0,0.4)] border border-white/20 relative">
+            <div className="absolute top-2 left-2 w-2.5 h-2 rounded-full bg-white/45 blur-[1px]" />
+          </div>
+        </motion.div>
+
+        {/* Floating Sugar / Gold Dust Sparkles */}
+        {[
+          { top: '28%', left: '34%', size: 6, delay: 0 },
+          { top: '34%', left: '68%', size: 8, delay: 0.5 },
+          { top: '62%', left: '30%', size: 5, delay: 1.0 },
+          { top: '58%', left: '72%', size: 7, delay: 0.3 },
+          { top: '14%', left: '52%', size: 5, delay: 0.8 },
+          { top: '76%', left: '46%', size: 6, delay: 1.3 },
+        ].map((dot, idx) => (
           <motion.span
             key={idx}
             animate={{
-              y: [-10, 12, -10],
-              x: [-4, 6, -4],
-              opacity: [0.35, 0.85, 0.35],
-              rotate: [0, 180, 360],
+              y: [-8, 10, -8],
+              opacity: [0.3, 0.9, 0.3],
+              scale: [0.8, 1.2, 0.8],
             }}
-            transition={{
-              repeat: Infinity,
-              duration: p.duration,
-              delay: p.delay,
-              ease: 'easeInOut',
-            }}
-            className="absolute rounded-full"
+            transition={{ repeat: Infinity, duration: 3.5 + idx * 0.4, delay: dot.delay }}
+            className="absolute rounded-full pointer-events-none"
             style={{
-              top: p.top,
-              left: p.left,
-              width: p.size,
-              height: p.size,
-              backgroundColor: p.color,
-              boxShadow: `0 0 12px ${p.color}`,
+              top: dot.top,
+              left: dot.left,
+              width: dot.size,
+              height: dot.size,
+              backgroundColor: isDark ? '#E5B97A' : '#FFFFFF',
+              boxShadow: isDark ? '0 0 12px #FFD700' : '0 0 12px rgba(255,255,255,0.9)',
             }}
           />
         ))}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          
-          {/* Left Text Column */}
-          <div className="lg:col-span-7 flex flex-col items-start">
-            
-            {/* Cursive Subtitle with live glowing oven badge */}
-            <div className="flex items-center gap-3 mb-3 flex-wrap">
-              <span className="font-script text-2xl md:text-3xl text-[#E5B97A]">
-                Freshly Baked with Love in Vadodara
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C68B59]/15 border border-[#C68B59]/35 text-[#F6D5A8] text-[11px] font-bold">
-                <Flame className="w-3 h-3 text-[#E86C60] animate-pulse" />
-                Live Ovens Active
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-tight text-[#FDFBF7] leading-[1.12] mb-6">
-              Handcrafted <span className="font-serif italic text-[#E5B97A]">100% Eggless</span> Cake Art for Unforgettable Celebrations.
-            </h1>
-
-            {/* Description */}
-            <p className="text-sm sm:text-lg text-[#D8CEC6] leading-relaxed max-w-xl mb-8">
-              Vadodara&apos;s premier live confectionery atelier. Dedicated pure vegetarian ovens firing freshly upon your order with Callebaut Belgian chocolate, fresh berries, and express 90-minute doorstep delivery.
-            </p>
-
-            {/* Dual Luxury Pill Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto mb-10">
-              <a
-                href="#shop"
-                className="shimmer-hover px-8 py-4 rounded-full bg-gradient-to-r from-[#C68B59] via-[#D49B6A] to-[#B67A4B] hover:from-[#D69B69] hover:to-[#C68B59] text-white font-bold text-sm tracking-wide shadow-[0_12px_28px_rgba(198,139,89,0.35)] active:scale-98 transition-all text-center flex items-center justify-center gap-2 group"
-              >
-                <span>Shop All Cakes</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-
-              <button
-                onClick={onOpenStudio}
-                className="px-7 py-4 rounded-full bg-white/8 hover:bg-white/14 text-[#FDFBF7] border border-[#E5B97A]/35 hover:border-[#E5B97A] font-bold text-sm transition-all backdrop-blur-md flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 text-[#E5B97A]" />
-                <span>Design in Live Oven</span>
-              </button>
-            </div>
-
-            {/* Trust Badges Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/12 w-full">
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center font-bold text-xs">
-                  ✓
-                </span>
-                <div className="text-xs">
-                  <div className="font-bold text-white">100% Eggless</div>
-                  <div className="text-stone-400 text-[11px]">Pure Kitchen</div>
-                </div>
+      {/* MAIN CONTENT STAGE */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-10 relative z-20 w-full">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={scene.id}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center ${
+              scene.layout === 'centered' ? 'text-center lg:text-left' : ''
+            }`}
+          >
+            {/* Left Copy & CTA Column */}
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-start">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border mb-4 text-[11px] font-bold tracking-wider uppercase backdrop-blur-md shadow-xs bg-black/10 border-current/15">
+                <Flame className="w-3.5 h-3.5 text-[#E86C60] animate-pulse" />
+                <span>{scene.eyebrow}</span>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-[#E86C60]/15 border border-[#E86C60]/30 text-[#F6A59D] flex items-center justify-center font-bold text-xs">
-                  ⚡
-                </span>
-                <div className="text-xs">
-                  <div className="font-bold text-white">90 Mins</div>
-                  <div className="text-stone-400 text-[11px]">Vadodara Express</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-[#C68B59]/20 border border-[#C68B59]/35 text-[#F6D5A8] flex items-center justify-center font-bold text-xs">
-                  🌙
-                </span>
-                <div className="text-xs">
-                  <div className="font-bold text-white">Midnight</div>
-                  <div className="text-stone-400 text-[11px]">Surprise Handoff</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center font-bold text-xs">
-                  ★
-                </span>
-                <div className="text-xs">
-                  <div className="font-bold text-white">4.8 Stars</div>
-                  <div className="text-stone-400 text-[11px]">1,200+ Reviews</div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Right Image Showcase Column (Interactive 3D Spotlight Cake Carousel) */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-[440px]">
-              
-              {/* Interactive Flavor Switcher Tabs */}
-              <div className="flex items-center justify-between mb-3 px-1 sm:px-2">
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#E5B97A] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
-                  <Sparkles className="w-3 h-3 shrink-0" />
-                  <span><span className="hidden sm:inline">Taste </span>Tasting Reel</span>
-                </span>
-                <div className="flex gap-1 sm:gap-1.5 shrink-0">
-                  {showcaseCakes.map((cake, idx) => (
-                    <button
-                      key={cake.id}
-                      onClick={() => setSelectedIdx(idx)}
-                      className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                        selectedIdx === idx
-                          ? 'bg-[#C68B59] text-white shadow-md'
-                          : 'bg-white/10 text-stone-300 hover:text-white border border-white/15'
-                      }`}
-                    >
-                      {idx === 0 ? 'Truffle' : idx === 1 ? 'Rasmalai' : 'Cheesecake'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Main Cake Visual Spotlight Card */}
-              <div className="relative rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.65)] border border-[#E5B97A]/25 bg-[#1F1510] group">
-                
-                {/* Left / Right Carousel Arrows (Velvet Crumb Style) */}
-                <button
-                  onClick={handlePrev}
-                  aria-label="Previous featured cake"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-[#C68B59] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all opacity-80 group-hover:opacity-100"
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.7rem] font-bold tracking-tight leading-[1.08] mb-4">
+                {scene.title}{' '}
+                <span
+                  className={`block sm:inline italic ${
+                    isDark ? 'text-[#E5B97A]' : 'text-[#A66A3E]'
+                  }`}
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
+                  {scene.highlight}
+                </span>
+              </h1>
+
+              <p
+                className={`text-sm sm:text-base leading-relaxed max-w-lg mb-7 ${
+                  isDark ? 'text-[#D8CEC6]' : 'text-[#5E524D]'
+                }`}
+              >
+                {scene.subtitle}
+              </p>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-8">
                 <button
-                  onClick={handleNext}
-                  aria-label="Next featured cake"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-[#C68B59] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all opacity-80 group-hover:opacity-100"
+                  onClick={() =>
+                    scene.id === 'cacao-floral'
+                      ? onOpenStudio()
+                      : onOrderCake(activeCake, activeCake.weights[0].weight)
+                  }
+                  className={`shimmer-hover px-8 py-3.5 rounded-full font-bold text-xs sm:text-sm uppercase tracking-wider shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 ${
+                    isDark
+                      ? 'bg-gradient-to-r from-[#C68B59] to-[#D49B6A] text-white'
+                      : 'bg-[#2B2523] hover:bg-[#3D3430] text-white'
+                  }`}
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <span>{scene.ctaLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
 
-                {/* Cake Image with 3D AnimatePresence */}
-                <div className="relative aspect-[4/5] sm:aspect-square overflow-hidden bg-[#160F0B]">
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={currentCake.id}
-                      src={currentCake.image}
-                      alt={currentCake.name}
-                      initial={{ opacity: 0, scale: 1.06 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.45, ease: 'easeOut' }}
-                      className="w-full h-full object-cover"
+                <button
+                  onClick={onOpenStudio}
+                  className={`px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all flex items-center justify-center gap-2 backdrop-blur-md ${
+                    isDark
+                      ? 'bg-white/10 hover:bg-white/18 text-white border-[#E5B97A]/35'
+                      : 'bg-white/80 hover:bg-white text-[#2B2523] border-[#2B2523]/20 shadow-sm'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 text-[#E86C60]" />
+                  <span>Design in Live Oven</span>
+                </button>
+              </div>
+
+              {/* Compact Trust Strip */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-semibold opacity-90">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  100% Pure Eggless
+                </span>
+                <span>•</span>
+                <span>⚡ 90m Express Vadodara</span>
+                <span>•</span>
+                <span>★ 4.8 (1,200+ Reviews)</span>
+              </div>
+            </div>
+
+            {/* Right 3D Centerpiece Pedestal Stage */}
+            <div className="lg:col-span-6 flex flex-col items-center justify-center relative">
+              <motion.div
+                style={{
+                  rotateX: cakeRotateX,
+                  rotateY: cakeRotateY,
+                  transformStyle: 'preserve-3d',
+                }}
+                className="relative w-full max-w-[380px] sm:max-w-[440px] flex flex-col items-center"
+              >
+                {/* Monumental Cake Visual */}
+                <div className="relative w-72 h-72 sm:w-96 sm:h-96 rounded-full p-2.5 bg-gradient-to-tr from-[#E5B97A]/40 via-white/30 to-[#E86C60]/30 shadow-[0_30px_70px_rgba(0,0,0,0.45)] backdrop-blur-sm">
+                  <div className="w-full h-full rounded-full overflow-hidden relative border-2 border-white/40 bg-[#1B120D]">
+                    <img
+                      src={scene.image}
+                      alt={activeCake.name}
+                      className="w-full h-full object-cover scale-105 hover:scale-110 transition-transform duration-700"
                     />
-                  </AnimatePresence>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
-                  {/* Rich Espresso Vignette Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#140D09] via-[#140D09]/25 to-transparent" />
-
-                  {/* Pure Eggless Badge */}
-                  <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-emerald-400/35 text-emerald-300 text-[11px] font-bold shadow-sm">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>100% Pure Eggless</span>
-                  </div>
-
-                  {/* Bottom Cake Info Banner on Card */}
-                  <div className="absolute bottom-4 left-4 right-4 text-white z-10">
-                    <span className="font-script text-2xl text-[#E5B97A] block">
-                      Featured Creation
-                    </span>
-                    <h3 className="font-serif text-xl font-bold">
-                      {currentCake.name}
-                    </h3>
-                    <p className="text-xs text-stone-300 line-clamp-1 mt-0.5">
-                      {currentCake.tagline}
-                    </p>
-
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/20">
-                      <div>
-                        <span className="text-[10px] text-stone-300 uppercase block">Starting from</span>
-                        <span className="text-xl font-bold font-serif text-white">₹{currentCake.basePrice}</span>
-                      </div>
-
-                      <button
-                        onClick={() => onOrderCake(currentCake, currentCake.weights[0].weight)}
-                        className="px-5 py-2.5 rounded-full bg-[#C68B59] hover:bg-[#D69B69] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center gap-1.5"
-                      >
-                        <span>Order Now</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                    {/* Floating Price & Name Overlay inside Stage */}
+                    <div className="absolute bottom-5 inset-x-5 text-center text-white">
+                      <span className="font-script text-xl sm:text-2xl text-[#E5B97A] block leading-none">
+                        {activeCake.name}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-white/90 mt-1 inline-block px-3 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15">
+                        From ₹{activeCake.basePrice} • 100% Eggless
+                      </span>
                     </div>
                   </div>
                 </div>
 
-              </div>
-
-              {/* Floating Handcrafted Stamp Badge */}
-              <div className="absolute -bottom-5 left-3 sm:-left-6 bg-[#241913] p-2.5 sm:p-3 rounded-2xl shadow-2xl border border-[#E5B97A]/30 flex items-center gap-2.5 z-20">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#C68B59]/20 border border-[#C68B59]/40 text-[#E5B97A] flex items-center justify-center font-serif text-sm sm:text-base font-bold">
-                  CC
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white">Live Baking Atelier</div>
-                  <div className="text-[10px] text-[#D8CEC6]">Ovens fired upon order</div>
-                </div>
-              </div>
-
+                {/* 3D Porcelain Pedestal Base */}
+                <div className="w-56 sm:w-64 h-4 rounded-full bg-gradient-to-r from-[#D5CBC0] via-white to-[#C9BEB2] shadow-xl -mt-3 relative z-10 border border-white/60" />
+                <div className="w-24 h-6 rounded-b-2xl bg-gradient-to-b from-[#BEB3A7] to-[#8C8074] shadow-lg -mt-1" />
+                <div className="w-48 h-3 rounded-full bg-black/30 blur-md -mt-1" />
+              </motion.div>
             </div>
-          </div>
+          </motion.div>
+        </AnimatePresence>
 
+        {/* Scene Pagination Dots */}
+        <div className="flex items-center justify-center gap-2.5 mt-8">
+          {HERO_SCENES.map((s, idx) => (
+            <button
+              key={s.id}
+              onClick={() => setSceneIdx(idx)}
+              aria-label={`View ${s.highlight}`}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                sceneIdx === idx
+                  ? isDark
+                    ? 'w-8 bg-[#E5B97A]'
+                    : 'w-8 bg-[#2B2523]'
+                  : isDark
+                  ? 'w-2 bg-white/30 hover:bg-white/60'
+                  : 'w-2 bg-black/20 hover:bg-black/40'
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>
