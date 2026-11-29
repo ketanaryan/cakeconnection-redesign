@@ -20,7 +20,7 @@ interface HeroScene {
   ctaLabel: string;
   cakeIndex: number;
   image: string;
-  layout: 'centered' | 'split-art';
+  hasChocolatePour?: boolean;
 }
 
 const HERO_SCENES: HeroScene[] = [
@@ -29,42 +29,40 @@ const HERO_SCENES: HeroScene[] = [
     theme: 'dark',
     bgClass: 'from-[#19110C] via-[#281B13] to-[#120C08] text-[#FDFBF7]',
     eyebrow: 'Velvet Atelier • 100% Pure Eggless',
-    title: 'Handcrafted',
-    highlight: 'Belgian Cake Art',
+    title: 'BAKED TO BE',
+    highlight: 'REMEMBERED.',
     subtitle:
-      'Live-baked in Vadodara upon your order with 54% Callebaut couverture, gold leaf flakes, and 90-minute chilled doorstep delivery.',
+      'Live-baked in Vadodara upon your order with 54% Callebaut couverture, fresh berries, gold leaf flakes, and 90-minute chilled doorstep delivery.',
     ctaLabel: 'Shop All Cakes',
     cakeIndex: 0,
     image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=85',
-    layout: 'centered',
+  },
+  {
+    id: 'perfect-cheesecake',
+    theme: 'cream',
+    bgClass: 'from-[#F7F3EC] via-[#EFE8DD] to-[#E5DBCC] text-[#2B2523]',
+    eyebrow: 'Cacao & Cream • 100% Eggless',
+    title: 'THE ART OF PERFECT',
+    highlight: 'CHEESECAKE',
+    subtitle:
+      'Rich, creamy New York baked cheesecake crowned with warm pouring Belgian chocolate ganache and bursting wild blueberries.',
+    ctaLabel: 'Order Now',
+    cakeIndex: 2,
+    image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=1000&q=85',
+    hasChocolatePour: true,
   },
   {
     id: 'cacao-floral',
     theme: 'taupe',
     bgClass: 'from-[#DED3C4] via-[#EFE7DC] to-[#D4C5B2] text-[#2B2523]',
     eyebrow: '3D Couture Wedding & Milestone Tiers',
-    title: 'Sculpted',
-    highlight: 'Floral Tiered Cakes',
+    title: 'OUR BAKERY',
+    highlight: 'CREATIONS',
     subtitle:
-      'Bespoke multi-tier buttercream & floral centerpieces surrounded by handcrafted macarons, cocoa truffles, and pure dairy cream.',
+      'Sculpted multi-tier floral cakes surrounded by levitating macarons, croissants, cocoa truffles, and pure dairy cream.',
     ctaLabel: 'Design in Live Oven',
     cakeIndex: 1,
     image: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=1000&q=85',
-    layout: 'centered',
-  },
-  {
-    id: 'perfect-cheesecake',
-    theme: 'cream',
-    bgClass: 'from-[#F7F3EC] via-[#EFE8DD] to-[#E5DBCC] text-[#2B2523]',
-    eyebrow: 'Cacao & Cream Collection',
-    title: 'THE ART OF PERFECT',
-    highlight: 'CHEESECAKE',
-    subtitle:
-      'Velvety eggless New York baked cheesecake crowned with dark ganache glaze and wild bursting blueberries.',
-    ctaLabel: 'Order Cheesecake',
-    cakeIndex: 2,
-    image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=1000&q=85',
-    layout: 'split-art',
   },
 ];
 
@@ -123,31 +121,31 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
         className="absolute inset-0 pointer-events-none transition-opacity duration-700"
         style={{
           background: isDark
-            ? 'radial-gradient(circle at 50% 48%, rgba(212, 163, 115, 0.24) 0%, rgba(232, 108, 96, 0.08) 32%, transparent 68%)'
-            : 'radial-gradient(circle at 55% 48%, rgba(255, 255, 255, 0.75) 0%, rgba(198, 139, 89, 0.12) 45%, transparent 75%)',
+            ? 'radial-gradient(circle at 60% 48%, rgba(212, 163, 115, 0.24) 0%, rgba(232, 108, 96, 0.08) 32%, transparent 68%)'
+            : 'radial-gradient(circle at 60% 48%, rgba(255, 255, 255, 0.8) 0%, rgba(198, 139, 89, 0.12) 45%, transparent 75%)',
         }}
       />
 
-      {/* Flour / Sugar / Gold Dust Exploding Cloud Rings (Reel 2 Aesthetic) */}
+      {/* Flour / Sugar / Gold Dust Exploding Cloud Rings */}
       <motion.div
         style={{ x: floatFarX, y: floatFarY }}
         className="absolute inset-0 pointer-events-none flex items-center justify-center"
       >
         <div
           className={`w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full blur-3xl opacity-35 ${
-            isDark ? 'bg-[#C68B59]/25' : 'bg-white/80'
+            isDark ? 'bg-[#C68B59]/25' : 'bg-white/85'
           }`}
         />
       </motion.div>
 
-      {/* Left / Right Full-Bleed Carousel Arrows (Reel 1 Style) */}
+      {/* Left / Right Full-Bleed Carousel Arrows */}
       <button
         onClick={handlePrev}
         aria-label="Previous 3D Hero Scene"
         className={`absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
           isDark
             ? 'bg-black/40 hover:bg-[#C68B59] text-white border-white/20'
-            : 'bg-white/70 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
+            : 'bg-white/75 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
         }`}
       >
         <ChevronLeft className="w-5 h-5" />
@@ -159,7 +157,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
         className={`absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border backdrop-blur-md flex items-center justify-center transition-all shadow-lg ${
           isDark
             ? 'bg-black/40 hover:bg-[#C68B59] text-white border-white/20'
-            : 'bg-white/70 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
+            : 'bg-white/75 hover:bg-[#2B2523] text-[#2B2523] hover:text-white border-[#2B2523]/15'
         }`}
       >
         <ChevronRight className="w-5 h-5" />
@@ -167,7 +165,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
 
       {/* FLOATING 3D LEVITATING PASTRY & BERRY ELEMENTS (Mouse Parallax) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
-        {/* Top-Left Floating 3D Berry / Cocoa Truffle */}
+        {/* Top-Left Floating 3D Blueberry */}
         <motion.div
           style={{ x: floatFarX, y: floatFarY }}
           animate={{ y: [-8, 10, -8], rotate: [0, 12, 0] }}
@@ -201,7 +199,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
           <div className="w-9 h-9 rounded-2xl rotate-12 bg-gradient-to-br from-[#FFE382] via-[#D4A373] to-[#8C5B2E] shadow-[0_12px_25px_rgba(0,0,0,0.4)] border border-white/30" />
         </motion.div>
 
-        {/* Bottom-Right Floating 3D Strawberry / Berry */}
+        {/* Bottom-Right Floating 3D Berry */}
         <motion.div
           style={{ x: floatFarX, y: floatNearY }}
           animate={{ y: [8, -12, 8], rotate: [-12, 6, -12] }}
@@ -252,9 +250,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
-            className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center ${
-              scene.layout === 'centered' ? 'text-center lg:text-left' : ''
-            }`}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-center lg:text-left"
           >
             {/* Left Copy & CTA Column */}
             <div className="lg:col-span-6 flex flex-col items-center lg:items-start">
@@ -263,11 +259,11 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                 <span>{scene.eyebrow}</span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.7rem] font-bold tracking-tight leading-[1.08] mb-4">
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.7rem] font-bold tracking-tight leading-[1.06] mb-4">
                 {scene.title}{' '}
                 <span
-                  className={`block sm:inline italic ${
-                    isDark ? 'text-[#E5B97A]' : 'text-[#A66A3E]'
+                  className={`block italic ${
+                    isDark ? 'text-[#E5B97A]' : 'text-[#8C552E]'
                   }`}
                 >
                   {scene.highlight}
@@ -336,6 +332,29 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                 }}
                 className="relative w-full max-w-[380px] sm:max-w-[440px] flex flex-col items-center"
               >
+                {/* Signature Animated Chocolate Ganache Pour Stream (Reel 2 0:04-0:08) */}
+                {scene.hasChocolatePour && (
+                  <div className="absolute -top-12 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center">
+                    <motion.div
+                      initial={{ height: 0, opacity: 0.4 }}
+                      animate={{ height: [0, 95, 85], opacity: [0.6, 1, 0.95] }}
+                      transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5, ease: 'easeInOut' }}
+                      className="w-4 rounded-b-full bg-gradient-to-b from-[#2A140D] via-[#4A2416] to-[#1A0B06] shadow-[0_0_15px_rgba(42,20,13,0.5)]"
+                    />
+                    {/* Animated Splash Crown Droplets */}
+                    <motion.div
+                      initial={{ scale: 0.4, opacity: 0 }}
+                      animate={{ scale: [0.5, 1.25, 0.9], opacity: [0, 1, 0] }}
+                      transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5, delay: 0.5 }}
+                      className="flex gap-3 -mt-2"
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#3D1E14] shadow-md" />
+                      <span className="w-3 h-3 rounded-full bg-[#2A140D] shadow-md -mt-2" />
+                      <span className="w-2 h-2 rounded-full bg-[#4A2416] shadow-md" />
+                    </motion.div>
+                  </div>
+                )}
+
                 {/* Monumental Cake Visual */}
                 <div className="relative w-72 h-72 sm:w-96 sm:h-96 rounded-full p-2.5 bg-gradient-to-tr from-[#E5B97A]/40 via-white/30 to-[#E86C60]/30 shadow-[0_30px_70px_rgba(0,0,0,0.45)] backdrop-blur-sm">
                   <div className="w-full h-full rounded-full overflow-hidden relative border-2 border-white/40 bg-[#1B120D]">
@@ -344,7 +363,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                       alt={activeCake.name}
                       className="w-full h-full object-cover scale-105 hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                     {/* Floating Price & Name Overlay inside Stage */}
                     <div className="absolute bottom-5 inset-x-5 text-center text-white">

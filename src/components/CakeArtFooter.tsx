@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Mail, MapPin, Clock, ShieldCheck, Heart, Send } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, ShieldCheck, Send, ArrowUp } from 'lucide-react';
 
 export const CakeArtFooter: React.FC = () => {
   return (
@@ -187,7 +187,13 @@ export const CakeArtFooter: React.FC = () => {
             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
             <a href="#" className="hover:text-white transition-colors">FSSAI Compliance</a>
-            <a href="#" className="hover:text-white transition-colors">Refund & Cancellation</a>
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="px-4 py-1.5 rounded-full bg-[#3D3532] hover:bg-[#C68B59] text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-sm"
+            >
+              <span>Back to Top</span>
+              <ArrowUp className="w-3 h-3" />
+            </button>
           </div>
         </div>
 
