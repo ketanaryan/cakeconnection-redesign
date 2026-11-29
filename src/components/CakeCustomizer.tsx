@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Check, ShoppingBag, Send, Flame, Eye, Award } from 'lucide-react';
+import { Sparkles, Check, ShoppingBag, Send, Flame, Eye, Award, Layers, Palette, Crown, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CustomCakeConfig } from '../types';
@@ -8,7 +8,7 @@ interface CakeCustomizerProps {
   onAddToCart: (customCake: CustomCakeConfig) => void;
 }
 
-type ViewAngle = 'isometric' | 'top' | 'front';
+type ViewMode = 'oven' | '3d' | 'top';
 
 // Color & Texture palettes for each gourmet flavor
 const FLAVOR_PALETTES: Record<
@@ -18,6 +18,7 @@ const FLAVOR_PALETTES: Record<
     note: string;
     bodyGradient: string;
     topColor: string;
+    batterColor: string;
     dripColor: string;
     pearlColor: string;
     accentGlow: string;
@@ -30,9 +31,10 @@ const FLAVOR_PALETTES: Record<
     note: '54% Callebaut ganache (+₹0)',
     bodyGradient: 'from-[#3D1E14] via-[#2A140D] to-[#1A0B06]',
     topColor: '#30180F',
+    batterColor: '#4A281A',
     dripColor: '#1A0B06',
     pearlColor: '#D4A373',
-    accentGlow: 'rgba(61, 30, 20, 0.4)',
+    accentGlow: 'rgba(212, 163, 115, 0.35)',
     textColor: '#FFFFFF',
     pairing: 'Callebaut 811 Couverture paired with roasted hazelnut praline',
   },
@@ -41,9 +43,10 @@ const FLAVOR_PALETTES: Record<
     note: 'Kashmiri kesar & chenna (+₹150)',
     bodyGradient: 'from-[#FFF1C5] via-[#FCE39E] to-[#E8C468]',
     topColor: '#FFF8E1',
+    batterColor: '#F6DC93',
     dripColor: '#E2B852',
-    pearlColor: '#4E8A4E', // pistachio pearl
-    accentGlow: 'rgba(232, 196, 104, 0.45)',
+    pearlColor: '#4E8A4E',
+    accentGlow: 'rgba(232, 196, 104, 0.4)',
     textColor: '#5A3D0B',
     pairing: 'Pampore saffron milk sponge infused with hand-rolled cottage cheese discs',
   },
@@ -52,9 +55,10 @@ const FLAVOR_PALETTES: Record<
     note: 'Tangy Philadelphia whip (+₹100)',
     bodyGradient: 'from-[#9B1C26] via-[#7B121B] to-[#5C0A10]',
     topColor: '#FDFBF7',
+    batterColor: '#911B24',
     dripColor: '#F5EBE6',
     pearlColor: '#E86C60',
-    accentGlow: 'rgba(155, 28, 38, 0.35)',
+    accentGlow: 'rgba(232, 108, 96, 0.35)',
     textColor: '#8A141E',
     pairing: 'Buttermilk cocoa sponge layered with whipped vanilla bean Philadelphia cream',
   },
@@ -63,9 +67,10 @@ const FLAVOR_PALETTES: Record<
     note: 'Belgian caramel crunch (+₹120)',
     bodyGradient: 'from-[#B26B38] via-[#945124] to-[#6E3814]',
     topColor: '#C4814E',
+    batterColor: '#B87643',
     dripColor: '#7A3F17',
     pearlColor: '#EED9C4',
-    accentGlow: 'rgba(178, 107, 56, 0.4)',
+    accentGlow: 'rgba(196, 129, 78, 0.4)',
     textColor: '#FFFFFF',
     pairing: 'Spiced Belgian speculoos crumble folded into salted butter caramel ganache',
   },
@@ -74,6 +79,7 @@ const FLAVOR_PALETTES: Record<
     note: 'Ratnagiri king pulp (+₹90)',
     bodyGradient: 'from-[#FFAE1A] via-[#F29400] to-[#CF7300]',
     topColor: '#FFBF47',
+    batterColor: '#F7A828',
     dripColor: '#D67500',
     pearlColor: '#FFFFFF',
     accentGlow: 'rgba(255, 174, 26, 0.4)',
@@ -90,7 +96,7 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
   const [topper, setTopper] = useState('Golden Acrylic "Happy Birthday"');
   const [message, setMessage] = useState('Happy Birthday Rhea');
   const [deliverySlot, setDeliverySlot] = useState<'express' | 'evening' | 'midnight'>('midnight');
-  const [viewAngle, setViewAngle] = useState<ViewAngle>('isometric');
+  const [viewMode, setViewMode] = useState<ViewMode>('oven');
   const [candleLit, setCandleLit] = useState(true);
 
   const basePrices: Record<string, number> = {
@@ -167,132 +173,255 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
       `Please confirm my live baking reservation and send UPI payment link!`
   )}`;
 
+  const scrollToStep = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
-    <section id="custom-studio" className="py-20 md:py-28 bg-[#FAF7F2] border-b border-[#EFEAE4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+    <section id="custom-studio" className="py-20 md:py-28 bg-gradient-to-b from-[#160F0B] via-[#1E140E] to-[#130C09] text-[#FDFBF7] border-b border-[#3A2B22] relative overflow-hidden">
+      {/* Subtle Ambient Oven Heat Glow */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 30% 40%, rgba(212, 163, 115, 0.12) 0%, transparent 65%)',
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="font-script text-3xl text-[#E86C60] block mb-1">
-            Bespoke Atelier
+          <span className="font-script text-3xl text-[#E5B97A] block mb-1">
+            Interactive Live Oven Studio
           </span>
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#2B2523] tracking-tight">
-            3D Cake Art Custom Studio
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight uppercase">
+            Design Your Cake
           </h2>
-          <p className="text-sm text-[#5E524D] mt-3">
-            Sculpt your milestone celebration cake in real-time. 100% pure eggless, baked live in our Vadodara ovens with Callebaut Belgian couverture.
+          <p className="text-sm text-[#D8CEC6] mt-3">
+            Bake & sculpt your 100% eggless centerpiece inside our virtual glowing atelier oven. Switch between live oven baking, finished 3D frosting, and top glaze calligraphy.
           </p>
-          <div className="w-16 h-0.5 bg-[#E86C60] mx-auto mt-4" />
+          <div className="w-16 h-0.5 bg-[#C68B59] mx-auto mt-4" />
         </div>
 
         {/* Studio Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
-          {/* Left Column: Interactive 3D Cake Canvas */}
+          {/* Left Column: Interactive Live Oven & 3D Cake Canvas */}
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="cakeart-card p-5 sm:p-6 bg-white flex flex-col items-center shadow-xl border border-[#EFEAE4]">
+            <div className="rounded-3xl p-4 sm:p-6 bg-[#221711]/90 backdrop-blur-xl flex flex-col items-center shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-[#E5B97A]/20">
               
-              {/* Canvas Header & View Angle Switcher */}
-              <div className="w-full flex items-center justify-between pb-3 border-b border-[#EFEAE4] mb-4">
-                <div className="flex items-center gap-1.5 text-xs text-[#E86C60] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-4 h-4 text-[#E86C60]" />
-                  <span>3D Artisan Canvas</span>
+              {/* Canvas Header & Mode Switcher */}
+              <div className="w-full flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 mb-4">
+                <div className="flex items-center gap-1.5 text-xs text-[#E5B97A] font-bold uppercase tracking-wider">
+                  <Flame className="w-4 h-4 text-[#E86C60] animate-pulse" />
+                  <span>{viewMode === 'oven' ? 'Live Oven 180°C' : viewMode === '3d' ? '3D Frosted' : 'Top Glaze'}</span>
                 </div>
 
-                <div className="flex items-center gap-1 bg-[#FDFBF7] p-1 rounded-xl border border-[#EFEAE4]">
+                <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
                   <button
-                    onClick={() => setViewAngle('isometric')}
+                    onClick={() => setViewMode('oven')}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
-                      viewAngle === 'isometric'
-                        ? 'bg-[#E86C60] text-white shadow-xs'
-                        : 'text-stone-500 hover:text-stone-900'
+                      viewMode === 'oven'
+                        ? 'bg-[#C68B59] text-white shadow-xs'
+                        : 'text-stone-400 hover:text-white'
                     }`}
-                    title="Isometric 3D Perspective"
                   >
-                    3D View
+                    Live Oven
                   </button>
                   <button
-                    onClick={() => setViewAngle('top')}
+                    onClick={() => setViewMode('3d')}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
-                      viewAngle === 'top'
-                        ? 'bg-[#E86C60] text-white shadow-xs'
-                        : 'text-stone-500 hover:text-stone-900'
+                      viewMode === '3d'
+                        ? 'bg-[#C68B59] text-white shadow-xs'
+                        : 'text-stone-400 hover:text-white'
                     }`}
-                    title="Top-Down Glaze View"
+                  >
+                    3D Icing
+                  </button>
+                  <button
+                    onClick={() => setViewMode('top')}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                      viewMode === 'top'
+                        ? 'bg-[#C68B59] text-white shadow-xs'
+                        : 'text-stone-400 hover:text-white'
+                    }`}
                   >
                     Top Glaze
                   </button>
-                  <button
-                    onClick={() => setCandleLit(!candleLit)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all ${
-                      candleLit
-                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                        : 'text-stone-400 hover:text-stone-700'
-                    }`}
-                    title="Toggle Celebration Candle"
-                  >
-                    <Flame className={`w-3 h-3 ${candleLit ? 'text-amber-500 fill-amber-500' : ''}`} />
-                    <span>Candle</span>
-                  </button>
+                  {viewMode === '3d' && (
+                    <button
+                      onClick={() => setCandleLit(!candleLit)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all ${
+                        candleLit
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                          : 'text-stone-400 hover:text-white'
+                      }`}
+                      title="Toggle Celebration Candle"
+                    >
+                      <Flame className={`w-3 h-3 ${candleLit ? 'text-amber-400 fill-amber-400' : ''}`} />
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* 3D Cake Studio Display Pod */}
-              <div className="relative w-full aspect-square max-w-[360px] rounded-3xl bg-radial from-[#FFFFFF] via-[#FDFBF7] to-[#F3EDE6] border border-[#E8DCD5] shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden">
+              {/* Studio Display Stage */}
+              <div className="relative w-full aspect-square max-w-[380px] rounded-3xl bg-[#120B07] border border-[#C68B59]/25 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden">
                 
-                {/* Radial Atmospheric Lighting */}
-                <div
-                  className="absolute inset-0 pointer-events-none transition-all duration-700"
-                  style={{
-                    background: `radial-gradient(circle at 50% 45%, ${currentFlavorData.accentGlow} 0%, transparent 70%)`,
-                  }}
-                />
+                {/* Left Floating Icon Rail (Inspired by Reel 1) */}
+                <div className="hidden sm:flex flex-col gap-2 absolute left-3 top-1/2 -translate-y-1/2 z-30 bg-black/50 backdrop-blur-md p-1.5 rounded-2xl border border-white/10">
+                  <button onClick={() => scrollToStep('step-tier')} className="p-2 rounded-xl text-stone-300 hover:text-[#E5B97A] hover:bg-white/10 transition-colors" title="Architecture">
+                    <Layers className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => scrollToStep('step-flavor')} className="p-2 rounded-xl text-stone-300 hover:text-[#E5B97A] hover:bg-white/10 transition-colors" title="Flavor">
+                    <Palette className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => scrollToStep('step-frosting')} className="p-2 rounded-xl text-stone-300 hover:text-[#E5B97A] hover:bg-white/10 transition-colors" title="Frosting & Topper">
+                    <Crown className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => scrollToStep('step-delivery')} className="p-2 rounded-xl text-stone-300 hover:text-[#E5B97A] hover:bg-white/10 transition-colors" title="Delivery Slot">
+                    <Clock className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Ambient Backdrop Lighting */}
+                {viewMode === 'oven' ? (
+                  <>
+                    {/* Glowing Warm Amber Oven Bulb in Top-Right */}
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          'radial-gradient(circle at 82% 18%, rgba(255, 195, 110, 0.55) 0%, rgba(212, 130, 50, 0.22) 35%, rgba(15, 9, 6, 0.95) 80%)',
+                      }}
+                    />
+                    {/* Oven Convection Fan Silhouette at Back Wall */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25 -translate-y-6">
+                      <div className="w-36 h-36 rounded-full border-4 border-stone-500 flex items-center justify-center">
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ repeat: Infinity, duration: 8, ease: 'linear' }}
+                          className="w-24 h-24 rounded-full border-2 border-dashed border-stone-400 flex items-center justify-center"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-stone-500" />
+                        </motion.div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div
+                    className="absolute inset-0 pointer-events-none transition-all duration-700"
+                    style={{
+                      background: `radial-gradient(circle at 50% 45%, ${currentFlavorData.accentGlow} 0%, transparent 72%)`,
+                    }}
+                  />
+                )}
 
                 {/* 24K Gold Leaf Flakes Particle Layer */}
-                {frosting.includes('Gold Leaf') && (
+                {(frosting.includes('Gold Leaf') || viewMode === 'oven') && (
                   <div className="absolute inset-0 pointer-events-none z-20 overflow-hidden">
-                    {[...Array(12)].map((_, i) => (
-                      <span
+                    {[...Array(10)].map((_, i) => (
+                      <motion.span
                         key={i}
-                        className="absolute w-2 h-2 rounded-full bg-[#FFD700] opacity-80 animate-pulse shadow-[0_0_8px_#FFD700]"
+                        animate={{ y: [-4, 4, -4], opacity: [0.4, 0.9, 0.4] }}
+                        transition={{ repeat: Infinity, duration: 2.5 + (i % 3), delay: i * 0.2 }}
+                        className="absolute w-1.5 h-1.5 rounded-full bg-[#FFD700] shadow-[0_0_8px_#FFD700]"
                         style={{
-                          top: `${15 + (i * 7) % 70}%`,
+                          top: `${16 + (i * 8) % 68}%`,
                           left: `${20 + (i * 13) % 65}%`,
-                          transform: `rotate(${i * 30}deg) scale(${0.6 + (i % 3) * 0.3})`,
                         }}
                       />
                     ))}
                   </div>
                 )}
 
-                {/* Main 3D Isometric Cake Rendering via Perspective SVG */}
+                {/* MAIN VISUALIZATION */}
                 <motion.div
-                  key={`${tier}-${flavor}-${frosting}-${viewAngle}`}
-                  initial={{ scale: 0.94, opacity: 0.85, rotateX: 5 }}
-                  animate={{ scale: 1, opacity: 1, rotateX: 0 }}
+                  key={`${tier}-${flavor}-${frosting}-${viewMode}`}
+                  initial={{ scale: 0.94, opacity: 0.85 }}
+                  animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: 'spring', stiffness: 220, damping: 22 }}
                   className="relative z-10 w-full flex flex-col items-center justify-center"
                 >
-                  {/* VIEW 1: ISOMETRIC 3D / FRONT PERSPECTIVE */}
-                  {viewAngle !== 'top' ? (
+                  {viewMode === 'oven' ? (
+                    /* MODE 1: LIVE GLOWING OVEN BAKING VIEW (Inspired by Reel 1 Scene 4) */
+                    <div className="relative flex flex-col items-center justify-center w-full mt-4">
+                      
+                      {/* Baking Pan / Rising Batter Sponge */}
+                      <div className="relative flex flex-col items-center z-20">
+                        {tier === 'double' && (
+                          <div className="flex flex-col items-center -mb-2 z-20">
+                            <div
+                              className="w-28 h-6 rounded-full border border-amber-200/50 shadow-inner flex items-center justify-center"
+                              style={{ backgroundColor: currentFlavorData.batterColor }}
+                            >
+                              <div className="w-16 h-2 rounded-full bg-white/15 blur-[1px]" />
+                            </div>
+                            <div className="w-28 h-9 -mt-3 rounded-b-xl bg-gradient-to-r from-[#3D434A] via-[#6B7280] to-[#2B3036] border-x border-b border-stone-500/50 shadow-lg" />
+                          </div>
+                        )}
+
+                        {/* Main Springform Baking Pan */}
+                        <div className="flex flex-col items-center relative">
+                          {/* Rising Batter Dome */}
+                          <div
+                            className={`${
+                              tier === 'heart' ? 'w-44 rounded-t-full' : 'w-48 rounded-full'
+                            } h-12 border-2 border-amber-200/40 shadow-inner relative flex items-center justify-center overflow-hidden`}
+                            style={{ backgroundColor: currentFlavorData.batterColor }}
+                          >
+                            <div className="absolute top-1.5 inset-x-8 h-3 rounded-full bg-white/20 blur-[1px]" />
+                            <span className="font-script text-sm text-amber-100/90 drop-shadow">
+                              Rising Fresh...
+                            </span>
+                          </div>
+                          {/* Brushed Dark Steel Springform Pan Wall */}
+                          <div
+                            className={`${
+                              tier === 'heart' ? 'w-44 rounded-b-3xl' : 'w-48 rounded-b-2xl'
+                            } h-14 -mt-6 bg-gradient-to-r from-[#2D3136] via-[#5B626B] to-[#1E2124] border-x border-b border-white/20 shadow-2xl relative flex items-center justify-center`}
+                          >
+                            <span className="text-[9px] uppercase tracking-widest text-stone-300/70 font-mono mt-2">
+                              100% Eggless Batter
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Chrome Metallic Oven Wire Rack */}
+                      <div className="w-64 relative -mt-1 flex flex-col items-center z-10">
+                        <div className="w-full h-1.5 rounded-full bg-gradient-to-r from-stone-500 via-stone-200 to-stone-500 shadow-md" />
+                        <div className="w-full flex justify-between px-4 -mt-0.5">
+                          {[...Array(7)].map((_, idx) => (
+                            <div key={idx} className="w-1 h-4 bg-gradient-to-b from-stone-300 to-stone-600 transform skew-x-12 opacity-80" />
+                          ))}
+                        </div>
+                        <div className="w-72 h-1 rounded-full bg-gradient-to-r from-stone-600 via-stone-300 to-stone-600 opacity-75" />
+                      </div>
+
+                      {/* Subtle Oven Status Pill */}
+                      <div className="mt-3 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[10px] font-mono flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                        <span>180°C Convection • Ready for {frosting.split(' ')[0]}</span>
+                      </div>
+                    </div>
+                  ) : viewMode === '3d' ? (
+                    /* MODE 2: FINISHED 3D ISOMETRIC FROSTED CAKE */
                     <div className="relative flex flex-col items-center justify-center">
                       
                       {/* 1. Cake Topper / Candle Assembly */}
                       <div className="relative z-30 -mb-2 flex flex-col items-center">
                         {candleLit && (
                           <div className="flex flex-col items-center mb-1">
-                            {/* Animated Flame */}
                             <motion.div
                               animate={{ scaleY: [1, 1.25, 0.95, 1], scaleX: [1, 0.9, 1.1, 1] }}
                               transition={{ repeat: Infinity, duration: 0.9, ease: 'easeInOut' }}
-                              className="w-3 h-5 rounded-full bg-gradient-to-t from-amber-500 via-yellow-400 to-white shadow-[0_0_12px_#F59E0B]"
+                              className="w-3 h-5 rounded-full bg-gradient-to-t from-amber-500 via-yellow-400 to-white shadow-[0_0_14px_#F59E0B]"
                             />
-                            {/* Candle Stem */}
                             <div className="w-1.5 h-6 bg-gradient-to-b from-[#E86C60] to-[#C68B59] rounded-sm shadow-xs" />
                           </div>
                         )}
 
-                        {/* Metallic Acrylic Topper */}
                         {topper !== 'Classic Candle & Knife Only' && (
                           <div className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FFE599] via-[#FFD700] to-[#E5B53B] text-[#543D0A] border border-[#F0C950] text-[11px] font-bold shadow-md flex items-center gap-1.5">
                             <Sparkles className="w-3 h-3 text-[#B37400]" />
@@ -312,12 +441,10 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                       {/* 2. Top Tier (When Double Tier is Selected) */}
                       {tier === 'double' && (
                         <div className="relative z-20 flex flex-col items-center -mb-4">
-                          {/* Top Disc of Top Tier */}
                           <div
                             className="w-32 h-10 rounded-full border border-white/60 shadow-xs relative flex items-center justify-center overflow-hidden"
                             style={{ backgroundColor: currentFlavorData.topColor }}
                           >
-                            {/* Mirror Glaze Sheen */}
                             <div className="absolute top-1 inset-x-3 h-3 rounded-full bg-white/30 blur-[1px]" />
                             <span
                               className="font-script text-xs font-bold truncate max-w-[100px] drop-shadow-xs"
@@ -327,14 +454,10 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                             </span>
                           </div>
 
-                          {/* Cylinder Body of Top Tier */}
                           <div
                             className={`w-32 h-14 -mt-5 rounded-b-2xl shadow-lg relative overflow-hidden bg-gradient-to-r ${currentFlavorData.bodyGradient}`}
                           >
-                            {/* Curved Lighting Specular Highlight */}
                             <div className="absolute inset-y-0 left-4 w-6 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-[2px]" />
-                            
-                            {/* Ganache Drip Overlay */}
                             <div
                               className="absolute top-0 inset-x-0 h-4"
                               style={{
@@ -342,8 +465,6 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                                 backgroundSize: '24px 16px',
                               }}
                             />
-
-                            {/* Base Trim Pearls */}
                             <div
                               className="absolute bottom-0 inset-x-0 h-2"
                               style={{
@@ -357,8 +478,6 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
 
                       {/* 3. Base / Main Tier Architecture */}
                       <div className="relative z-10 flex flex-col items-center">
-                        
-                        {/* Top Disc of Main Tier */}
                         <div
                           className={`${
                             tier === 'heart'
@@ -367,10 +486,7 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                           } border border-white/70 shadow-xs relative flex items-center justify-center overflow-hidden transition-all duration-300`}
                           style={{ backgroundColor: currentFlavorData.topColor }}
                         >
-                          {/* Glaze Reflection */}
                           <div className="absolute top-1.5 inset-x-6 h-4 rounded-full bg-white/35 blur-[1px]" />
-
-                          {/* Piped Message on Top Surface */}
                           <div className="relative z-10 px-4 text-center">
                             <p
                               className="font-script text-lg sm:text-xl font-bold tracking-wide drop-shadow-sm line-clamp-1"
@@ -381,7 +497,6 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                           </div>
                         </div>
 
-                        {/* Cylinder Body of Main Tier */}
                         <div
                           className={`${
                             tier === 'heart'
@@ -389,11 +504,9 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                               : 'w-52 h-20 -mt-7 rounded-b-2xl'
                           } shadow-2xl relative overflow-hidden bg-gradient-to-r ${currentFlavorData.bodyGradient} border-x border-b border-black/15 transition-all duration-300`}
                         >
-                          {/* Specular Curved Reflection */}
                           <div className="absolute inset-y-0 left-6 w-9 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-[2px]" />
                           <div className="absolute inset-y-0 right-4 w-12 bg-black/25" />
 
-                          {/* Ganache Drips Along Rim */}
                           <div
                             className="absolute top-0 inset-x-0 h-6 opacity-90"
                             style={{
@@ -402,7 +515,6 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                             }}
                           />
 
-                          {/* Rosette or Pearl Trim at Base */}
                           <div
                             className="absolute bottom-0 inset-x-0 h-3"
                             style={{
@@ -414,30 +526,23 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
 
                         {/* 4. Luxury Marble & Brass Turntable Stand */}
                         <div className="relative -mt-1 flex flex-col items-center">
-                          {/* Cake Board Rim */}
                           <div className="w-60 h-3.5 rounded-full bg-gradient-to-r from-[#E0D8D0] via-[#FFFFFF] to-[#D5C9BE] shadow-md border border-[#C6BBAF]" />
-                          {/* Pedestal Base */}
                           <div className="w-24 h-4 rounded-b-xl bg-gradient-to-b from-[#B8A495] to-[#8C7A6D] shadow-lg -mt-1" />
                           <div className="w-36 h-2 rounded-full bg-gradient-to-r from-stone-400 via-stone-200 to-stone-400 shadow-md" />
-                          {/* Soft Cast Contact Shadow */}
-                          <div className="w-56 h-3 rounded-full bg-black/20 blur-md -mt-1" />
+                          <div className="w-56 h-3 rounded-full bg-black/35 blur-md -mt-1" />
                         </div>
-
                       </div>
-
                     </div>
                   ) : (
-                    /* VIEW 2: TOP-DOWN GLAZE DISC VIEW */
+                    /* MODE 3: TOP-DOWN GLAZE DISC VIEW */
                     <div className="relative flex flex-col items-center justify-center p-4">
                       <div
                         className="w-56 h-56 rounded-full border-4 border-white/80 shadow-2xl relative flex flex-col items-center justify-center p-6 overflow-hidden"
                         style={{ backgroundColor: currentFlavorData.topColor }}
                       >
-                        {/* Swirl Pattern on Top */}
                         <div className="absolute inset-2 rounded-full border border-dashed border-white/40" />
                         <div className="absolute inset-8 rounded-full border border-dotted border-white/30" />
 
-                        {/* Piped Message Centerpiece */}
                         <div className="text-center z-10 px-4">
                           <span className="text-[10px] uppercase font-mono tracking-widest text-[#E86C60] font-bold block mb-1">
                             Piped Calligraphy
@@ -453,15 +558,14 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                           </span>
                         </div>
 
-                        {/* Pearl Piping Outer Ring */}
                         <div
                           className="absolute inset-2 rounded-full border-[6px] border-dotted pointer-events-none opacity-90"
                           style={{ borderColor: currentFlavorData.pearlColor }}
                         />
                       </div>
 
-                      <div className="text-[11px] text-stone-500 font-medium mt-3 flex items-center gap-1">
-                        <Eye className="w-3.5 h-3.5 text-[#E86C60]" />
+                      <div className="text-[11px] text-stone-300 font-medium mt-3 flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5 text-[#E5B97A]" />
                         <span>Bird&apos;s Eye Piped Ganache View</span>
                       </div>
                     </div>
@@ -469,14 +573,14 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                 </motion.div>
 
                 {/* Floating Real-time Specs Bar */}
-                <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-center justify-between text-[11px] text-[#2B2523] bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-[#EFEAE4] shadow-md z-20">
+                <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-center justify-between text-[11px] text-white bg-black/75 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 shadow-lg z-20">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <span className="font-bold text-[#E86C60] truncate max-w-[130px] sm:max-w-[170px]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="font-bold text-[#E5B97A] truncate max-w-[130px] sm:max-w-[170px]">
                       {flavor}
                     </span>
                   </div>
-                  <div className="text-stone-500 font-mono text-[10px] shrink-0 font-bold">
+                  <div className="text-stone-300 font-mono text-[10px] shrink-0 font-bold">
                     {weight.split(' ')[0]} • {tier.toUpperCase()}
                   </div>
                 </div>
@@ -484,10 +588,10 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
               </div>
 
               {/* Chef Sommelier Pairing Note */}
-              <div className="w-full mt-4 p-3 rounded-2xl bg-[#FDFBF7] border border-[#EFEAE4] text-xs text-[#5E524D] flex items-start gap-2.5">
-                <Award className="w-4 h-4 text-[#E86C60] shrink-0 mt-0.5" />
+              <div className="w-full mt-4 p-3 rounded-2xl bg-black/30 border border-white/10 text-xs text-[#D8CEC6] flex items-start gap-2.5">
+                <Award className="w-4 h-4 text-[#E5B97A] shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
-                  <strong className="text-[#2B2523] block text-[11px] uppercase tracking-wider font-serif">
+                  <strong className="text-white block text-[11px] uppercase tracking-wider font-serif">
                     Pâtissier Atelier Notes
                   </strong>
                   <span>{currentFlavorData.pairing}. Freshly baked upon order confirmation.</span>
@@ -495,12 +599,12 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
               </div>
 
               {/* Price Calculation and Action Bar */}
-              <div className="w-full pt-4 mt-4 border-t border-[#EFEAE4] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="w-full pt-4 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="flex items-center justify-between sm:block">
                   <span className="text-[10px] text-stone-400 uppercase tracking-wider block">
                     Calculated Atelier Price
                   </span>
-                  <span className="text-2xl font-bold font-serif text-[#2B2523]">
+                  <span className="text-2xl font-bold font-serif text-white">
                     ₹{totalPrice}
                   </span>
                 </div>
@@ -518,7 +622,7 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
 
                   <button
                     onClick={handleOrder}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
+                    className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-gradient-to-r from-[#C68B59] to-[#E86C60] hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Add to Cart</span>
@@ -529,16 +633,16 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
             </div>
           </div>
 
-          {/* Right Column: Interactive Studio Formulation Controls */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
+          {/* Right Column: Interactive Glassmorphic Formulation Controls */}
+          <div className="lg:col-span-7 flex flex-col gap-5">
             
             {/* Step 1: Silhouette Architecture */}
-            <div className="cakeart-card p-5 sm:p-6 bg-white border border-[#EFEAE4]">
+            <div id="step-tier" className="rounded-3xl p-5 sm:p-6 bg-[#221711]/85 backdrop-blur-md border border-white/10 shadow-lg">
               <div className="flex items-center justify-between mb-3">
-                <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold block">
+                <label className="text-xs uppercase tracking-wider text-[#E5B97A] font-bold block">
                   1. Architectural Silhouette
                 </label>
-                <span className="text-[11px] text-stone-400 font-mono">100% Dedicated Eggless</span>
+                <span className="text-[11px] text-emerald-400 font-mono">100% Pure Eggless</span>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -567,24 +671,24 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                     onClick={() => setTier(item.id as 'single' | 'double' | 'heart')}
                     className={`p-3.5 rounded-2xl text-left border transition-all ${
                       tier === item.id
-                        ? 'border-[#E86C60] bg-[#FDF2F0] text-[#2B2523] shadow-xs'
-                        : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
+                        ? 'border-[#E5B97A] bg-[#C68B59]/20 text-white shadow-sm'
+                        : 'border-white/10 bg-black/25 text-stone-300 hover:bg-white/5'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-serif font-bold text-xs text-[#2B2523]">{item.label}</span>
-                      {tier === item.id && <Check className="w-3.5 h-3.5 text-[#E86C60]" />}
+                      <span className="font-serif font-bold text-xs text-white">{item.label}</span>
+                      {tier === item.id && <Check className="w-3.5 h-3.5 text-[#E5B97A]" />}
                     </div>
-                    <div className="text-[10px] text-stone-500 mb-1">{item.spec}</div>
-                    <div className="text-[11px] font-bold text-[#E86C60] font-mono">{item.price}</div>
+                    <div className="text-[10px] text-stone-400 mb-1">{item.spec}</div>
+                    <div className="text-[11px] font-bold text-[#E5B97A] font-mono">{item.price}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Step 2: Gourmet Flavor & Sponge Formulation */}
-            <div className="cakeart-card p-5 sm:p-6 bg-white border border-[#EFEAE4]">
-              <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-3 block">
+            <div id="step-flavor" className="rounded-3xl p-5 sm:p-6 bg-[#221711]/85 backdrop-blur-md border border-white/10 shadow-lg">
+              <label className="text-xs uppercase tracking-wider text-[#E5B97A] font-bold mb-3 block">
                 2. Gourmet Flavor Sponge & Core
               </label>
               
@@ -595,49 +699,49 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                     onClick={() => setFlavor(item.name)}
                     className={`p-3 rounded-2xl text-left border flex items-center justify-between transition-all ${
                       flavor === item.name
-                        ? 'border-[#E86C60] bg-[#FDF2F0] text-[#2B2523] shadow-xs'
-                        : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
+                        ? 'border-[#E5B97A] bg-[#C68B59]/20 text-white shadow-sm'
+                        : 'border-white/10 bg-black/25 text-stone-300 hover:bg-white/5'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <span
-                        className="w-4 h-4 rounded-full border border-black/10 shrink-0"
+                        className="w-4 h-4 rounded-full border border-white/30 shrink-0"
                         style={{ backgroundColor: item.topColor }}
                       />
                       <div>
-                        <div className="font-bold text-xs text-[#2B2523]">{item.name}</div>
-                        <div className="text-[10px] text-stone-500">{item.note}</div>
+                        <div className="font-bold text-xs text-white">{item.name}</div>
+                        <div className="text-[10px] text-stone-400">{item.note}</div>
                       </div>
                     </div>
-                    {flavor === item.name && <Check className="w-3.5 h-3.5 text-[#E86C60] shrink-0" />}
+                    {flavor === item.name && <Check className="w-3.5 h-3.5 text-[#E5B97A] shrink-0" />}
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Step 3: Portion Weight & Guest Capacity */}
-            <div className="cakeart-card p-5 sm:p-6 bg-white border border-[#EFEAE4]">
-              <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-3 block">
+            <div className="rounded-3xl p-5 sm:p-6 bg-[#221711]/85 backdrop-blur-md border border-white/10 shadow-lg">
+              <label className="text-xs uppercase tracking-wider text-[#E5B97A] font-bold mb-3 block">
                 3. Celebration Weight & Guest Portions
               </label>
               
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
-                  { w: '500g (Serves 4-6)', mult: '1.0×' },
-                  { w: '1kg (Serves 8-10)', mult: '1.5×' },
-                  { w: '1.5kg (Serves 12-15)', mult: '2.0×' },
-                  { w: '2kg+ (Serves 18-20)', mult: '2.6×' },
+                  { w: '500g (Serves 4-6)' },
+                  { w: '1kg (Serves 8-10)' },
+                  { w: '1.5kg (Serves 12-15)' },
+                  { w: '2kg+ (Serves 18-20)' },
                 ].map((item) => (
                   <button
                     key={item.w}
                     onClick={() => setWeight(item.w)}
                     className={`p-2.5 rounded-2xl text-xs font-bold border text-center transition-all ${
                       weight === item.w
-                        ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] shadow-xs'
-                        : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
+                        ? 'border-[#E5B97A] bg-[#C68B59]/20 text-[#E5B97A] shadow-sm'
+                        : 'border-white/10 bg-black/25 text-stone-300 hover:bg-white/5'
                     }`}
                   >
-                    <div className="text-xs text-[#2B2523]">{item.w.split(' ')[0]}</div>
+                    <div className="text-xs text-white">{item.w.split(' ')[0]}</div>
                     <div className="text-[10px] text-stone-400 font-normal">
                       {item.w.split('(')[1]?.replace(')', '')}
                     </div>
@@ -647,42 +751,42 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
             </div>
 
             {/* Step 4: Frosting Artistry, Toppers & Garnishes */}
-            <div className="cakeart-card p-5 sm:p-6 bg-white border border-[#EFEAE4]">
-              <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-3 block">
+            <div id="step-frosting" className="rounded-3xl p-5 sm:p-6 bg-[#221711]/85 backdrop-blur-md border border-white/10 shadow-lg">
+              <label className="text-xs uppercase tracking-wider text-[#E5B97A] font-bold mb-3 block">
                 4. Frosting Texture & Centerpiece Topper
               </label>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <div>
-                  <span className="text-[11px] text-stone-500 font-semibold mb-1.5 block">
+                  <span className="text-[11px] text-stone-300 font-semibold mb-1.5 block">
                     Frosting Texture Finish
                   </span>
                   <select
                     value={frosting}
                     onChange={(e) => setFrosting(e.target.value)}
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 focus:outline-none focus:border-[#E86C60]"
+                    className="w-full py-2.5 px-3.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-[#E5B97A]"
                   >
-                    <option>Velvet Matte Ganache</option>
-                    <option>Pearlescent Mirror Glaze</option>
-                    <option>Whipped Rosette Swirl</option>
-                    <option>Textured Gold Leaf Splatter</option>
+                    <option className="bg-[#221711] text-white">Velvet Matte Ganache</option>
+                    <option className="bg-[#221711] text-white">Pearlescent Mirror Glaze</option>
+                    <option className="bg-[#221711] text-white">Whipped Rosette Swirl</option>
+                    <option className="bg-[#221711] text-white">Textured Gold Leaf Splatter</option>
                   </select>
                 </div>
 
                 <div>
-                  <span className="text-[11px] text-stone-500 font-semibold mb-1.5 block">
+                  <span className="text-[11px] text-stone-300 font-semibold mb-1.5 block">
                     Atelier Topper & Crown
                   </span>
                   <select
                     value={topper}
                     onChange={(e) => setTopper(e.target.value)}
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 focus:outline-none focus:border-[#E86C60]"
+                    className="w-full py-2.5 px-3.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-[#E5B97A]"
                   >
-                    <option>Golden Acrylic &quot;Happy Birthday&quot;</option>
-                    <option>Golden Acrylic &quot;Happy Anniversary&quot;</option>
-                    <option>Custom Golden Name Plaque</option>
-                    <option>Edible 24K Gold Leaf & Fresh Blooms</option>
-                    <option>Classic Candle & Knife Only</option>
+                    <option className="bg-[#221711] text-white">Golden Acrylic &quot;Happy Birthday&quot;</option>
+                    <option className="bg-[#221711] text-white">Golden Acrylic &quot;Happy Anniversary&quot;</option>
+                    <option className="bg-[#221711] text-white">Custom Golden Name Plaque</option>
+                    <option className="bg-[#221711] text-white">Edible 24K Gold Leaf &amp; Fresh Blooms</option>
+                    <option className="bg-[#221711] text-white">Classic Candle &amp; Knife Only</option>
                   </select>
                 </div>
               </div>
@@ -690,7 +794,7 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
               {/* Hand-Piped Custom Message Input */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] text-stone-500 font-semibold">
+                  <span className="text-[11px] text-stone-300 font-semibold">
                     Hand-Piped Calligraphy Message (Real-time Live Preview)
                   </span>
                   <span className="text-[10px] text-stone-400 font-mono">
@@ -703,14 +807,14 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="e.g. Happy Birthday Rhea"
-                  className="w-full py-2.5 px-4 rounded-xl bg-stone-50 border border-stone-200 text-sm text-[#2B2523] font-medium focus:outline-none focus:border-[#E86C60]"
+                  className="w-full py-2.5 px-4 rounded-xl bg-black/40 border border-white/15 text-sm text-white font-medium focus:outline-none focus:border-[#E5B97A] placeholder:text-stone-500"
                 />
               </div>
             </div>
 
             {/* Step 5: Vadodara Delivery Protocol Slot */}
-            <div className="cakeart-card p-5 sm:p-6 bg-white border border-[#EFEAE4]">
-              <label className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-3 block">
+            <div id="step-delivery" className="rounded-3xl p-5 sm:p-6 bg-[#221711]/85 backdrop-blur-md border border-white/10 shadow-lg">
+              <label className="text-xs uppercase tracking-wider text-[#E5B97A] font-bold mb-3 block">
                 5. Vadodara Delivery Protocol & Window
               </label>
               
@@ -737,15 +841,15 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                     onClick={() => setDeliverySlot(slot.id as 'express' | 'evening' | 'midnight')}
                     className={`p-3 rounded-2xl text-left border transition-all ${
                       deliverySlot === slot.id
-                        ? 'border-[#E86C60] bg-[#FDF2F0] text-[#2B2523] shadow-xs'
-                        : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
+                        ? 'border-[#E5B97A] bg-[#C68B59]/20 text-white shadow-sm'
+                        : 'border-white/10 bg-black/25 text-stone-300 hover:bg-white/5'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-xs text-[#2B2523]">{slot.title}</span>
-                      {deliverySlot === slot.id && <Check className="w-3.5 h-3.5 text-[#E86C60]" />}
+                      <span className="font-bold text-xs text-white">{slot.title}</span>
+                      {deliverySlot === slot.id && <Check className="w-3.5 h-3.5 text-[#E5B97A]" />}
                     </div>
-                    <div className="text-[10px] text-stone-500">{slot.desc}</div>
+                    <div className="text-[10px] text-stone-400">{slot.desc}</div>
                   </button>
                 ))}
               </div>

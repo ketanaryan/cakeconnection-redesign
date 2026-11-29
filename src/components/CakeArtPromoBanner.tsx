@@ -20,30 +20,30 @@ export const CakeArtPromoBanner: React.FC<CakeArtPromoBannerProps> = ({ onOpenDe
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center flex flex-col items-center">
         
-        <span className="font-script text-3xl md:text-4xl text-[#E86C60] mb-2">
-          Celebrate Life&apos;s Sweetest Moments
+        <span className="font-script text-3xl md:text-4xl text-[#E5B97A] mb-2">
+          Handcrafted Live in Vadodara
         </span>
 
-        <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white max-w-3xl mb-6">
-          Guaranteed Midnight Surprise Delivery Across Vadodara
+        <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white max-w-3xl mb-6 uppercase">
+          Your Sweetest Moment... <span className="italic text-[#E5B97A] normal-case font-serif">Starts Here</span>
         </h2>
 
         <p className="text-stone-300 text-sm md:text-base max-w-2xl leading-relaxed mb-8">
-          Order before 10:00 PM and our refrigerated cold-van fleet will arrive at your doorstep between 11:30 PM and 12:15 AM with fresh live-baked cake, metallic sparklers, and handwritten message.
+          Order before 10:00 PM for guaranteed Midnight Surprise delivery (11:30 PM – 12:15 AM) across Vadodara in refrigerated cold-vans with metallic sparklers and handwritten cards.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <a
             href="#shop"
-            className="px-8 py-3.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg flex items-center gap-2"
+            className="px-8 py-3.5 rounded-full bg-white/15 hover:bg-[#C68B59] text-white border border-[#E5B97A]/50 font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(229,185,122,0.3)] backdrop-blur-md flex items-center gap-2"
           >
-            <Moon className="w-4 h-4" />
-            <span>Book Midnight Cake</span>
+            <Moon className="w-4 h-4 text-[#E5B97A]" />
+            <span>Order Your Cake</span>
           </a>
 
           <button
             onClick={onOpenDelivery}
-            className="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs uppercase tracking-wider transition-all backdrop-blur-md"
+            className="px-7 py-3.5 rounded-full bg-black/35 hover:bg-black/55 text-white border border-white/20 font-bold text-xs uppercase tracking-wider transition-all backdrop-blur-md"
           >
             Check Neighborhood ETA
           </button>

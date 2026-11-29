@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles, Check } from 'lucide-react';
+import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles, Search } from 'lucide-react';
 import { CakeProduct } from '../types';
 
 interface CakeArtShopProps {
@@ -19,6 +19,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
 }) => {
   const [selectedWeights, setSelectedWeights] = useState<Record<string, string>>({});
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [searchQuery, setSearchQuery] = useState('');
 
   const categories = [
     { id: 'all', label: 'All Cake Art' },
@@ -29,10 +30,16 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
     { id: 'cupcakes', label: 'Cupcakes & Bites' },
   ];
 
-  const filteredProducts =
-    activeCategory === 'all'
-      ? products
-      : products.filter((p) => p.category === activeCategory);
+  const filteredProducts = products.filter((p) => {
+    const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.tagline.toLowerCase().includes(q) ||
+      p.flavors.some((fl) => fl.toLowerCase().includes(q));
+    return matchesCategory && matchesSearch;
+  });
 
   const getWeightForProduct = (cake: CakeProduct) => {
     return selectedWeights[cake.id] || cake.weights[0].weight;
@@ -68,6 +75,22 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
             Handcrafted 100% eggless cakes baked freshly in Vadodara upon order. Available in express 90-minute and midnight delivery slots.
           </p>
           <div className="w-16 h-0.5 bg-[#E86C60] mx-auto mt-4" />
+        </div>
+
+        {/* Search Desserts Bar (Velvet Crumb E-Commerce Style) */}
+        <div className="max-w-md mx-auto mb-8">
+          <div className="relative flex items-center">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search desserts, flavors, or occasions..."
+              className="w-full py-3 pl-5 pr-12 rounded-full bg-[#FDFBF7] border border-[#E8DCD5] text-xs sm:text-sm text-[#2B2523] placeholder:text-stone-400 focus:outline-none focus:border-[#C68B59] shadow-xs"
+            />
+            <span className="absolute right-1.5 w-9 h-9 rounded-full bg-[#2B2523] text-white flex items-center justify-center pointer-events-none">
+              <Search className="w-4 h-4" />
+            </span>
+          </div>
         </div>
 
         {/* Filter Tabs (Classic Cake Art Tab Bar) */}
