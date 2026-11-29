@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, ShoppingBag, Sparkles, Menu, X, MapPin } from 'lucide-react';
+import { Phone, ShoppingBag, Menu, X, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface CakeArtHeaderProps {
   cartCount: number;
   cartSubtotal: number;
   onOpenCart: () => void;
-  onOpenStudio: () => void;
   onOpenDelivery: () => void;
 }
 
@@ -14,7 +13,6 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
   cartCount,
   cartSubtotal,
   onOpenCart,
-  onOpenStudio,
   onOpenDelivery,
 }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -67,13 +65,6 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
             <a href="#shop" className="hover:text-[#E86C60] transition-colors">
               Cake Art Shop
             </a>
-            <button
-              onClick={onOpenStudio}
-              className="hover:text-[#D65549] transition-colors flex items-center gap-1.5 font-bold text-[#E86C60]"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#E86C60]" />
-              <span>3D Studio</span>
-            </button>
             <a href="#recipes" className="hidden lg:inline hover:text-[#E86C60] transition-colors">
               Journal
             </a>
@@ -157,16 +148,6 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
               >
                 Cake Art Shop
               </a>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenStudio();
-                }}
-                className="py-2 text-left font-bold text-[#E86C60] flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                3D Custom Cake Atelier
-              </button>
               <a
                 href="#recipes"
                 onClick={() => setMobileMenuOpen(false)}

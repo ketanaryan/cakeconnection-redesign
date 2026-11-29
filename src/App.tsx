@@ -7,12 +7,9 @@ import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
 import { CAKE_PRODUCTS } from './data/mockData';
-import { CakeProduct, CartItem, CustomCakeConfig } from './types';
+import { CakeProduct, CartItem } from './types';
 
 // Lazy-load below-the-fold sections & modals so initial bundle is tiny on slow phones
-const CakeCustomizer = lazy(() =>
-  import('./components/CakeCustomizer').then((m) => ({ default: m.CakeCustomizer }))
-);
 const CakeArtPromoBanner = lazy(() =>
   import('./components/CakeArtPromoBanner').then((m) => ({ default: m.CakeArtPromoBanner }))
 );
@@ -105,22 +102,6 @@ export const App: React.FC = () => {
     setIsCartOpen(true);
   };
 
-  const handleAddCustomCake = (config: CustomCakeConfig) => {
-    const newItem: CartItem = {
-      id: `custom-${Date.now()}`,
-      name: `Custom Atelier: ${config.tier.toUpperCase()} ${config.flavor}`,
-      image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=600&q=80',
-      weight: config.weight,
-      price: config.calculatedPrice,
-      quantity: 1,
-      message: config.messageOnCake,
-      isCustom: true,
-      customDetails: config,
-    };
-
-    setCartItems((prev) => [newItem, ...prev]);
-    setIsCartOpen(true);
-  };
 
   const handleUpdateQuantity = (id: string, delta: number) => {
     setCartItems((prev) =>
@@ -144,10 +125,6 @@ export const App: React.FC = () => {
     setCartItems([]);
   };
 
-  const scrollToStudio = () => {
-    const el = document.getElementById('custom-studio');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   const scrollToDelivery = () => {
     const el = document.getElementById('delivery-radar');
@@ -166,7 +143,6 @@ export const App: React.FC = () => {
         cartCount={cartCount}
         cartSubtotal={cartSubtotal}
         onOpenCart={() => setIsCartOpen(true)}
-        onOpenStudio={scrollToStudio}
         onOpenDelivery={scrollToDelivery}
       />
 
@@ -176,7 +152,6 @@ export const App: React.FC = () => {
         <CakeArtHero
           featuredCakes={CAKE_PRODUCTS}
           onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
-          onOpenStudio={scrollToStudio}
         />
 
         {/* 2.5 Pinned Horizontal Scroll-Driven Flavour Showcase */}
@@ -205,7 +180,6 @@ export const App: React.FC = () => {
 
         {/* 6–11. Below-the-Fold Sections (Code-Split for Fast Mobile Load) */}
         <Suspense fallback={<div className="h-40" />}>
-          <CakeCustomizer onAddToCart={handleAddCustomCake} />
           <CakeArtPromoBanner onOpenDelivery={scrollToDelivery} />
           <DeliveryRadar />
           <CakeArtRecipes />

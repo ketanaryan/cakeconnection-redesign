@@ -6,7 +6,6 @@ import { CakeProduct } from '../types';
 interface CakeArtHeroProps {
   featuredCakes: CakeProduct[];
   onOrderCake: (cake: CakeProduct, weight: string) => void;
-  onOpenStudio: () => void;
 }
 
 interface HeroSceneConfig {
@@ -67,7 +66,6 @@ const HERO_SCENES: HeroSceneConfig[] = [
 export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   featuredCakes,
   onOrderCake,
-  onOpenStudio,
 }) => {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [spotlightPos, setSpotlightPos] = useState({ x: 65, y: 45 });
@@ -191,10 +189,10 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
               src={scene.video}
               poster={scene.image}
               autoPlay
-              loop
               muted
               playsInline
               preload="metadata"
+              onEnded={() => setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length)}
               className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08]"
             />
           ) : (
@@ -239,12 +237,12 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             }}
           />
 
-          {/* Mobile Bottom Scrim (Gentle & Low — Zero Milky Haze Over Cake) */}
+          {/* Mobile Bottom Scrim (Stronger Dark Gradient for Slide 3 Readability, Gentle on Light Cakes) */}
           <div
             className="absolute inset-0 sm:hidden"
             style={{
               background: isDark
-                ? 'linear-gradient(0deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.22) 35%, transparent 55%)'
+                ? 'linear-gradient(0deg, rgba(14,8,5,0.94) 0%, rgba(14,8,5,0.78) 36%, rgba(14,8,5,0.28) 58%, transparent 76%)'
                 : 'linear-gradient(0deg, rgba(242,235,224,0.68) 0%, rgba(242,235,224,0.16) 30%, transparent 50%)',
             }}
           />
@@ -297,7 +295,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
           >
             <h1
               className={`font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] mb-3.5 ${
-                isDark ? 'text-[#FDFBF7]' : 'text-[#2B2523]'
+                isDark ? 'text-[#FDFBF7] drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]' : 'text-[#2B2523]'
               }`}
             >
               {scene.titleLine1}
@@ -312,7 +310,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
 
             <p
               className={`text-xs sm:text-sm lg:text-base leading-relaxed mb-6 max-w-sm ${
-                isDark ? 'text-[#E5DDD5]' : 'text-[#3D332E]'
+                isDark ? 'text-[#F5EFE9] drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]' : 'text-[#3D332E]'
               }`}
             >
               {scene.subtitle}
@@ -320,11 +318,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() =>
-                  scene.id === 'cacao-floral'
-                    ? onOpenStudio()
-                    : onOrderCake(activeCake, activeCake.weights[0].weight)
-                }
+                onClick={() => onOrderCake(activeCake, activeCake.weights[0].weight)}
                 className={`shimmer-hover px-7 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-xl active:scale-95 transition-all flex items-center gap-2 ${
                   isDark
                     ? 'bg-[#C68B59] hover:bg-[#D69B69] text-white'
