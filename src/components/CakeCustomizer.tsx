@@ -286,28 +286,23 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
 
                 {/* Ambient Backdrop Lighting */}
                 {viewMode === 'oven' ? (
-                  <>
-                    {/* Glowing Warm Amber Oven Bulb in Top-Right */}
-                    <div
+                  <div className="absolute inset-0">
+                    <img
+                      src="/images/studio-glowing-oven.jpg"
+                      alt="Live Glowing Atelier Oven"
+                      className="w-full h-full object-cover"
+                    />
+                    <motion.div
+                      animate={{ opacity: [0.2, 0.45, 0.2] }}
+                      transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
                       className="absolute inset-0 pointer-events-none"
                       style={{
                         background:
-                          'radial-gradient(circle at 82% 18%, rgba(255, 195, 110, 0.55) 0%, rgba(212, 130, 50, 0.22) 35%, rgba(15, 9, 6, 0.95) 80%)',
+                          'radial-gradient(circle at 75% 25%, rgba(255, 195, 110, 0.35) 0%, transparent 60%)',
                       }}
                     />
-                    {/* Oven Convection Fan Silhouette at Back Wall */}
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25 -translate-y-6">
-                      <div className="w-36 h-36 rounded-full border-4 border-stone-500 flex items-center justify-center">
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 8, ease: 'linear' }}
-                          className="w-24 h-24 rounded-full border-2 border-dashed border-stone-400 flex items-center justify-center"
-                        >
-                          <div className="w-8 h-8 rounded-full bg-stone-500" />
-                        </motion.div>
-                      </div>
-                    </div>
-                  </>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
+                  </div>
                 ) : (
                   <div
                     className="absolute inset-0 pointer-events-none transition-all duration-700"
@@ -344,65 +339,13 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                   className="relative z-10 w-full flex flex-col items-center justify-center"
                 >
                   {viewMode === 'oven' ? (
-                    /* MODE 1: LIVE GLOWING OVEN BAKING VIEW (Inspired by Reel 1 Scene 4) */
-                    <div className="relative flex flex-col items-center justify-center w-full mt-4">
-                      
-                      {/* Baking Pan / Rising Batter Sponge */}
-                      <div className="relative flex flex-col items-center z-20">
-                        {tier === 'double' && (
-                          <div className="flex flex-col items-center -mb-2 z-20">
-                            <div
-                              className="w-28 h-6 rounded-full border border-amber-200/50 shadow-inner flex items-center justify-center"
-                              style={{ backgroundColor: currentFlavorData.batterColor }}
-                            >
-                              <div className="w-16 h-2 rounded-full bg-white/15 blur-[1px]" />
-                            </div>
-                            <div className="w-28 h-9 -mt-3 rounded-b-xl bg-gradient-to-r from-[#3D434A] via-[#6B7280] to-[#2B3036] border-x border-b border-stone-500/50 shadow-lg" />
-                          </div>
-                        )}
-
-                        {/* Main Springform Baking Pan */}
-                        <div className="flex flex-col items-center relative">
-                          {/* Rising Batter Dome */}
-                          <div
-                            className={`${
-                              tier === 'heart' ? 'w-44 rounded-t-full' : 'w-48 rounded-full'
-                            } h-12 border-2 border-amber-200/40 shadow-inner relative flex items-center justify-center overflow-hidden`}
-                            style={{ backgroundColor: currentFlavorData.batterColor }}
-                          >
-                            <div className="absolute top-1.5 inset-x-8 h-3 rounded-full bg-white/20 blur-[1px]" />
-                            <span className="font-script text-sm text-amber-100/90 drop-shadow">
-                              Rising Fresh...
-                            </span>
-                          </div>
-                          {/* Brushed Dark Steel Springform Pan Wall */}
-                          <div
-                            className={`${
-                              tier === 'heart' ? 'w-44 rounded-b-3xl' : 'w-48 rounded-b-2xl'
-                            } h-14 -mt-6 bg-gradient-to-r from-[#2D3136] via-[#5B626B] to-[#1E2124] border-x border-b border-white/20 shadow-2xl relative flex items-center justify-center`}
-                          >
-                            <span className="text-[9px] uppercase tracking-widest text-stone-300/70 font-mono mt-2">
-                              100% Eggless Batter
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Chrome Metallic Oven Wire Rack */}
-                      <div className="w-64 relative -mt-1 flex flex-col items-center z-10">
-                        <div className="w-full h-1.5 rounded-full bg-gradient-to-r from-stone-500 via-stone-200 to-stone-500 shadow-md" />
-                        <div className="w-full flex justify-between px-4 -mt-0.5">
-                          {[...Array(7)].map((_, idx) => (
-                            <div key={idx} className="w-1 h-4 bg-gradient-to-b from-stone-300 to-stone-600 transform skew-x-12 opacity-80" />
-                          ))}
-                        </div>
-                        <div className="w-72 h-1 rounded-full bg-gradient-to-r from-stone-600 via-stone-300 to-stone-600 opacity-75" />
-                      </div>
-
-                      {/* Subtle Oven Status Pill */}
-                      <div className="mt-3 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[10px] font-mono flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-                        <span>180°C Convection • Ready for {frosting.split(' ')[0]}</span>
+                    /* MODE 1: REALISTIC GLOWING OVEN BAKING VIEW (Matched to Reel 1 Scene 4) */
+                    <div className="relative flex flex-col items-center justify-end w-full h-56 pointer-events-none">
+                      <div className="px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-amber-400/40 text-amber-200 text-[10px] font-mono flex items-center gap-2 shadow-lg">
+                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                        <span>
+                          180°C Convection • Baking {tier.toUpperCase()} {flavor.split(' ')[0]}
+                        </span>
                       </div>
                     </div>
                   ) : viewMode === '3d' ? (
