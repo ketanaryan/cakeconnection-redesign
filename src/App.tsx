@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
 import { CakeArtHero } from './components/CakeArtHero';
@@ -6,19 +6,40 @@ import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
-import { CakeCustomizer } from './components/CakeCustomizer';
-import { CakeArtPromoBanner } from './components/CakeArtPromoBanner';
-import { DeliveryRadar } from './components/DeliveryRadar';
-import { CakeArtRecipes } from './components/CakeArtRecipes';
-import { ReviewsSection } from './components/ReviewsSection';
-import { CakeArtInstagram } from './components/CakeArtInstagram';
-import { CakeArtFooter } from './components/CakeArtFooter';
-import { LiveOrderToast } from './components/LiveOrderToast';
-import { QuickViewModal } from './components/QuickViewModal';
-import { CartDrawer } from './components/CartDrawer';
 import { CAKE_PRODUCTS } from './data/mockData';
 import { CakeProduct, CartItem, CustomCakeConfig } from './types';
-import confetti from 'canvas-confetti';
+
+// Lazy-load below-the-fold sections & modals so initial bundle is tiny on slow phones
+const CakeCustomizer = lazy(() =>
+  import('./components/CakeCustomizer').then((m) => ({ default: m.CakeCustomizer }))
+);
+const CakeArtPromoBanner = lazy(() =>
+  import('./components/CakeArtPromoBanner').then((m) => ({ default: m.CakeArtPromoBanner }))
+);
+const DeliveryRadar = lazy(() =>
+  import('./components/DeliveryRadar').then((m) => ({ default: m.DeliveryRadar }))
+);
+const CakeArtRecipes = lazy(() =>
+  import('./components/CakeArtRecipes').then((m) => ({ default: m.CakeArtRecipes }))
+);
+const ReviewsSection = lazy(() =>
+  import('./components/ReviewsSection').then((m) => ({ default: m.ReviewsSection }))
+);
+const CakeArtInstagram = lazy(() =>
+  import('./components/CakeArtInstagram').then((m) => ({ default: m.CakeArtInstagram }))
+);
+const CakeArtFooter = lazy(() =>
+  import('./components/CakeArtFooter').then((m) => ({ default: m.CakeArtFooter }))
+);
+const LiveOrderToast = lazy(() =>
+  import('./components/LiveOrderToast').then((m) => ({ default: m.LiveOrderToast }))
+);
+const QuickViewModal = lazy(() =>
+  import('./components/QuickViewModal').then((m) => ({ default: m.QuickViewModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
 
 export const App: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -43,7 +64,8 @@ export const App: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25, restDelta: 0.001 });
 
-  const triggerAddCelebration = () => {
+  const triggerAddCelebration = async () => {
+    const { default: confetti } = await import('canvas-confetti');
     confetti({
       particleCount: 50,
       spread: 60,
@@ -181,46 +203,39 @@ export const App: React.FC = () => {
           onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
         />
 
-        {/* 6. 3D Bespoke Custom Cake Atelier */}
-        <CakeCustomizer onAddToCart={handleAddCustomCake} />
-
-        {/* 7. Parallax Midnight Surprise Promotional Banner */}
-        <CakeArtPromoBanner onOpenDelivery={scrollToDelivery} />
-
-        {/* 8. Vadodara Express Delivery Radar */}
-        <DeliveryRadar />
-
-        {/* 9. Our Baking Journal & Recipes */}
-        <CakeArtRecipes />
-
-        {/* 10. Customer Testimonials */}
-        <ReviewsSection />
-
-        {/* 11. Edge-to-Edge Instagram Feed */}
-        <CakeArtInstagram />
+        {/* 6–11. Below-the-Fold Sections (Code-Split for Fast Mobile Load) */}
+        <Suspense fallback={<div className="h-40" />}>
+          <CakeCustomizer onAddToCart={handleAddCustomCake} />
+          <CakeArtPromoBanner onOpenDelivery={scrollToDelivery} />
+          <DeliveryRadar />
+          <CakeArtRecipes />
+          <ReviewsSection />
+          <CakeArtInstagram />
+        </Suspense>
       </main>
 
       {/* 12. Classic Cake Art Footer */}
-      <CakeArtFooter />
+      <Suspense fallback={null}>
+        <CakeArtFooter />
+      </Suspense>
 
-      {/* Quick View Modal */}
-      <QuickViewModal
-        cake={quickViewCake}
-        onClose={() => setQuickViewCake(null)}
-        onAddToCart={handleAddToCart}
-      />
-
-      {/* Slide-over Commerce Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
-      />
-      {/* Live Social Proof Order Notification */}
-      <LiveOrderToast />
+      {/* Modals & Live Toast */}
+      <Suspense fallback={null}>
+        <QuickViewModal
+          cake={quickViewCake}
+          onClose={() => setQuickViewCake(null)}
+          onAddToCart={handleAddToCart}
+        />
+        <CartDrawer
+          isOpen={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          items={cartItems}
+          onUpdateQuantity={handleUpdateQuantity}
+          onRemoveItem={handleRemoveItem}
+          onClearCart={handleClearCart}
+        />
+        <LiveOrderToast />
+      </Suspense>
     </div>
   );
 };

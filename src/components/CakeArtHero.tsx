@@ -73,6 +73,27 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   const [spotlightPos, setSpotlightPos] = useState({ x: 65, y: 45 });
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Pause hero video when scrolled offscreen so slow phones free 100% GPU video decoding
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        const vid = videoRef.current;
+        if (!vid) return;
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [sceneIdx]);
 
   // Auto-advance carousel every 14s (pauses on hover)
   useEffect(() => {
@@ -108,7 +129,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   const scrollTextOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || window.innerWidth < 768) return;
     const rect = containerRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
@@ -165,6 +186,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
           {/* Full-Bleed Cinema Video Loop (when available) or Ken Burns Photo */}
           {scene.video ? (
             <video
+              ref={videoRef}
               key={scene.video}
               src={scene.video}
               poster={scene.image}
@@ -172,7 +194,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
               loop
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08]"
             />
           ) : (
@@ -230,10 +252,10 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
       </AnimatePresence>
       </motion.div>
 
-      {/* Foreground Depth Layer — Floating Ambient Gold / Sugar Dust Particles */}
+      {/* Foreground Depth Layer — Floating Ambient Gold / Sugar Dust Particles (Desktop Only) */}
       <motion.div
         style={{ x: fgParticleX, y: fgParticleY }}
-        className="absolute inset-0 pointer-events-none z-10 overflow-hidden"
+        className="hidden sm:block absolute inset-0 pointer-events-none z-10 overflow-hidden"
       >
         {[
           { top: '22%', left: '54%', size: 4, delay: 0 },

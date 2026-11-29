@@ -49,7 +49,7 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
   const imgY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || window.innerWidth < 768) return;
     const rect = cardRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
@@ -88,6 +88,7 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
             src={cake.image}
             alt={cake.name}
             loading="lazy"
+            decoding="async"
             style={{ x: imgX, y: imgY }}
             animate={
               isHovered

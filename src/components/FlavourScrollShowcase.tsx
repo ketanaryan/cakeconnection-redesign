@@ -128,21 +128,26 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
                         transition={{ duration: 0.45, ease: 'easeOut' }}
                         className="relative flex items-center justify-center"
                       >
-                        {/* Realistic Soft Floor Shadow */}
+                        {/* Zero-GPU-Blur Soft Floor Shadow */}
                         <div
-                          className={`absolute -bottom-6 left-1/2 -translate-x-1/2 w-[82%] h-8 rounded-full blur-2xl transition-opacity duration-500 ${
-                            isActive ? 'bg-[#3D2719]/35 opacity-100' : 'bg-[#3D2719]/15 opacity-55'
+                          className={`absolute -bottom-5 left-1/2 -translate-x-1/2 w-[84%] h-9 rounded-full pointer-events-none transition-opacity duration-500 ${
+                            isActive ? 'opacity-100' : 'opacity-45'
                           }`}
+                          style={{
+                            background:
+                              'radial-gradient(ellipse at center, rgba(61,39,25,0.28) 0%, rgba(61,39,25,0.08) 50%, transparent 75%)',
+                          }}
                         />
 
                         {/* Direct Borderless Editorial Cake Showcase */}
                         <motion.div
                           style={{ rotate: cakeRotate }}
-                          className="w-60 h-60 sm:w-72 sm:h-72 lg:w-[350px] lg:h-[330px] rounded-[28px] overflow-hidden shadow-[0_28px_60px_rgba(43,37,35,0.22)] bg-[#EAE0D5] will-change-transform"
+                          className="w-60 h-60 sm:w-72 sm:h-72 lg:w-[350px] lg:h-[330px] rounded-[28px] overflow-hidden shadow-[0_24px_48px_rgba(43,37,35,0.18)] bg-[#EAE0D5] will-change-transform"
                         >
                           <img
                             src={cake.image}
                             alt={cake.name}
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </motion.div>
