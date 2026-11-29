@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Sparkles, Check, ShoppingBag, Send, Flame, Eye, Award, Layers, Palette, Crown, Clock } from 'lucide-react';
-import { motion } from 'motion/react';
+import React, { useState, useRef } from 'react';
+import { Sparkles, Check, ShoppingBag, Send, Flame, Award, Layers, Palette, Crown, Clock } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CustomCakeConfig } from '../types';
 
@@ -96,8 +96,48 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
   const [topper, setTopper] = useState('Golden Acrylic "Happy Birthday"');
   const [message, setMessage] = useState('Happy Birthday Rhea');
   const [deliverySlot, setDeliverySlot] = useState<'express' | 'evening' | 'midnight'>('midnight');
-  const [viewMode, setViewMode] = useState<ViewMode>('oven');
+  const [viewMode, setViewMode] = useState<ViewMode>('3d');
   const [candleLit, setCandleLit] = useState(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  // Interactive 3D Tilt for Photorealistic Cake Stage
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
+  const stageRotateX = useTransform(smoothY, [-0.5, 0.5], [7, -7]);
+  const stageRotateY = useTransform(smoothX, [-0.5, 0.5], [-9, 9]);
+
+  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleStageLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Real Photorealistic Studio Photography Mapping
+  const getRealCakeImage = () => {
+    if (tier === 'double') return '/images/hero-floral-3d.jpg';
+    switch (flavor) {
+      case 'Belgian Dark Cocoa':
+        return '/images/hero-velvet-crumb.jpg';
+      case 'Lotus Biscoff Speculoos':
+        return '/images/hero-cheesecake-pour.jpg';
+      case 'Saffron Rasmalai Royale':
+        return 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=1000&q=85';
+      case 'Red Velvet Cream Cheese':
+        return 'https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=1000&q=85';
+      case 'Alphonso Mango Bavarian':
+        return 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1000&q=85';
+      default:
+        return '/images/hero-velvet-crumb.jpg';
+    }
+  };
 
   const basePrices: Record<string, number> = {
     single: 850,
@@ -265,8 +305,14 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                 </div>
               </div>
 
-              {/* Studio Display Stage */}
-              <div className="relative w-full aspect-square max-w-[380px] rounded-3xl bg-[#120B07] border border-[#C68B59]/25 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden">
+              {/* Studio Display Stage (100% Real Photorealistic 3D Tilt Stage) */}
+              <div
+                ref={stageRef}
+                onMouseMove={handleStageMove}
+                onMouseLeave={handleStageLeave}
+                style={{ perspective: '1000px' }}
+                className="relative w-full aspect-square max-w-[380px] rounded-3xl bg-[#120B07] border border-[#C68B59]/25 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden"
+              >
                 
                 {/* Left Floating Icon Rail (Inspired by Reel 1) */}
                 <div className="hidden sm:flex flex-col gap-2 absolute left-3 top-1/2 -translate-y-1/2 z-30 bg-black/50 backdrop-blur-md p-1.5 rounded-2xl border border-white/10">
@@ -331,189 +377,81 @@ export const CakeCustomizer: React.FC<CakeCustomizerProps> = ({ onAddToCart }) =
                 )}
 
                 {/* MAIN VISUALIZATION */}
-                <motion.div
-                  key={`${tier}-${flavor}-${frosting}-${viewMode}`}
-                  initial={{ scale: 0.94, opacity: 0.85 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-                  className="relative z-10 w-full flex flex-col items-center justify-center"
-                >
-                  {viewMode === 'oven' ? (
-                    /* MODE 1: REALISTIC GLOWING OVEN BAKING VIEW (Matched to Reel 1 Scene 4) */
-                    <div className="relative flex flex-col items-center justify-end w-full h-56 pointer-events-none">
-                      <div className="px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-amber-400/40 text-amber-200 text-[10px] font-mono flex items-center gap-2 shadow-lg">
-                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                        <span>
-                          180°C Convection • Baking {tier.toUpperCase()} {flavor.split(' ')[0]}
-                        </span>
-                      </div>
+                {viewMode === 'oven' ? (
+                  <div className="relative z-10 flex flex-col items-center justify-end w-full h-56 pointer-events-none">
+                    <div className="px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-amber-400/40 text-amber-200 text-[10px] font-mono flex items-center gap-2 shadow-lg">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                      <span>
+                        180°C Convection • Baking {tier.toUpperCase()} {flavor.split(' ')[0]}
+                      </span>
                     </div>
-                  ) : viewMode === '3d' ? (
-                    /* MODE 2: FINISHED 3D ISOMETRIC FROSTED CAKE */
-                    <div className="relative flex flex-col items-center justify-center">
-                      
-                      {/* 1. Cake Topper / Candle Assembly */}
-                      <div className="relative z-30 -mb-2 flex flex-col items-center">
-                        {candleLit && (
-                          <div className="flex flex-col items-center mb-1">
-                            <motion.div
-                              animate={{ scaleY: [1, 1.25, 0.95, 1], scaleX: [1, 0.9, 1.1, 1] }}
-                              transition={{ repeat: Infinity, duration: 0.9, ease: 'easeInOut' }}
-                              className="w-3 h-5 rounded-full bg-gradient-to-t from-amber-500 via-yellow-400 to-white shadow-[0_0_14px_#F59E0B]"
-                            />
-                            <div className="w-1.5 h-6 bg-gradient-to-b from-[#E86C60] to-[#C68B59] rounded-sm shadow-xs" />
-                          </div>
-                        )}
+                  </div>
+                ) : (
+                  <motion.div
+                    style={{
+                      rotateX: stageRotateX,
+                      rotateY: stageRotateY,
+                      transformStyle: 'preserve-3d',
+                    }}
+                    className="relative z-10 w-full h-full flex flex-col items-center justify-center"
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`${flavor}-${tier}-${viewMode}`}
+                        initial={{ opacity: 0, scale: 1.06 }}
+                        animate={{ opacity: 1, scale: viewMode === 'top' ? 1.18 : 1.03 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.45, ease: 'easeOut' }}
+                        className="absolute inset-0 rounded-2xl overflow-hidden"
+                      >
+                        <img
+                          src={getRealCakeImage()}
+                          alt={`${flavor} ${tier} cake`}
+                          className={`w-full h-full object-cover transition-all duration-500 ${
+                            frosting.includes('Mirror') ? 'contrast-110 saturate-110' : ''
+                          }`}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+                      </motion.div>
+                    </AnimatePresence>
 
-                        {topper !== 'Classic Candle & Knife Only' && (
-                          <div className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FFE599] via-[#FFD700] to-[#E5B53B] text-[#543D0A] border border-[#F0C950] text-[11px] font-bold shadow-md flex items-center gap-1.5">
-                            <Sparkles className="w-3 h-3 text-[#B37400]" />
-                            <span className="font-serif italic font-bold">
-                              {topper.includes('Anniversary')
-                                ? 'Happy Anniversary'
-                                : topper.includes('Birthday')
-                                ? 'Happy Birthday'
-                                : topper.includes('Name Plaque')
-                                ? message || 'Bespoke Name'
-                                : 'Royal 24K Crown'}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* 2. Top Tier (When Double Tier is Selected) */}
-                      {tier === 'double' && (
-                        <div className="relative z-20 flex flex-col items-center -mb-4">
-                          <div
-                            className="w-32 h-10 rounded-full border border-white/60 shadow-xs relative flex items-center justify-center overflow-hidden"
-                            style={{ backgroundColor: currentFlavorData.topColor }}
-                          >
-                            <div className="absolute top-1 inset-x-3 h-3 rounded-full bg-white/30 blur-[1px]" />
-                            <span
-                              className="font-script text-xs font-bold truncate max-w-[100px] drop-shadow-xs"
-                              style={{ color: currentFlavorData.textColor }}
-                            >
-                              CC Atelier
-                            </span>
-                          </div>
-
-                          <div
-                            className={`w-32 h-14 -mt-5 rounded-b-2xl shadow-lg relative overflow-hidden bg-gradient-to-r ${currentFlavorData.bodyGradient}`}
-                          >
-                            <div className="absolute inset-y-0 left-4 w-6 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-[2px]" />
-                            <div
-                              className="absolute top-0 inset-x-0 h-4"
-                              style={{
-                                background: `radial-gradient(circle at 12px 3px, ${currentFlavorData.dripColor} 8px, transparent 9px)`,
-                                backgroundSize: '24px 16px',
-                              }}
-                            />
-                            <div
-                              className="absolute bottom-0 inset-x-0 h-2"
-                              style={{
-                                background: `radial-gradient(circle, ${currentFlavorData.pearlColor} 2px, transparent 3px)`,
-                                backgroundSize: '7px 7px',
-                              }}
-                            />
-                          </div>
+                    {/* Live Topper & Flickering Candle Overlay on Real Cake */}
+                    <div className="relative z-20 flex flex-col items-center -mt-10 pointer-events-none">
+                      {candleLit && (
+                        <div className="flex flex-col items-center mb-1">
+                          <motion.div
+                            animate={{ scaleY: [1, 1.25, 0.95, 1], scaleX: [1, 0.9, 1.1, 1] }}
+                            transition={{ repeat: Infinity, duration: 0.85, ease: 'easeInOut' }}
+                            className="w-2.5 h-4 rounded-full bg-gradient-to-t from-amber-500 via-yellow-300 to-white shadow-[0_0_16px_#F59E0B]"
+                          />
+                          <div className="w-1 h-4 bg-gradient-to-b from-[#E86C60] to-[#C68B59] rounded-xs" />
                         </div>
                       )}
 
-                      {/* 3. Base / Main Tier Architecture */}
-                      <div className="relative z-10 flex flex-col items-center">
-                        <div
-                          className={`${
-                            tier === 'heart'
-                              ? 'w-48 h-14 rounded-t-full'
-                              : 'w-52 h-14 rounded-full'
-                          } border border-white/70 shadow-xs relative flex items-center justify-center overflow-hidden transition-all duration-300`}
-                          style={{ backgroundColor: currentFlavorData.topColor }}
-                        >
-                          <div className="absolute top-1.5 inset-x-6 h-4 rounded-full bg-white/35 blur-[1px]" />
-                          <div className="relative z-10 px-4 text-center">
-                            <p
-                              className="font-script text-lg sm:text-xl font-bold tracking-wide drop-shadow-sm line-clamp-1"
-                              style={{ color: currentFlavorData.textColor }}
-                            >
-                              &ldquo;{message || 'Happy Birthday'}&rdquo;
-                            </p>
-                          </div>
-                        </div>
-
-                        <div
-                          className={`${
-                            tier === 'heart'
-                              ? 'w-48 h-20 -mt-7 rounded-b-3xl'
-                              : 'w-52 h-20 -mt-7 rounded-b-2xl'
-                          } shadow-2xl relative overflow-hidden bg-gradient-to-r ${currentFlavorData.bodyGradient} border-x border-b border-black/15 transition-all duration-300`}
-                        >
-                          <div className="absolute inset-y-0 left-6 w-9 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-[2px]" />
-                          <div className="absolute inset-y-0 right-4 w-12 bg-black/25" />
-
-                          <div
-                            className="absolute top-0 inset-x-0 h-6 opacity-90"
-                            style={{
-                              background: `radial-gradient(circle at 16px 4px, ${currentFlavorData.dripColor} 11px, transparent 12px)`,
-                              backgroundSize: '32px 20px',
-                            }}
-                          />
-
-                          <div
-                            className="absolute bottom-0 inset-x-0 h-3"
-                            style={{
-                              background: `radial-gradient(circle, ${currentFlavorData.pearlColor} 3px, transparent 4px)`,
-                              backgroundSize: '10px 10px',
-                            }}
-                          />
-                        </div>
-
-                        {/* 4. Luxury Marble & Brass Turntable Stand */}
-                        <div className="relative -mt-1 flex flex-col items-center">
-                          <div className="w-60 h-3.5 rounded-full bg-gradient-to-r from-[#E0D8D0] via-[#FFFFFF] to-[#D5C9BE] shadow-md border border-[#C6BBAF]" />
-                          <div className="w-24 h-4 rounded-b-xl bg-gradient-to-b from-[#B8A495] to-[#8C7A6D] shadow-lg -mt-1" />
-                          <div className="w-36 h-2 rounded-full bg-gradient-to-r from-stone-400 via-stone-200 to-stone-400 shadow-md" />
-                          <div className="w-56 h-3 rounded-full bg-black/35 blur-md -mt-1" />
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    /* MODE 3: TOP-DOWN GLAZE DISC VIEW */
-                    <div className="relative flex flex-col items-center justify-center p-4">
-                      <div
-                        className="w-56 h-56 rounded-full border-4 border-white/80 shadow-2xl relative flex flex-col items-center justify-center p-6 overflow-hidden"
-                        style={{ backgroundColor: currentFlavorData.topColor }}
-                      >
-                        <div className="absolute inset-2 rounded-full border border-dashed border-white/40" />
-                        <div className="absolute inset-8 rounded-full border border-dotted border-white/30" />
-
-                        <div className="text-center z-10 px-4">
-                          <span className="text-[10px] uppercase font-mono tracking-widest text-[#E86C60] font-bold block mb-1">
-                            Piped Calligraphy
-                          </span>
-                          <p
-                            className="font-script text-2xl font-bold leading-tight"
-                            style={{ color: currentFlavorData.textColor }}
-                          >
-                            &ldquo;{message || 'Happy Birthday'}&rdquo;
-                          </p>
-                          <span className="text-[10px] text-stone-500 font-medium block mt-2">
-                            {flavor} • {weight.split(' ')[0]}
+                      {topper !== 'Classic Candle & Knife Only' && (
+                        <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FFE599] via-[#FFD700] to-[#E5B53B] text-[#4E3608] border border-white/60 text-[10px] font-bold shadow-xl flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-[#996300]" />
+                          <span className="font-serif italic">
+                            {topper.includes('Anniversary')
+                              ? 'Happy Anniversary'
+                              : topper.includes('Birthday')
+                              ? 'Happy Birthday'
+                              : topper.includes('Name Plaque')
+                              ? message || 'Bespoke Name'
+                              : 'Royal 24K Crown'}
                           </span>
                         </div>
-
-                        <div
-                          className="absolute inset-2 rounded-full border-[6px] border-dotted pointer-events-none opacity-90"
-                          style={{ borderColor: currentFlavorData.pearlColor }}
-                        />
-                      </div>
-
-                      <div className="text-[11px] text-stone-300 font-medium mt-3 flex items-center gap-1">
-                        <Eye className="w-3.5 h-3.5 text-[#E5B97A]" />
-                        <span>Bird&apos;s Eye Piped Ganache View</span>
-                      </div>
+                      )}
                     </div>
-                  )}
-                </motion.div>
+
+                    {/* Hand-Piped Message Ribbon Preview */}
+                    <div className="relative z-20 mt-auto mb-12 px-4 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#E5B97A]/40 shadow-xl">
+                      <p className="font-script text-lg sm:text-xl text-[#FFE8B5] tracking-wide drop-shadow">
+                        &ldquo;{message || 'Happy Birthday'}&rdquo;
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
 
                 {/* Floating Real-time Specs Bar */}
                 <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-center justify-between text-[11px] text-white bg-black/75 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 shadow-lg z-20">

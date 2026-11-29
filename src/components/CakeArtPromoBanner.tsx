@@ -1,24 +1,39 @@
-import React from 'react';
-import { Moon, Sparkles, Phone, ArrowRight } from 'lucide-react';
+import React, { useRef } from 'react';
+import { Moon } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
 
 interface CakeArtPromoBannerProps {
   onOpenDelivery: () => void;
 }
 
 export const CakeArtPromoBanner: React.FC<CakeArtPromoBannerProps> = ({ onOpenDelivery }) => {
-  return (
-    <section className="relative py-24 md:py-32 bg-[#2B2523] text-white overflow-hidden">
-      {/* Background Photography with Soft Dark Roast Overlay */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1800&q=80"
-          alt="Midnight Cake Celebration"
-          className="w-full h-full object-cover opacity-25 scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2B2523] via-[#2B2523]/90 to-[#2B2523]/70" />
-      </div>
+  const bannerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ['start end', 'end start'],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ['-14%', '14%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.18, 1.05]);
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center flex flex-col items-center">
+  return (
+    <section ref={bannerRef} className="relative py-24 md:py-32 bg-[#2B2523] text-white overflow-hidden">
+      {/* Background Photography with Scroll Parallax & Soft Dark Roast Overlay */}
+      <motion.div style={{ y: bgY, scale: bgScale }} className="absolute -inset-y-16 inset-x-0 z-0 will-change-transform">
+        <img
+          src="/images/hero-velvet-crumb.jpg"
+          alt="Midnight Cake Celebration"
+          className="w-full h-full object-cover opacity-35"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2B2523] via-[#2B2523]/85 to-[#2B2523]/65" />
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
+        className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 text-center flex flex-col items-center"
+      >
         
         <span className="font-script text-3xl md:text-4xl text-[#E5B97A] mb-2">
           Handcrafted Live in Vadodara
@@ -49,7 +64,7 @@ export const CakeArtPromoBanner: React.FC<CakeArtPromoBannerProps> = ({ onOpenDe
           </button>
         </div>
 
-      </div>
+      </motion.div>
     </section>
   );
 };

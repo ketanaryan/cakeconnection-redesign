@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
 import { CakeArtHero } from './components/CakeArtHero';
+import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
@@ -37,6 +39,9 @@ export const App: React.FC = () => {
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25, restDelta: 0.001 });
 
   const triggerAddCelebration = () => {
     confetti({
@@ -129,6 +134,11 @@ export const App: React.FC = () => {
 
   return (
     <div className="bg-[#FDFBF7] min-h-screen text-[#2B2523] selection:bg-[#E86C60]/20 selection:text-[#E86C60]">
+      {/* Top Luxury Reading/Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#E5B97A] via-[#E86C60] to-[#C68B59] origin-left z-[60] pointer-events-none"
+      />
       {/* 1. Cake Art Header: Top Utility Bar + Sticky Main Navigation */}
       <CakeArtHeader
         cartCount={cartCount}
@@ -139,12 +149,19 @@ export const App: React.FC = () => {
       />
 
       {/* Main Flow */}
-      <main className="overflow-x-hidden w-full max-w-full">
+      <main className="overflow-x-clip w-full max-w-full">
         {/* 2. Hero Section: Slider Revolution Style */}
         <CakeArtHero
           featuredCakes={CAKE_PRODUCTS}
           onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
           onOpenStudio={scrollToStudio}
+        />
+
+        {/* 2.5 Pinned Horizontal Scroll-Driven Flavour Showcase */}
+        <FlavourScrollShowcase
+          products={CAKE_PRODUCTS}
+          onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
+          onSelectProduct={(cake) => setQuickViewCake(cake)}
         />
 
         {/* 3. Circular Categories Showcase */}

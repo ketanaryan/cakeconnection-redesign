@@ -1,20 +1,33 @@
-import React from 'react';
-import { ShieldCheck, Heart, Sparkles, Award, Check, X } from 'lucide-react';
+import React, { useRef } from 'react';
+import { Check, X } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
 
 export const CakeArtAbout: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const mainPhotoY = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  const insetPhotoY = useTransform(scrollYProgress, [0, 1], [55, -55]);
+  const badgeY = useTransform(scrollYProgress, [0, 1], [30, -35]);
+
   return (
-    <section id="about" className="py-20 md:py-28 bg-[#FDFBF7] border-b border-[#EFEAE4]">
+    <section ref={sectionRef} id="about" className="py-20 md:py-28 bg-[#FDFBF7] border-b border-[#EFEAE4] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         
         {/* Main 2-Column Story */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-20">
           
-          {/* Left Column: Framed Photography & Baker Artistry */}
+          {/* Left Column: Multi-Plane Scroll Parallax Photography */}
           <div className="lg:col-span-6 relative">
             <div className="relative mx-auto max-w-md">
               
-              {/* Main Image with Elegant Border */}
-              <div className="relative rounded-3xl p-3 bg-white border-2 border-[#EFEAE4] shadow-xl">
+              {/* Main Image with Gentle Parallax */}
+              <motion.div
+                style={{ y: mainPhotoY }}
+                className="relative rounded-3xl p-3 bg-white border-2 border-[#EFEAE4] shadow-xl will-change-transform"
+              >
                 <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-stone-100">
                   <img
                     src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80"
@@ -22,10 +35,13 @@ export const CakeArtAbout: React.FC = () => {
                     className="w-full h-full object-cover"
                   />
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Inset Secondary Image */}
-              <div className="hidden sm:block absolute -bottom-8 -right-8 w-48 h-48 rounded-2xl p-2 bg-white border-2 border-[#EFEAE4] shadow-2xl">
+              {/* Inset Secondary Image (Faster Parallax Depth Plane) */}
+              <motion.div
+                style={{ y: insetPhotoY }}
+                className="hidden sm:block absolute -bottom-8 -right-8 w-48 h-48 rounded-2xl p-2 bg-white border-2 border-[#EFEAE4] shadow-2xl will-change-transform"
+              >
                 <div className="w-full h-full rounded-xl overflow-hidden">
                   <img
                     src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80"
@@ -33,20 +49,29 @@ export const CakeArtAbout: React.FC = () => {
                     className="w-full h-full object-cover"
                   />
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Experience Badge */}
-              <div className="absolute top-6 -left-6 bg-[#E86C60] text-white p-4 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center">
+              {/* Experience Badge (Independent Floating Plane) */}
+              <motion.div
+                style={{ y: badgeY }}
+                className="absolute top-6 -left-6 bg-[#E86C60] text-white p-4 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center will-change-transform"
+              >
                 <span className="font-serif text-3xl font-bold">100%</span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Eggless</span>
                 <span className="text-[9px] text-rose-100">Certified Facility</span>
-              </div>
+              </motion.div>
 
             </div>
           </div>
 
           {/* Right Column: Cake Art Story & Value Pillars */}
-          <div className="lg:col-span-6 flex flex-col items-start">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="lg:col-span-6 flex flex-col items-start"
+          >
             
             <span className="font-script text-3xl text-[#E86C60] mb-2">
               Welcome to Cake Connection
@@ -107,7 +132,7 @@ export const CakeArtAbout: React.FC = () => {
               </div>
             </div>
 
-          </div>
+          </motion.div>
 
         </div>
 
