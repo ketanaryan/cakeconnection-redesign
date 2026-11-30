@@ -13,11 +13,11 @@ export const CakeArtAbout: React.FC = () => {
   const badgeY = useTransform(scrollYProgress, [0, 1], [30, -35]);
 
   return (
-    <section ref={sectionRef} id="about" className="py-20 md:py-28 bg-[#FDFBF7] border-b border-[#EFEAE4] overflow-hidden">
+    <section ref={sectionRef} id="about" className="py-12 md:py-16 bg-[#FDFBF7] border-b border-[#EFEAE4] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         
         {/* Main 2-Column Story */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center mb-12 md:mb-16">
           
           {/* Left Column: Multi-Plane Scroll Parallax Photography */}
           <div className="lg:col-span-6 relative">
@@ -137,15 +137,15 @@ export const CakeArtAbout: React.FC = () => {
         </div>
 
         {/* The Artisan Standard Comparison Matrix (Awwwards-Tier Upgrade) */}
-        <div className="p-4 sm:p-8 md:p-12 rounded-3xl bg-white border-2 border-[#EFEAE4] shadow-xl">
-          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+        <div className="p-4 sm:p-8 md:p-10 rounded-3xl bg-white border border-[#EFEAE4] shadow-lg">
+          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
             <span className="font-script text-2xl text-[#E86C60] block mb-1">
               The Purity Benchmark
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B2523]">
               Cake Connection vs Commercial Bakeries
             </h3>
-            <p className="text-xs text-[#5E524D] mt-2">
+            <p className="text-xs text-[#5E524D] mt-1.5">
               Why Vadodara&apos;s families have trusted us for over 1,200+ milestone celebrations.
             </p>
           </div>
@@ -155,78 +155,117 @@ export const CakeArtAbout: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto -mx-2 sm:mx-0">
-            <table className="w-full min-w-[520px] text-left border-collapse text-xs sm:text-sm">
+            <table className="w-full min-w-[540px] text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b-2 border-[#EFEAE4]">
-                  <th className="py-4 px-4 font-serif font-bold text-[#2B2523] text-sm sm:text-base">Artisanal Pillar</th>
-                  <th className="py-4 px-4 font-serif font-bold text-[#E86C60] text-sm sm:text-base bg-[#FDF2F0] rounded-t-xl">
-                    Cake Connection Standard
+                  <th className="py-3.5 px-4 font-serif font-bold text-[#2B2523] text-sm sm:text-base w-1/3">Artisanal Pillar</th>
+                  <th className="py-3.5 px-5 font-serif font-bold text-[#9A5B2F] text-sm sm:text-base bg-gradient-to-b from-[#FFFDF9] to-[#FDF8F0] border-t-2 border-x-2 border-[#E5B97A]/40 rounded-t-xl w-1/3 shadow-xs">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#E5B97A]" />
+                      <span>Cake Connection Standard</span>
+                    </div>
                   </th>
-                  <th className="py-4 px-4 font-serif font-bold text-stone-500 text-sm sm:text-base">
+                  <th className="py-3.5 px-4 font-serif font-bold text-stone-400 text-sm sm:text-base w-1/3">
                     Ordinary Commercial Bakeries
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFEAE4]">
-                <tr>
-                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Vegetarian Integrity</td>
-                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                <tr className="hover:bg-[#FDFBF7]/60 transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">
                     <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E86C60]" />
+                      <span>Vegetarian Integrity</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-5 bg-gradient-to-b from-[#FDF8F0] to-[#FDF8F0] border-x-2 border-[#E5B97A]/40 text-emerald-900 font-semibold">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>100% Dedicated Eggless Facility</span>
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-stone-500">
-                    <div className="flex items-center gap-2">
-                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>Shared pans & egg cross-contamination</span>
                     </div>
                   </td>
                 </tr>
 
-                <tr>
-                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Baking Freshness</td>
-                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                <tr className="hover:bg-[#FDFBF7]/60 transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">
                     <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E86C60]" />
+                      <span>Baking Freshness</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-5 bg-gradient-to-b from-[#FDF8F0] to-[#FDF8F0] border-x-2 border-[#E5B97A]/40 text-emerald-900 font-semibold">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>Live baked only upon your order</span>
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-stone-500">
-                    <div className="flex items-center gap-2">
-                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>Pre-baked frozen sponges stored for days</span>
                     </div>
                   </td>
                 </tr>
 
-                <tr>
-                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Chocolate Quality</td>
-                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                <tr className="hover:bg-[#FDFBF7]/60 transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">
                     <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E86C60]" />
+                      <span>Chocolate Quality</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-5 bg-gradient-to-b from-[#FDF8F0] to-[#FDF8F0] border-x-2 border-[#E5B97A]/40 text-emerald-900 font-semibold">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>54% Callebaut Belgian Cocoa Butter</span>
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-stone-500">
-                    <div className="flex items-center gap-2">
-                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>Hydrogenated compound fats & palm oil</span>
                     </div>
                   </td>
                 </tr>
 
-                <tr>
-                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">Delivery Logistics</td>
-                  <td className="py-3.5 px-4 bg-[#FDF2F0] text-emerald-800 font-bold">
+                <tr className="hover:bg-[#FDFBF7]/60 transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-[#2B2523]">
                     <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E86C60]" />
+                      <span>Delivery Logistics</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-5 bg-gradient-to-b from-[#FDF8F0] to-[#FDF8F0] border-x-2 border-b-2 border-[#E5B97A]/40 rounded-b-xl text-emerald-900 font-semibold">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-xs">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>4°C Chilled Refrigerated Cold-Vans</span>
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-stone-500">
-                    <div className="flex items-center gap-2">
-                      <X className="w-4 h-4 text-rose-500 shrink-0" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-6 h-6 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </div>
                       <span>Standard bike footboards in summer heat</span>
                     </div>
                   </td>

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles, Search } from 'lucide-react';
+import { Eye, ShoppingBag, Star, Clock, Heart, Sparkles, Search, Check } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { CakeProduct } from '../types';
 
@@ -37,6 +37,7 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [sheen, setSheen] = useState({ x: 50, y: 50 });
+  const [isAdded, setIsAdded] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -178,25 +179,60 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
             ))}
           </div>
 
-          {/* Weight Selection Buttons */}
+          {/* Weight Selection Buttons with Distinct Box Labels & Serving Hint */}
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold block mb-1.5">
-              Select Portion Size
-            </span>
+            {(() => {
+              const servingMatch = currentWeight.match(/\((.*?)\)/);
+              const servingHint = servingMatch 
+                ? servingMatch[1] 
+                : currentWeight.includes('Assorted') 
+                  ? '6 Flavours Assorted' 
+                  : currentWeight.includes('Party Pack') 
+                    ? '12 Party Pack' 
+                    : '';
+
+              return (
+                <div className="flex items-center justify-between mb-1.5 min-h-[20px]">
+                  <span className="text-[10px] uppercase tracking-wider text-stone-400 font-bold">
+                    Select Portion
+                  </span>
+                  {servingHint && (
+                    <motion.span
+                      key={servingHint}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.2 }}
+                      className="text-[10px] font-semibold text-[#9A5B2F] bg-[#FFF8EE] px-2 py-0.5 rounded-full border border-[#E5B97A]/40"
+                    >
+                      {servingHint}
+                    </motion.span>
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="flex flex-wrap gap-1.5">
-              {cake.weights.map((w) => (
-                <button
-                  key={w.weight}
-                  onClick={() => onWeightChange(cake.id, w.weight)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
-                    currentWeight === w.weight
-                      ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] font-bold shadow-xs'
-                      : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
-                  }`}
-                >
-                  {w.weight.split(' ')[0]}
-                </button>
-              ))}
+              {cake.weights.map((w) => {
+                let pillLabel = w.weight.split(' ')[0];
+                if (w.weight.startsWith('Box of')) {
+                  const match = w.weight.match(/Box of \d+/);
+                  pillLabel = match ? match[0] : w.weight.split('(')[0].trim();
+                }
+
+                return (
+                  <button
+                    key={w.weight}
+                    onClick={() => onWeightChange(cake.id, w.weight)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
+                      currentWeight === w.weight
+                        ? 'border-[#E86C60] bg-[#FDF2F0] text-[#E86C60] font-bold shadow-xs'
+                        : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white hover:border-[#E8DCD5]'
+                    }`}
+                  >
+                    {pillLabel}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -210,9 +246,15 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
               ₹{Math.round(cake.originalPrice * (cake.weights.find((w) => w.weight === currentWeight)?.priceMultiplier || 1))}
             </span>
           )}
-          <span className="font-serif text-xl font-bold text-[#2B2523]">
+          <motion.span 
+            key={currentPrice}
+            initial={{ scale: 1.1, color: '#E86C60' }}
+            animate={{ scale: 1, color: '#2B2523' }}
+            transition={{ duration: 0.2 }}
+            className="font-serif text-xl font-bold inline-block"
+          >
             ₹{currentPrice}
-          </span>
+          </motion.span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -225,11 +267,28 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
           </button>
 
           <button
-            onClick={() => onAddToCart(cake, currentWeight)}
-            className="shimmer-hover px-4 py-2.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+            onClick={() => {
+              onAddToCart(cake, currentWeight);
+              setIsAdded(true);
+              setTimeout(() => setIsAdded(false), 1600);
+            }}
+            className={`px-4 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm active:scale-95 ${
+              isAdded
+                ? 'bg-emerald-600 text-white'
+                : 'shimmer-hover bg-[#E86C60] hover:bg-[#D65549] text-white'
+            }`}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Order</span>
+            {isAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Added ✓</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Order</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -287,7 +346,7 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
   };
 
   return (
-    <section id="shop" className="py-20 md:py-28 bg-[#FFFFFF] border-b border-[#EFEAE4]">
+    <section id="shop" className="py-14 md:py-20 bg-[#FFFFFF] border-b border-[#EFEAE4] scroll-mt-16 md:scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         
         {/* Section Header */}
