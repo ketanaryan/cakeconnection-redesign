@@ -74,8 +74,8 @@ export const FloralBloomScrollShowcase: React.FC<FloralBloomScrollShowcaseProps>
   const fgLayerX = useTransform(smoothMouseX, [-0.5, 0.5], [-28, 28]);
   const fgLayerY = useTransform(smoothMouseY, [-0.5, 0.5], [-20, 20]);
 
-  // Subtle 3D zoom-in & depth lift as bouquet forms
-  const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [1.02, 1.06, 1.03]);
+  // Subtle 3D zoom-in & depth lift without stretching pixels
+  const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [1, 1.015, 1]);
 
   // Sync video currentTime with smoothProgress via requestAnimationFrame
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
@@ -162,7 +162,7 @@ export const FloralBloomScrollShowcase: React.FC<FloralBloomScrollShowcaseProps>
             muted
             playsInline
             preload="auto"
-            className="w-full h-full object-cover object-center sm:translate-x-[8%] lg:translate-x-[10%]"
+            className="w-full h-full object-cover object-center sm:translate-x-[8%] lg:translate-x-[10%] contrast-[1.04] saturate-[1.06]"
           />
 
           {/* Seamless Cream Corner Mask (blends bottom-right watermark into #EAE3D7) */}
@@ -174,21 +174,21 @@ export const FloralBloomScrollShowcase: React.FC<FloralBloomScrollShowcaseProps>
             }}
           />
 
-          {/* Left Desktop Readability Scrim */}
+          {/* Left Desktop Readability Scrim (Tight edge-only — zero milky haze over bouquet) */}
           <div
             className="hidden sm:block absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(234,227,215,0.92) 0%, rgba(234,227,215,0.68) 30%, rgba(234,227,215,0.15) 52%, transparent 70%)',
+                'linear-gradient(90deg, rgba(234,227,215,0.72) 0%, rgba(234,227,215,0.32) 22%, rgba(234,227,215,0) 42%)',
             }}
           />
 
-          {/* Mobile Bottom Scrim */}
+          {/* Mobile Bottom Scrim (Compact bottom-only — keeps bouquet 100% crisp) */}
           <div
             className="sm:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(0deg, rgba(234,227,215,0.95) 0%, rgba(234,227,215,0.78) 38%, rgba(234,227,215,0.18) 62%, transparent 80%)',
+                'linear-gradient(0deg, rgba(234,227,215,0.88) 0%, rgba(234,227,215,0.45) 28%, rgba(234,227,215,0) 46%)',
             }}
           />
         </motion.div>
