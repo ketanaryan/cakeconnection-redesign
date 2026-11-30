@@ -1,7 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { ArrowRight, RotateCw, Film, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'motion/react';
 import { CakeProduct } from '../types';
+import type { HeroSceneId } from './Hero3DCanvas';
+
+const Hero3DCanvas = lazy(() =>
+  import('./Hero3DCanvas').then((m) => ({ default: m.Hero3DCanvas }))
+);
 
 interface CakeArtHeroProps {
   featuredCakes: CakeProduct[];
@@ -10,6 +15,7 @@ interface CakeArtHeroProps {
 
 interface HeroSceneConfig {
   id: string;
+  scene3DId: HeroSceneId;
   theme: 'dark' | 'cream' | 'taupe';
   image: string;
   video?: string;
@@ -24,6 +30,7 @@ interface HeroSceneConfig {
 const HERO_SCENES: HeroSceneConfig[] = [
   {
     id: 'perfect-cheesecake',
+    scene3DId: 'perfect-cheesecake',
     theme: 'cream',
     image: '/images/hero-cheesecake-pour.jpg',
     video: '/videos/hero-cheesecake-pour.mp4',
@@ -37,6 +44,7 @@ const HERO_SCENES: HeroSceneConfig[] = [
   },
   {
     id: 'cacao-floral',
+    scene3DId: 'cacao-floral',
     theme: 'taupe',
     image: '/images/hero-floral-3d.jpg',
     video: '/videos/hero-floral-3d.mp4',
@@ -50,6 +58,7 @@ const HERO_SCENES: HeroSceneConfig[] = [
   },
   {
     id: 'velvet-crumb',
+    scene3DId: 'velvet-crumb',
     theme: 'dark',
     image: '/images/hero-velvet-crumb.jpg',
     video: '/videos/hero-velvet-crumb.mp4',
@@ -68,6 +77,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   onOrderCake,
 }) => {
   const [sceneIdx, setSceneIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<'3d' | 'video'>('3d');
   const [spotlightPos, setSpotlightPos] = useState({ x: 65, y: 45 });
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
@@ -91,7 +101,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [sceneIdx]);
+  }, [sceneIdx, viewMode]);
 
   // Auto-advance carousel every 14s (pauses on hover)
   useEffect(() => {
@@ -146,9 +156,6 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   const activeCake = featuredCakes[scene.cakeIndex] || featuredCakes[0];
   const isDark = scene.theme === 'dark';
 
-  const handlePrev = () => { setSceneIdx((prev) => (prev - 1 + HERO_SCENES.length) % HERO_SCENES.length); setIsPaused(false); };
-  const handleNext = () => { setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length); setIsPaused(false); };
-
   return (
     <section
       ref={containerRef}
@@ -160,95 +167,172 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
       }`}
       style={{ perspective: '1200px' }}
     >
-      {/* FULL-BLEED 8K PHOTOREALISTIC 3D PERSPECTIVE STAGE + SCROLL PARALLAX */}
-      <motion.div
-        style={{ y: scrollBgY, scale: scrollBgScale }}
-        className="absolute inset-0 w-full h-full pointer-events-none"
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={scene.id}
-            initial={{ opacity: 0, scale: 1.09 }}
-            animate={{ opacity: 1, scale: 1.05 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.75, ease: 'easeOut' }}
-            style={{
-              rotateX: bgRotateX,
-              rotateY: bgRotateY,
-              x: bgTranslateX,
-              y: bgTranslateY,
-              transformStyle: 'preserve-3d',
-            }}
-            className="absolute inset-0 w-full h-full pointer-events-none"
-          >
-          {/* Full-Bleed Cinema Video Loop (when available) or Ken Burns Photo */}
-          {scene.video ? (
-            <video
-              ref={videoRef}
-              key={scene.video}
-              src={scene.video}
-              poster={scene.image}
-              autoPlay
-              muted
-              playsInline
-              preload="metadata"
-              onEnded={() => setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length)}
-              className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08]"
-            />
-          ) : (
-            <motion.img
-              src={scene.image}
-              alt={`${scene.titleLine1} ${scene.titleLine2}`}
-              animate={{ scale: [1, 1.035, 1] }}
-              transition={{ repeat: Infinity, duration: 14, ease: 'easeInOut' }}
-              className="w-full h-full object-cover object-center sm:object-[62%_center]"
-            />
-          )}
+      {/* Top Right Luxury View Mode Switcher: 3D Atelier vs Cinema Reel */}
+      <div className="absolute top-4 right-4 sm:top-5 sm:right-8 z-40 flex items-center bg-white/80 dark:bg-black/60 backdrop-blur-md p-1 rounded-full border border-stone-200/70 dark:border-stone-700/60 shadow-lg">
+        <button
+          onClick={() => setViewMode('3d')}
+          className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            viewMode === '3d'
+              ? isDark
+                ? 'bg-[#E5B97A] text-[#120B07] shadow-sm'
+                : 'bg-[#2B2523] text-white shadow-sm'
+              : isDark
+              ? 'text-stone-300 hover:text-white'
+              : 'text-stone-600 hover:text-[#2B2523]'
+          }`}
+        >
+          <RotateCw className="w-3.5 h-3.5" />
+          <span>3D Model 360°</span>
+        </button>
+        <button
+          onClick={() => setViewMode('video')}
+          className={`px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            viewMode === 'video'
+              ? isDark
+                ? 'bg-[#E5B97A] text-[#120B07] shadow-sm'
+                : 'bg-[#2B2523] text-white shadow-sm'
+              : isDark
+              ? 'text-stone-300 hover:text-white'
+              : 'text-stone-600 hover:text-[#2B2523]'
+          }`}
+        >
+          <Film className="w-3.5 h-3.5" />
+          <span>Cinema Reel</span>
+        </button>
+      </div>
 
-          {/* Subtle Corner Vignette (blends edges & hides bottom-right AI watermark cleanly) */}
+      {viewMode === '3d' ? (
+        /* INTERACTIVE 3D WEBGL ATELIER STAGE (OPTION 1) */
+        <div className="absolute inset-0 w-full h-full flex items-center justify-end overflow-hidden z-10 pointer-events-auto">
+          {/* Subtle Ambient Radial Lighting Gradient matching theme */}
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0 pointer-events-none transition-colors duration-700"
             style={{
               background: isDark
-                ? 'radial-gradient(circle at 96% 94%, rgba(18,11,7,0.96) 0%, rgba(18,11,7,0.6) 8%, transparent 18%)'
+                ? 'radial-gradient(circle at 68% 50%, rgba(55, 32, 18, 0.45) 0%, rgba(18, 11, 7, 0.95) 75%)'
                 : scene.theme === 'cream'
-                ? 'radial-gradient(circle at 96% 94%, rgba(235,223,205,0.96) 0%, rgba(235,223,205,0.65) 8%, transparent 18%)'
-                : 'radial-gradient(circle at 96% 94%, rgba(216,203,184,0.96) 0%, rgba(216,203,184,0.65) 8%, transparent 18%)',
+                ? 'radial-gradient(circle at 68% 50%, rgba(255, 248, 238, 0.85) 0%, rgba(239, 232, 221, 0.95) 75%)'
+                : 'radial-gradient(circle at 68% 50%, rgba(245, 238, 228, 0.85) 0%, rgba(216, 203, 184, 0.95) 75%)',
             }}
           />
 
-          {/* Subtle Specular Studio Light (Dark Theme Only — Zero Wash on Light Cakes) */}
-          {isDark && (
-            <div
-              className="hidden sm:block absolute inset-0 transition-opacity duration-300 mix-blend-soft-light"
+          {/* 3D WebGL Canvas Stage */}
+          <div className="w-full md:w-[62%] lg:w-[65%] h-[58%] md:h-full relative flex items-center justify-center">
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center w-full h-full">
+                  <div className="w-12 h-12 rounded-full border-2 border-[#E5B97A] border-t-transparent animate-spin" />
+                </div>
+              }
+            >
+              <Hero3DCanvas sceneId={scene.scene3DId} />
+            </Suspense>
+
+            {/* 360° Drag Cue Indicator Badge */}
+            <div className="absolute bottom-5 md:bottom-8 right-6 md:right-12 z-20 pointer-events-none">
+              <div
+                className={`px-3.5 py-1.5 rounded-full backdrop-blur-md text-[11px] font-semibold flex items-center gap-2 shadow-lg border transition-all ${
+                  isDark
+                    ? 'bg-black/60 text-[#E5B97A] border-[#E5B97A]/30'
+                    : 'bg-white/85 text-[#2B2523] border-[#EFEAE4]'
+                }`}
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>Drag 360° to rotate cake</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* FULL-BLEED 8K CINEMA VIDEO LOOP */
+        <motion.div
+          style={{ y: scrollBgY, scale: scrollBgScale }}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={scene.id}
+              initial={{ opacity: 0, scale: 1.09 }}
+              animate={{ opacity: 1, scale: 1.05 }}
+              exit={{ opacity: 0, scale: 1.02 }}
+              transition={{ duration: 0.75, ease: 'easeOut' }}
               style={{
-                background: `radial-gradient(circle 380px at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(255, 232, 185, 0.35) 0%, transparent 72%)`,
+                rotateX: bgRotateX,
+                rotateY: bgRotateY,
+                x: bgTranslateX,
+                y: bgTranslateY,
+                transformStyle: 'preserve-3d',
               }}
-            />
-          )}
+              className="absolute inset-0 w-full h-full pointer-events-none"
+            >
+              {scene.video ? (
+                <video
+                  ref={videoRef}
+                  key={scene.video}
+                  src={scene.video}
+                  poster={scene.image}
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="metadata"
+                  onEnded={() => setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length)}
+                  className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08]"
+                />
+              ) : (
+                <motion.img
+                  src={scene.image}
+                  alt={`${scene.titleLine1} ${scene.titleLine2}`}
+                  animate={{ scale: [1, 1.035, 1] }}
+                  transition={{ repeat: Infinity, duration: 14, ease: 'easeInOut' }}
+                  className="w-full h-full object-cover object-center sm:object-[62%_center]"
+                />
+              )}
 
-          {/* Left-Side Readability Scrim (Desktop Edge Only — Keeps Cake 100% Crystal Clear) */}
-          <div
-            className="hidden sm:block absolute inset-0"
-            style={{
-              background: isDark
-                ? 'linear-gradient(90deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.32) 32%, rgba(16,10,6,0) 56%)'
-                : 'linear-gradient(90deg, rgba(242,235,224,0.52) 0%, rgba(242,235,224,0.18) 26%, rgba(242,235,224,0) 46%)',
-            }}
-          />
+              {/* Subtle Corner Vignette */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: isDark
+                    ? 'radial-gradient(circle at 96% 94%, rgba(18,11,7,0.96) 0%, rgba(18,11,7,0.6) 8%, transparent 18%)'
+                    : scene.theme === 'cream'
+                    ? 'radial-gradient(circle at 96% 94%, rgba(235,223,205,0.96) 0%, rgba(235,223,205,0.65) 8%, transparent 18%)'
+                    : 'radial-gradient(circle at 96% 94%, rgba(216,203,184,0.96) 0%, rgba(216,203,184,0.65) 8%, transparent 18%)',
+                }}
+              />
 
-          {/* Mobile Bottom Scrim (Stronger Dark Gradient for Slide 3 Readability, Gentle on Light Cakes) */}
-          <div
-            className="absolute inset-0 sm:hidden"
-            style={{
-              background: isDark
-                ? 'linear-gradient(0deg, rgba(14,8,5,0.94) 0%, rgba(14,8,5,0.78) 36%, rgba(14,8,5,0.28) 58%, transparent 76%)'
-                : 'linear-gradient(0deg, rgba(242,235,224,0.68) 0%, rgba(242,235,224,0.16) 30%, transparent 50%)',
-            }}
-          />
+              {/* Subtle Specular Studio Light */}
+              {isDark && (
+                <div
+                  className="hidden sm:block absolute inset-0 transition-opacity duration-300 mix-blend-soft-light"
+                  style={{
+                    background: `radial-gradient(circle 380px at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(255, 232, 185, 0.35) 0%, transparent 72%)`,
+                  }}
+                />
+              )}
+
+              {/* Left-Side Readability Scrim */}
+              <div
+                className="hidden sm:block absolute inset-0"
+                style={{
+                  background: isDark
+                    ? 'linear-gradient(90deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.32) 32%, rgba(16,10,6,0) 56%)'
+                    : 'linear-gradient(90deg, rgba(242,235,224,0.52) 0%, rgba(242,235,224,0.18) 26%, rgba(242,235,224,0) 46%)',
+                }}
+              />
+
+              {/* Mobile Bottom Scrim */}
+              <div
+                className="absolute inset-0 sm:hidden"
+                style={{
+                  background: isDark
+                    ? 'linear-gradient(0deg, rgba(14,8,5,0.94) 0%, rgba(14,8,5,0.78) 36%, rgba(14,8,5,0.28) 58%, transparent 76%)'
+                    : 'linear-gradient(0deg, rgba(242,235,224,0.68) 0%, rgba(242,235,224,0.16) 30%, transparent 50%)',
+                }}
+              />
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
-      </AnimatePresence>
-      </motion.div>
+      )}
 
       {/* Foreground Depth Layer — Floating Ambient Gold / Sugar Dust Particles (Desktop Only) */}
       <motion.div
