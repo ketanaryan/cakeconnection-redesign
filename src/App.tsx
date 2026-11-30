@@ -15,6 +15,11 @@ const FloralBloomScrollShowcase = lazy(() =>
     default: m.FloralBloomScrollShowcase,
   }))
 );
+const CakeLayerScrollShowcase = lazy(() =>
+  import('./components/CakeLayerScrollShowcase').then((m) => ({
+    default: m.CakeLayerScrollShowcase,
+  }))
+);
 const CakeArtPromoBanner = lazy(() =>
   import('./components/CakeArtPromoBanner').then((m) => ({ default: m.CakeArtPromoBanner }))
 );
@@ -185,6 +190,17 @@ export const App: React.FC = () => {
           <FloralBloomScrollShowcase
             onExploreWedding={() => {
               setActiveCategory('wedding');
+              const el = document.getElementById('shop');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+
+        {/* 4.6 Scroll-Scrubbed 3D Cake Layer Assembly & Ganache Pour */}
+        <Suspense fallback={<div className="h-screen bg-[#120E0C]" />}>
+          <CakeLayerScrollShowcase
+            onExploreTruffles={() => {
+              setActiveCategory('truffle');
               const el = document.getElementById('shop');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
