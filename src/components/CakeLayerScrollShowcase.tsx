@@ -8,7 +8,7 @@ interface CakeLayerScrollShowcaseProps {
 const CRAFT_CHAPTERS: ScrollChapter[] = [
   {
     step: '01',
-    eyebrow: 'Layer by Layer • Scroll to Craft',
+    eyebrow: 'Layer by Layer • 100% Eggless',
     titleLead: 'SPONGE &',
     titleAccent: 'VELVET SOUL',
     description:
@@ -20,7 +20,7 @@ const CRAFT_CHAPTERS: ScrollChapter[] = [
     titleLead: 'SILKEN DARK',
     titleAccent: 'GANACHE',
     description:
-      'Keep scrolling as warm, glossy Belgian dark chocolate cascades over three rich tiers in slow, hypnotic ribbons.',
+      'Warm, glossy Belgian dark chocolate cascades over three rich tiers in slow, hypnotic ribbons.',
   },
   {
     step: '03',
@@ -38,6 +38,7 @@ export const CakeLayerScrollShowcase: React.FC<CakeLayerScrollShowcaseProps> = (
   return (
     <ScrollSpriteStage
       id="cake-craft"
+      mode="autonomous"
       theme="dark"
       bgHex="#120E0C"
       borderClass="border-[#2A201B]"
@@ -47,7 +48,7 @@ export const CakeLayerScrollShowcase: React.FC<CakeLayerScrollShowcaseProps> = (
       ctaLabel="Explore Belgian Truffles"
       onCtaClick={onExploreTruffles}
       progressLabel="Craft"
-      scrollCueText="Scroll to Layer"
+      scrollCueText=""
     />
   );
 };
