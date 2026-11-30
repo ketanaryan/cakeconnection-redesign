@@ -210,7 +210,7 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
     }
 
     const nextChapter = p < 0.34 ? 0 : p < 0.72 ? 1 : 2;
-    if (nextChapter !== chapterIdxRef.current) {
+    if (!isAutonomous && nextChapter !== chapterIdxRef.current) {
       chapterIdxRef.current = nextChapter;
       setChapterIdx(nextChapter);
     }
@@ -246,10 +246,10 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
     }
   });
 
-  // Autonomous mode: smooth playback ONLY while visible in viewport + velvety reset fade
-  const PLAY_MS = 6500;
-  const HOLD_MS = 2200;
-  const FADE_MS = 700;
+  // Autonomous mode: slow-motion seamless loop ONLY while visible in viewport
+  const PLAY_MS = 9500;
+  const HOLD_MS = 1800;
+  const FADE_MS = 800;
   const CYCLE_MS = PLAY_MS + HOLD_MS + FADE_MS;
 
   const jumpToChapter = (idx: number) => {
@@ -480,40 +480,25 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
 
-              {/* Direct-DOM updated progress badge (0 React re-renders) */}
-              <div
-                ref={pctBadgeRef}
-                className={`px-3.5 py-2.5 rounded-full border text-[11px] font-bold tabular-nums ${
-                  isDark
-                    ? 'bg-[#211A16]/90 border-white/15 text-[#FDFBF7]'
-                    : 'bg-white/90 border-[#D4C5B6]/70 text-[#2B2523]'
-                }`}
-              >
-                {progressLabel} 0%
-              </div>
+              {/* Direct-DOM updated progress badge (scroll mode only) */}
+              {!isAutonomous && (
+                <div
+                  ref={pctBadgeRef}
+                  className={`px-3.5 py-2.5 rounded-full border text-[11px] font-bold tabular-nums ${
+                    isDark
+                      ? 'bg-[#211A16]/90 border-white/15 text-[#FDFBF7]'
+                      : 'bg-white/90 border-[#D4C5B6]/70 text-[#2B2523]'
+                  }`}
+                >
+                  {progressLabel} 0%
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Bottom Scroll Cue (scroll mode) OR Interactive 3D Stage Selector (autonomous mode) */}
-        {isAutonomous ? (
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#211A16]/85 backdrop-blur-md border border-white/10 px-2.5 py-1.5 rounded-full shadow-xl">
-            {chapters.map((c, idx) => (
-              <button
-                key={c.step}
-                type="button"
-                onClick={() => jumpToChapter(idx)}
-                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                  idx === chapterIdx
-                    ? 'bg-[#E5B97A] text-[#120E0C] shadow-sm'
-                    : 'text-[#D8CBB8]/80 hover:text-[#FDFBF7]'
-                }`}
-              >
-                {c.step}
-              </button>
-            ))}
-          </div>
-        ) : (
+        {/* Bottom Scroll Cue (scroll mode only) */}
+        {!isAutonomous && (
           <div
             ref={cueRef}
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 transition-opacity duration-300 pointer-events-none opacity-85"
@@ -533,24 +518,21 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
           </div>
         )}
 
-        {/* Right-Edge Chapter Progress Dots */}
-        <div className="hidden sm:flex flex-col items-center gap-2.5 absolute right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20">
-          {chapters.map((c, idx) => (
-            <button
-              key={c.step}
-              type="button"
-              aria-label={`Stage ${c.step}`}
-              onClick={() => jumpToChapter(idx)}
-              className={`rounded-full transition-all duration-300 ${
-                isAutonomous ? 'cursor-pointer' : 'pointer-events-none'
-              } ${
-                idx === chapterIdx
-                  ? `w-2.5 h-7 ${isDark ? 'bg-[#E5B97A]' : 'bg-[#2B2523]'}`
-                  : `w-2 h-2 ${isDark ? 'bg-white/25 hover:bg-white/50' : 'bg-[#2B2523]/25'}`
-              }`}
-            />
-          ))}
-        </div>
+        {/* Right-Edge Chapter Progress Dots (scroll mode only) */}
+        {!isAutonomous && (
+          <div className="hidden sm:flex flex-col items-center gap-2.5 absolute right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20">
+            {chapters.map((c, idx) => (
+              <div
+                key={c.step}
+                className={`rounded-full transition-all duration-300 ${
+                  idx === chapterIdx
+                    ? `w-2.5 h-7 ${isDark ? 'bg-[#E5B97A]' : 'bg-[#2B2523]'}`
+                    : `w-2 h-2 ${isDark ? 'bg-white/25' : 'bg-[#2B2523]/25'}`
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
