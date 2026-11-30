@@ -41,11 +41,11 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
   borderClass,
   sequenceBasePath,
   posterSrc,
-  sheetCount = 7,
+  sheetCount = 12,
   cols = 3,
   rows = 3,
-  frameWidth = 1024,
-  frameHeight = 576,
+  frameWidth = 960,
+  frameHeight = 540,
   chapters,
   ctaLabel,
   onCtaClick,
@@ -59,9 +59,13 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
   const sheetsRef = useRef<(HTMLImageElement | null)[]>(Array(sheetCount).fill(null));
   const lastFrameRef = useRef(-1);
   const currentFrameRef = useRef(0);
+  const targetProgressRef = useRef(0);
+  const displayProgressRef = useRef(0);
+  const animRafRef = useRef<number | null>(null);
   const hasStartedLoadRef = useRef(false);
 
   const [chapterIdx, setChapterIdx] = useState(0);
+  const chapterIdxRef = useRef(0);
 
   const totalFrames = sheetCount * cols * rows;
   const isDark = theme === 'dark';
@@ -175,34 +179,63 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
     return () => observer.disconnect();
   }, [sequenceBasePath, sheetCount, cols, rows]);
 
-  // Direct scroll tracking — ZERO intermediate spring timer loop, ZERO per-pixel React state!
+  // Direct scroll tracking + demand-driven lerp so wheel ticks glide sequentially through every frame (0% idle CPU)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const clamped = Math.max(0, Math.min(0.999, latest));
-    const targetFrame = Math.min(totalFrames - 1, Math.floor(clamped * totalFrames));
+  const stepInterpolation = () => {
+    const target = targetProgressRef.current;
+    const current = displayProgressRef.current;
+    const diff = target - current;
+
+    if (Math.abs(diff) < 0.0008) {
+      displayProgressRef.current = target;
+      animRafRef.current = null;
+    } else {
+      // Smooth velocity-weighted easing: glides slowly across intermediate frames with luxury weight
+      displayProgressRef.current = current + diff * 0.11;
+      animRafRef.current = requestAnimationFrame(stepInterpolation);
+    }
+
+    const p = Math.max(0, Math.min(0.999, displayProgressRef.current));
+    const targetFrame = Math.min(totalFrames - 1, Math.floor(p * totalFrames));
     currentFrameRef.current = targetFrame;
 
     if (targetFrame !== lastFrameRef.current) {
       drawFrame(targetFrame);
     }
 
-    const pct = Math.round(clamped * 100);
+    const pct = Math.round(p * 100);
     if (pctBadgeRef.current) {
       pctBadgeRef.current.textContent = `${progressLabel} ${pct}%`;
     }
     if (cueRef.current) {
-      cueRef.current.style.opacity = pct > 10 ? '0' : '0.85';
+      cueRef.current.style.opacity = pct > 8 ? '0' : '0.85';
     }
 
-    const nextChapter = clamped < 0.34 ? 0 : clamped < 0.72 ? 1 : 2;
-    if (nextChapter !== chapterIdx) {
+    const nextChapter = p < 0.34 ? 0 : p < 0.72 ? 1 : 2;
+    if (nextChapter !== chapterIdxRef.current) {
+      chapterIdxRef.current = nextChapter;
       setChapterIdx(nextChapter);
     }
+  };
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    targetProgressRef.current = Math.max(0, Math.min(0.999, latest));
+    if (animRafRef.current === null) {
+      animRafRef.current = requestAnimationFrame(stepInterpolation);
+    }
   });
+
+  useEffect(() => {
+    return () => {
+      if (animRafRef.current !== null) {
+        cancelAnimationFrame(animRafRef.current);
+      }
+    };
+  }, []);
 
   const chapter = chapters[chapterIdx];
 
@@ -211,7 +244,7 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
       ref={containerRef}
       id={id}
       style={{ backgroundColor: bgHex }}
-      className={`relative h-[185vh] md:h-[210vh] border-b ${borderClass} ${
+      className={`relative h-[300vh] md:h-[360vh] border-b ${borderClass} ${
         isDark ? 'text-[#FDFBF7]' : 'text-[#2B2523]'
       }`}
     >
