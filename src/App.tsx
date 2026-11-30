@@ -10,6 +10,11 @@ import { CAKE_PRODUCTS } from './data/mockData';
 import { CakeProduct, CartItem } from './types';
 
 // Lazy-load below-the-fold sections & modals so initial bundle is tiny on slow phones
+const FloralBloomScrollShowcase = lazy(() =>
+  import('./components/FloralBloomScrollShowcase').then((m) => ({
+    default: m.FloralBloomScrollShowcase,
+  }))
+);
 const CakeArtPromoBanner = lazy(() =>
   import('./components/CakeArtPromoBanner').then((m) => ({ default: m.CakeArtPromoBanner }))
 );
@@ -174,6 +179,17 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
           onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
         />
+
+        {/* 4.5 Scroll-Scrubbed 3D Floral Couture Bloom Experience */}
+        <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
+          <FloralBloomScrollShowcase
+            onExploreWedding={() => {
+              setActiveCategory('wedding');
+              const el = document.getElementById('shop');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
 
         {/* 5. About Our Bakery: Welcome Story & The Purity Benchmark */}
         <CakeArtAbout />
