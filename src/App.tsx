@@ -171,32 +171,7 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
         />
 
-        {/* 3. Circular Categories Showcase */}
-        <CakeArtCategories
-          onSelectCategory={(catId) => setActiveCategory(catId)}
-        />
-
-        {/* 4. Cake Art Shop (Our Sweet Creations Grid) */}
-        <CakeArtShop
-          products={CAKE_PRODUCTS}
-          activeCategory={activeCategory}
-          onSelectCategory={(catId) => setActiveCategory(catId)}
-          onSelectProduct={(cake) => setQuickViewCake(cake)}
-          onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
-        />
-
-        {/* 4.5 Scroll-Scrubbed 3D Floral Couture Bloom Experience */}
-        <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
-          <FloralBloomScrollShowcase
-            onExploreWedding={() => {
-              setActiveCategory('wedding');
-              const el = document.getElementById('shop');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-          />
-        </Suspense>
-
-        {/* 4.6 Scroll-Scrubbed 3D Cake Layer Assembly & Ganache Pour */}
+        {/* 3. Scroll-Scrubbed 3D Cake Layer Assembly & Ganache Pour (Dark Obsidian) */}
         <Suspense fallback={<div className="h-screen bg-[#120E0C]" />}>
           <CakeLayerScrollShowcase
             onExploreTruffles={() => {
@@ -207,7 +182,32 @@ export const App: React.FC = () => {
           />
         </Suspense>
 
-        {/* 5. About Our Bakery: Welcome Story & The Purity Benchmark */}
+        {/* 4. Circular Categories Showcase */}
+        <CakeArtCategories
+          onSelectCategory={(catId) => setActiveCategory(catId)}
+        />
+
+        {/* 5. Cake Art Shop (Our Sweet Creations Grid) */}
+        <CakeArtShop
+          products={CAKE_PRODUCTS}
+          activeCategory={activeCategory}
+          onSelectCategory={(catId) => setActiveCategory(catId)}
+          onSelectProduct={(cake) => setQuickViewCake(cake)}
+          onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
+        />
+
+        {/* 6. Scroll-Scrubbed 3D Floral Couture Bloom Experience (Sunlit Ivory) */}
+        <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
+          <FloralBloomScrollShowcase
+            onExploreWedding={() => {
+              setActiveCategory('wedding');
+              const el = document.getElementById('shop');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+
+        {/* 7. About Our Bakery: Welcome Story & The Purity Benchmark */}
         <CakeArtAbout />
 
         {/* 6–11. Below-the-Fold Sections (Code-Split for Fast Mobile Load) */}
