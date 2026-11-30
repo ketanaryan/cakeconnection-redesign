@@ -166,10 +166,7 @@ export const App: React.FC = () => {
           onSelectCategory={(catId) => setActiveCategory(catId)}
         />
 
-        {/* 4. About Our Bakery: The Secret of Cake Art */}
-        <CakeArtAbout />
-
-        {/* 5. Cake Art Shop (WooCommerce Grid) */}
+        {/* 4. Cake Art Shop (Our Sweet Creations Grid) */}
         <CakeArtShop
           products={CAKE_PRODUCTS}
           activeCategory={activeCategory}
@@ -177,6 +174,9 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
           onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
         />
+
+        {/* 5. About Our Bakery: Welcome Story & The Purity Benchmark */}
+        <CakeArtAbout />
 
         {/* 6–11. Below-the-Fold Sections (Code-Split for Fast Mobile Load) */}
         <Suspense fallback={<div className="h-40" />}>
