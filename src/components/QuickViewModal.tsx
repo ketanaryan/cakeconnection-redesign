@@ -30,6 +30,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const isFlower = cake.category === 'flowers';
   const weightObj = cake.weights.find((w) => w.weight === selectedWeight) || cake.weights[0];
   const calculatedPrice = Math.round(cake.basePrice * weightObj.priceMultiplier);
 
@@ -81,7 +82,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               <div className="absolute top-4 left-4 flex flex-col gap-1.5">
                 <span className="px-3 py-1 rounded-full bg-white/95 text-[#2E7D32] border border-emerald-300 text-[11px] font-bold shadow-sm flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32]" />
-                  100% Pure Eggless
+                  {isFlower ? 'Fresh Cut Botanicals' : '100% Pure Eggless'}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-white/95 text-stone-800 border border-stone-200 text-[11px] font-medium shadow-sm flex items-center gap-1">
                   <Clock className="w-3 h-3 text-[#E86C60]" />
@@ -113,7 +114,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 {/* Flavor Notes */}
                 <div className="mb-4">
                   <div className="text-[10px] uppercase tracking-wider text-stone-400 font-bold mb-1.5">
-                    Flavor Profile
+                    {isFlower ? 'Floral Notes' : 'Flavor Profile'}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {cake.flavors.map((fl) => (
@@ -130,7 +131,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 {/* Weight Selector */}
                 <div className="mb-5">
                   <div className="text-[10px] uppercase tracking-wider text-stone-400 font-bold mb-1.5">
-                    Portion Weight
+                    {isFlower ? 'Arrangement Size' : 'Portion Weight'}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {cake.weights.map((w) => (
@@ -143,7 +144,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                             : 'border-[#EFEAE4] bg-[#FDFBF7] text-[#5E524D] hover:bg-white'
                         }`}
                       >
-                        <div>{w.weight.split(' ')[0]}</div>
+                        <div>{w.weight.split('(')[0].trim()}</div>
                         <div className="text-[10px] text-stone-400">{w.weight.split('(')[1]?.replace(')', '')}</div>
                       </button>
                     ))}
@@ -153,7 +154,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 {/* Message On Cake Input */}
                 <div className="mb-6">
                   <label className="text-[10px] uppercase tracking-wider text-stone-400 font-bold block mb-1.5">
-                    Piped Message On Cake (Complimentary)
+                    {isFlower ? 'Gift Card Message (Complimentary)' : 'Piped Message On Cake (Complimentary)'}
                   </label>
                   <input
                     type="text"

@@ -6,13 +6,18 @@ import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
-import { CAKE_PRODUCTS } from './data/mockData';
+import { CAKE_PRODUCTS, FLORAL_BOUQUETS } from './data/mockData';
 import { CakeProduct, CartItem } from './types';
 
 // Lazy-load below-the-fold sections & modals so initial bundle is tiny on slow phones
 const FloralBloomScrollShowcase = lazy(() =>
   import('./components/FloralBloomScrollShowcase').then((m) => ({
     default: m.FloralBloomScrollShowcase,
+  }))
+);
+const FloralRibbonShowcase = lazy(() =>
+  import('./components/FloralRibbonShowcase').then((m) => ({
+    default: m.FloralRibbonShowcase,
   }))
 );
 const CakeArtPromoBanner = lazy(() =>
@@ -170,7 +175,7 @@ export const App: React.FC = () => {
 
         {/* 5. Cake Art Shop (Our Sweet Creations Grid + Optional Box Builder) */}
         <CakeArtShop
-          products={CAKE_PRODUCTS}
+          products={[...CAKE_PRODUCTS, ...FLORAL_BOUQUETS]}
           activeCategory={activeCategory}
           onSelectCategory={(catId) => setActiveCategory(catId)}
           onSelectProduct={(cake) => setQuickViewCake(cake)}
@@ -181,7 +186,21 @@ export const App: React.FC = () => {
         <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
           <FloralBloomScrollShowcase
             onExploreWedding={() => {
-              setActiveCategory('wedding');
+              setActiveCategory('flowers');
+              const el = document.getElementById('shop');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+
+        {/* 6.5 3D Curved Motion Floral Bouquets Ribbon */}
+        <Suspense fallback={<div className="h-[520px] bg-[#FAF5EE]" />}>
+          <FloralRibbonShowcase
+            bouquets={FLORAL_BOUQUETS}
+            onSelectBouquet={(bouquet) => setQuickViewCake(bouquet)}
+            onAddToCart={(bouquet, weight) => handleAddToCart(bouquet, weight)}
+            onExploreAllBouquets={() => {
+              setActiveCategory('flowers');
               const el = document.getElementById('shop');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}

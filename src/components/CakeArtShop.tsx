@@ -162,14 +162,16 @@ const InteractiveCakeCard: React.FC<InteractiveCakeCardProps> = ({
             }}
           />
 
-          {/* Minimal Top-Left: Eggless Indicator + Single Status Pill */}
+          {/* Minimal Top-Left: Eggless Indicator (cakes only) + Single Status Pill */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <span
-              className="w-5 h-5 rounded-md bg-white/95 border border-emerald-500/40 shadow-xs flex items-center justify-center"
-              title="100% Eggless"
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            </span>
+            {cake.category !== 'flowers' && (
+              <span
+                className="w-5 h-5 rounded-md bg-white/95 border border-emerald-500/40 shadow-xs flex items-center justify-center"
+                title="100% Eggless"
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+              </span>
+            )}
 
             {cake.isBestseller ? (
               <span className="px-2.5 py-0.5 rounded-full bg-[#E86C60] text-white text-[10px] font-bold shadow-xs flex items-center gap-1">
@@ -344,16 +346,18 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
   const [boxNote, setBoxNote] = useState('');
 
   const categories = [
-    { id: 'all', label: 'All Cake Art' },
-    { id: 'birthday', label: 'Birthday Specials' },
+    { id: 'all', label: 'All Cakes' },
+    { id: 'birthday', label: 'Birthday' },
     { id: 'wedding', label: 'Wedding Tiers' },
     { id: 'truffle', label: 'Belgian Truffles' },
     { id: 'cheesecake', label: 'Cheesecakes' },
     { id: 'cupcakes', label: 'Cupcakes & Bites' },
+    { id: 'flowers', label: 'Floral Bouquets' },
   ];
 
   const filteredProducts = products.filter((p) => {
-    const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+    const matchesCategory =
+      activeCategory === 'all' ? p.category !== 'flowers' : p.category === activeCategory;
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
