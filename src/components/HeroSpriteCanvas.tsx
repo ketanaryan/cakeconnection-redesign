@@ -7,7 +7,6 @@ interface HeroSpriteCanvasProps {
   isPaused: boolean;
   isActive: boolean;
   onCycleComplete?: () => void;
-  /** Live scrub offset [-1..+1] from drag or scroll; updated smoothly via ref to avoid React re-renders */
   scrubOffsetRef?: React.MutableRefObject<number>;
   isScrubbingRef?: React.MutableRefObject<boolean>;
   sheetCount?: number;
@@ -17,10 +16,13 @@ interface HeroSpriteCanvasProps {
   frameHeight?: number;
 }
 
+// Persistent module-level sprite-sheet cache so switching slides never re-fetches or re-decodes
+const SHEET_CACHE = new Map<string, (HTMLImageElement | null)[]>();
+
 /**
- * Slow-motion WebP sprite-sheet canvas for Hero slides.
- * Supports silky autonomous slow-mo playback, live drag-to-scrub 3D inspection,
- * and zero-jank off-thread decoded WebP drawing.
+ * High-FPS WebP sprite-sheet canvas for Hero slides.
+ * Uses cached decoded sheets, cached 2D context, capped native canvas resolution (matching 960x540 frames),
+ * and zero React re-renders during playback or drag-scrubbing.
  */
 export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
   sequenceBasePath,
@@ -38,7 +40,7 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
   frameHeight = 540,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sheetsRef = useRef<(HTMLImageElement | null)[]>(Array(sheetCount).fill(null));
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const lastFrameRef = useRef(-1);
   const currentFrameRef = useRef(0);
   const elapsedRef = useRef(0);
@@ -50,19 +52,27 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
 
   const totalFrames = sheetCount * cols * rows;
   const PLAY_MS = 12500;
-  const HOLD_MS = 1600;
-  const FADE_MS = 750;
+  const HOLD_MS = 1500;
+  const FADE_MS = 700;
   const CYCLE_MS = PLAY_MS + HOLD_MS + FADE_MS;
+
+  if (!SHEET_CACHE.has(sequenceBasePath)) {
+    SHEET_CACHE.set(sequenceBasePath, Array(sheetCount).fill(null));
+  }
+  const sheets = SHEET_CACHE.get(sequenceBasePath)!;
 
   const drawFrame = (frameIdx: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const framesPerSheet = cols * rows;
     const sheetIdx = Math.min(sheetCount - 1, Math.floor(frameIdx / framesPerSheet));
-    const sheet = sheetsRef.current[sheetIdx];
+    const sheet = sheets[sheetIdx];
     if (!sheet || !sheet.complete || sheet.naturalWidth === 0) return;
 
-    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctxRef.current) {
+      ctxRef.current = canvas.getContext('2d', { alpha: false });
+    }
+    const ctx = ctxRef.current;
     if (!ctx) return;
 
     const localIdx = frameIdx % framesPerSheet;
@@ -99,15 +109,18 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
     lastFrameRef.current = frameIdx;
   };
 
-  // Preload and decode sprite sheets once
+  // Preload and pre-decode sprite sheets once globally
   useEffect(() => {
+    let mounted = true;
     for (let i = 0; i < sheetCount; i++) {
+      if (sheets[i]?.complete) continue;
       const img = new Image();
       img.decoding = 'async';
       img.src = `${sequenceBasePath}/sheet_${i + 1}.webp`;
       img.onload = () => {
         const finalize = () => {
-          sheetsRef.current[i] = img;
+          sheets[i] = img;
+          if (!mounted) return;
           if (
             lastFrameRef.current === -1 ||
             Math.floor(currentFrameRef.current / (cols * rows)) === i
@@ -122,20 +135,23 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
         }
       };
     }
+    return () => {
+      mounted = false;
+    };
   }, [sequenceBasePath, sheetCount, cols, rows]);
 
-  // Size canvas cleanly
+  // Size canvas cleanly (1x CSS pixel ratio keeps GPU fillrate 2.25x faster & matches 960x540 frames)
   useEffect(() => {
     const updateSize = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
-      const targetW = Math.round(rect.width * dpr);
-      const targetH = Math.round(rect.height * dpr);
+      const targetW = Math.min(1366, Math.round(rect.width));
+      const targetH = Math.min(768, Math.round(rect.height));
       if (targetW > 0 && targetH > 0 && (canvas.width !== targetW || canvas.height !== targetH)) {
         canvas.width = targetW;
         canvas.height = targetH;
+        ctxRef.current = canvas.getContext('2d', { alpha: false });
         drawFrame(currentFrameRef.current);
       }
     };
@@ -156,7 +172,7 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
     }
   }, [isActive]);
 
-  // Slow-mo loop + interactive drag/scroll scrubbing
+  // Smooth slow-mo loop + interactive drag scrub
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !isActive) return;
@@ -178,18 +194,16 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
       if (lastTsRef.current === null) {
         lastTsRef.current = ts;
       }
-      const dt = Math.min(64, ts - lastTsRef.current);
+      const dt = Math.min(50, ts - lastTsRef.current);
       lastTsRef.current = ts;
 
       const isScrubbing = Boolean(isScrubbingRef?.current);
       const scrubVal = scrubOffsetRef?.current ?? 0;
 
       if (isScrubbing) {
-        // Apply live pointer drag delta directly to elapsed timeline for instant 3D scrub feel
         const deltaScrub = scrubVal - lastScrubValRef.current;
         lastScrubValRef.current = scrubVal;
-        const shifted = elapsedRef.current + deltaScrub * PLAY_MS;
-        elapsedRef.current = Math.max(0, Math.min(PLAY_MS - 1, shifted));
+        elapsedRef.current = Math.max(0, Math.min(PLAY_MS - 1, elapsedRef.current + deltaScrub * PLAY_MS));
       } else {
         lastScrubValRef.current = scrubVal;
         elapsedRef.current += dt;
@@ -207,7 +221,6 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
         const raw = t / PLAY_MS;
         let eased: number;
         if (isScrubbing) {
-          // Linear 1:1 scrub feel while dragging
           eased = raw;
         } else if (raw < 0.34) {
           const u = raw / 0.34;
@@ -218,12 +231,12 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
           const smoothU = 1 - Math.pow(1 - u, 1.45);
           eased = 0.45 + smoothU * 0.55;
         }
-        canvas.style.opacity = '1';
+        if (canvas.style.opacity !== '1') canvas.style.opacity = '1';
         const frameIdx = Math.min(totalFrames - 1, Math.floor(eased * 0.999 * totalFrames));
         currentFrameRef.current = frameIdx;
         if (frameIdx !== lastFrameRef.current) drawFrame(frameIdx);
       } else if (t <= PLAY_MS + HOLD_MS) {
-        canvas.style.opacity = '1';
+        if (canvas.style.opacity !== '1') canvas.style.opacity = '1';
         const frameIdx = totalFrames - 1;
         currentFrameRef.current = frameIdx;
         if (frameIdx !== lastFrameRef.current) drawFrame(frameIdx);
@@ -254,12 +267,12 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
         src={posterSrc}
         alt="The Art of The Cake"
         loading="eager"
-        decoding="async"
-        className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08] pointer-events-none"
+        decoding="sync"
+        className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.06] pointer-events-none"
       />
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-200"
+        className="absolute inset-0 w-full h-full pointer-events-none"
       />
     </>
   );

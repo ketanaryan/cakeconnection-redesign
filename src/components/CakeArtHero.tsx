@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, MoveHorizontal } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'motion/react';
 import { CakeProduct } from '../types';
 import { HeroSpriteCanvas } from './HeroSpriteCanvas';
@@ -74,7 +74,6 @@ const DEPTH_PARTICLES = [
   { top: '44%', left: '63%', size: 5, delay: 0.4 },
   { top: '78%', left: '67%', size: 3, delay: 1.4 },
   { top: '28%', left: '44%', size: 2.5, delay: 0.8 },
-  { top: '64%', left: '88%', size: 3.5, delay: 1.2 },
 ];
 
 export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
@@ -82,13 +81,15 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   onOrderCake,
 }) => {
   const [sceneIdx, setSceneIdx] = useState(0);
-  const [spotlightPos, setSpotlightPos] = useState({ x: 65, y: 45 });
+  const [videoReady, setVideoReady] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+
   const containerRef = useRef<HTMLElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playCountRef = useRef(0);
 
-  // Interactive 360° drag-to-scrub refs for sprite-canvas scenes
+  // Interactive drag-to-scrub refs
   const scrubOffsetRef = useRef(0);
   const isScrubbingRef = useRef(false);
   const dragStartXRef = useRef(0);
@@ -98,9 +99,10 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
     playCountRef.current = 0;
     scrubOffsetRef.current = 0;
     isScrubbingRef.current = false;
+    setVideoReady(false);
   }, [sceneIdx]);
 
-  // Pause hero video when scrolled offscreen so slow phones free 100% GPU video decoding
+  // Pause hero video when scrolled offscreen so slow devices free GPU decoder
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -144,42 +146,33 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
     setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length);
   };
 
-  // Smooth 3-Layer Mouse 3D Parallax (Back stage, 2x Particles, Elevated Front Text)
+  // Smooth 3-Layer Mouse Depth Parallax (ZERO React state updates on mousemove)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 22 });
-  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 22 });
+  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 24 });
 
-  // Layer 1: Back Video / Sprite Canvas counter-translation + tilt
-  const bgRotateX = useTransform(smoothY, [-0.5, 0.5], [3, -3]);
-  const bgRotateY = useTransform(smoothX, [-0.5, 0.5], [-4, 4]);
-  const bgTranslateX = useTransform(smoothX, [-0.5, 0.5], [20, -20]);
-  const bgTranslateY = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
+  // Layer 1: Back stage counter-translation (pure 2D GPU translate keeps <video> compositing 100% solid)
+  const bgTranslateX = useTransform(smoothX, [-0.5, 0.5], [16, -16]);
+  const bgTranslateY = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
 
-  // Layer 2: Floating Cocoa Dust / Gold Sparkles (moves ~2.2x faster than background)
-  const fgParticleX = useTransform(smoothX, [-0.5, 0.5], [-46, 46]);
-  const fgParticleY = useTransform(smoothY, [-0.5, 0.5], [-34, 34]);
+  // Layer 2: Floating Cocoa Dust / Gold Sparkles (moves ~2.5x faster)
+  const fgParticleX = useTransform(smoothX, [-0.5, 0.5], [-40, 40]);
+  const fgParticleY = useTransform(smoothY, [-0.5, 0.5], [-28, 28]);
 
-  // Layer 3: Elevated Front Headline + CTA (subtle forward float with translateZ(60px))
-  const textX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const textY = useTransform(smoothY, [-0.5, 0.5], [-7, 7]);
-  const textRotateX = useTransform(smoothY, [-0.5, 0.5], [-1.5, 1.5]);
-  const textRotateY = useTransform(smoothX, [-0.5, 0.5], [2, -2]);
+  // Layer 3: Foreground Typography (gentle counter-float opposite background)
+  const textX = useTransform(smoothX, [-0.5, 0.5], [-9, 9]);
+  const textY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
 
-  // Scroll-to-Card Shrink Transition (Full-bleed Hero -> Rounded-3xl Floating 3D Slab)
+  // Scroll-to-Card Shrink Transition (pure scale + radius without preserve-3d video blanking)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
   });
-  const cardScale = useTransform(scrollYProgress, [0, 0.88], [1, 0.92]);
-  const cardRadius = useTransform(scrollYProgress, [0, 0.55], [0, 32]);
-  const cardRotateX = useTransform(scrollYProgress, [0, 0.88], [0, 8]);
-  const cardY = useTransform(scrollYProgress, [0, 0.88], [0, 18]);
-
-  const scrollBgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const scrollBgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
-  const scrollTextY = useTransform(scrollYProgress, [0, 1], [0, -28]);
-  const scrollTextOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.72]);
+  const cardScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.93]);
+  const cardRadius = useTransform(scrollYProgress, [0, 0.55], [0, 28]);
+  const cardY = useTransform(scrollYProgress, [0, 0.85], [0, 14]);
+  const scrollTextY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
   const scene = HERO_SCENES[sceneIdx];
   const activeCake = featuredCakes[scene.cakeIndex] || featuredCakes[0];
@@ -193,19 +186,19 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
     const ny = (e.clientY - rect.top) / rect.height;
     mouseX.set(nx - 0.5);
     mouseY.set(ny - 0.5);
-    setSpotlightPos({ x: nx * 100, y: ny * 100 });
+    // Direct DOM spotlight update (0 React re-renders!)
+    if (spotlightRef.current) {
+      spotlightRef.current.style.background = `radial-gradient(circle 380px at ${(nx * 100).toFixed(1)}% ${(ny * 100).toFixed(1)}%, rgba(255, 232, 185, 0.32) 0%, transparent 72%)`;
+    }
   };
 
   const handleMouseLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
-    setSpotlightPos({ x: 65, y: 45 });
   };
 
-  // Interactive Drag-to-Scrub on Sprite Canvas Hero Slide
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (!hasSpriteScrub) return;
-    // Ignore clicks on buttons
     if ((e.target as HTMLElement).closest('button')) return;
     isScrubbingRef.current = true;
     dragStartXRef.current = e.clientX;
@@ -237,44 +230,34 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-[560px] sm:h-[640px] lg:h-[720px] bg-[#FDFBF7] flex items-center justify-center overflow-hidden select-none ${
+      className={`relative w-full h-[calc(100vh-76px)] min-h-[540px] max-h-[680px] bg-[#FDFBF7] flex items-center justify-center overflow-hidden select-none ${
         hasSpriteScrub ? 'cursor-grab active:cursor-grabbing' : ''
       }`}
-      style={{ perspective: '1200px' }}
     >
-      {/* SCROLL-TO-CARD SHRINKING 3D HERO SLAB */}
+      {/* SCROLL-TO-CARD SHRINKING FLOATING FRAME */}
       <motion.div
         style={{
           scale: cardScale,
           borderRadius: cardRadius,
-          rotateX: cardRotateX,
           y: cardY,
-          transformStyle: 'preserve-3d',
         }}
-        className={`relative w-full h-full overflow-hidden flex items-center will-change-transform shadow-[0_28px_70px_rgba(43,37,35,0.22)] transition-colors duration-700 ${
+        className={`relative w-full h-full overflow-hidden flex items-center will-change-transform shadow-[0_24px_60px_rgba(43,37,35,0.18)] transition-colors duration-500 ${
           isDark ? 'bg-[#120B07]' : scene.theme === 'cream' ? 'bg-[#EFE8DD]' : 'bg-[#D8CBB8]'
         }`}
       >
-        {/* LAYER 1: BACK 8K STAGE + MOUSE COUNTER-PARALLAX */}
+        {/* LAYER 1: BACK STAGE (INSTANT POSTER + VIDEO/SPRITE) */}
         <motion.div
-          style={{ y: scrollBgY, scale: scrollBgScale }}
-          className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ x: bgTranslateX, y: bgTranslateY, scale: 1.06 }}
+          className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="sync">
             <motion.div
               key={scene.id}
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1.07 }}
-              exit={{ opacity: 0, scale: 1.03 }}
-              transition={{ duration: 0.75, ease: 'easeOut' }}
-              style={{
-                rotateX: bgRotateX,
-                rotateY: bgRotateY,
-                x: bgTranslateX,
-                y: bgTranslateY,
-                transformStyle: 'preserve-3d',
-              }}
-              className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
+              className="absolute inset-0 w-full h-full pointer-events-none"
             >
               {scene.spriteSequence ? (
                 <HeroSpriteCanvas
@@ -287,27 +270,33 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                   scrubOffsetRef={scrubOffsetRef}
                   isScrubbingRef={isScrubbingRef}
                 />
-              ) : scene.video ? (
-                <video
-                  ref={videoRef}
-                  key={scene.video}
-                  src={scene.video}
-                  poster={scene.image}
-                  autoPlay
-                  muted
-                  playsInline
-                  preload="metadata"
-                  onEnded={handleVideoEnded}
-                  className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.08]"
-                />
               ) : (
-                <motion.img
-                  src={scene.image}
-                  alt={`${scene.titleLine1} ${scene.titleLine2}`}
-                  animate={{ scale: [1, 1.035, 1] }}
-                  transition={{ repeat: Infinity, duration: 14, ease: 'easeInOut' }}
-                  className="w-full h-full object-cover object-center sm:object-[62%_center]"
-                />
+                <>
+                  {/* Instant High-Res Backdrop Photo (Prevents Blank Slide Flash) */}
+                  <img
+                    src={scene.image}
+                    alt={`${scene.titleLine1} ${scene.titleLine2}`}
+                    loading="eager"
+                    decoding="sync"
+                    className="w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.06]"
+                  />
+                  {scene.video && (
+                    <video
+                      ref={videoRef}
+                      key={scene.video}
+                      src={scene.video}
+                      autoPlay
+                      muted
+                      playsInline
+                      preload="auto"
+                      onCanPlay={() => setVideoReady(true)}
+                      onEnded={handleVideoEnded}
+                      className={`absolute inset-0 w-full h-full object-cover object-center sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.06] transition-opacity duration-500 ${
+                        videoReady ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  )}
+                </>
               )}
 
               {/* Subtle Corner Vignette */}
@@ -322,49 +311,51 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                 }}
               />
 
-              {/* Subtle Specular Studio Light (Dark Theme Only) */}
+              {/* Direct-DOM Specular Studio Light (Dark Theme Only) */}
               {isDark && (
                 <div
-                  className="hidden sm:block absolute inset-0 transition-opacity duration-300 mix-blend-soft-light"
+                  ref={spotlightRef}
+                  className="hidden sm:block absolute inset-0 mix-blend-soft-light pointer-events-none"
                   style={{
-                    background: `radial-gradient(circle 400px at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(255, 232, 185, 0.36) 0%, transparent 72%)`,
+                    background:
+                      'radial-gradient(circle 380px at 65% 45%, rgba(255, 232, 185, 0.32) 0%, transparent 72%)',
                   }}
                 />
               )}
 
               {/* Left-Side Readability Scrim */}
               <div
-                className="hidden sm:block absolute inset-0"
+                className="hidden sm:block absolute inset-0 pointer-events-none"
                 style={{
                   background: isDark
                     ? 'linear-gradient(90deg, rgba(16,10,6,0.78) 0%, rgba(16,10,6,0.32) 32%, rgba(16,10,6,0) 56%)'
-                    : 'linear-gradient(90deg, rgba(242,235,224,0.52) 0%, rgba(242,235,224,0.18) 26%, rgba(242,235,224,0) 46%)',
+                    : 'linear-gradient(90deg, rgba(242,235,224,0.58) 0%, rgba(242,235,224,0.2) 28%, rgba(242,235,224,0) 48%)',
                 }}
               />
 
               {/* Mobile Bottom Scrim */}
               <div
-                className="absolute inset-0 sm:hidden"
+                className="absolute inset-0 sm:hidden pointer-events-none"
                 style={{
                   background: isDark
                     ? 'linear-gradient(0deg, rgba(14,8,5,0.94) 0%, rgba(14,8,5,0.78) 36%, rgba(14,8,5,0.28) 58%, transparent 76%)'
-                    : 'linear-gradient(0deg, rgba(242,235,224,0.68) 0%, rgba(242,235,224,0.16) 30%, transparent 50%)',
+                    : 'linear-gradient(0deg, rgba(242,235,224,0.72) 0%, rgba(242,235,224,0.18) 30%, transparent 50%)',
                 }}
               />
             </motion.div>
           </AnimatePresence>
         </motion.div>
 
-        {/* LAYER 2: FLOATING COCOA DUST & GOLD SPARKLES (2.2x FASTER DEPTH PARALLAX) */}
+        {/* LAYER 2: FLOATING COCOA DUST & GOLD SPARKLES (2.5x FASTER DEPTH PARALLAX) */}
         <motion.div
-          style={{ x: fgParticleX, y: fgParticleY, transform: 'translateZ(30px)' }}
+          style={{ x: fgParticleX, y: fgParticleY }}
           className="hidden sm:block absolute inset-0 pointer-events-none z-10 overflow-hidden will-change-transform"
         >
           {DEPTH_PARTICLES.map((dot, idx) => (
             <motion.span
               key={idx}
-              animate={{ y: [-12, 12, -12], opacity: [0.25, 0.9, 0.25] }}
-              transition={{ repeat: Infinity, duration: 3.8 + idx * 0.45, delay: dot.delay }}
+              animate={{ y: [-10, 10, -10], opacity: [0.3, 0.85, 0.3] }}
+              transition={{ repeat: Infinity, duration: 4 + idx * 0.45, delay: dot.delay }}
               className="absolute rounded-full"
               style={{
                 top: dot.top,
@@ -372,36 +363,29 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
                 width: dot.size,
                 height: dot.size,
                 backgroundColor: isDark ? '#FFE28A' : '#FFFFFF',
-                boxShadow: isDark ? '0 0 12px #FFD700' : '0 0 10px rgba(255,255,255,0.9)',
+                boxShadow: isDark ? '0 0 10px #FFD700' : '0 0 10px rgba(255,255,255,0.9)',
               }}
             />
           ))}
         </motion.div>
 
-        {/* LAYER 3: ELEVATED FOREGROUND TYPOGRAPHY + CTA (translateZ(60px) DEPTH) */}
+        {/* LAYER 3: FOREGROUND TYPOGRAPHY + CTA */}
         <motion.div
-          style={{
-            x: textX,
-            y: textY,
-            rotateX: textRotateX,
-            rotateY: textRotateY,
-            z: 60,
-            transformStyle: 'preserve-3d',
-          }}
+          style={{ x: textX, y: textY }}
           className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 w-full relative z-20 flex flex-col justify-end sm:justify-center h-full pb-14 sm:pb-0 will-change-transform pointer-events-none"
         >
-          <motion.div style={{ y: scrollTextY, opacity: scrollTextOpacity }}>
+          <motion.div style={{ y: scrollTextY }}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={scene.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
                 className="max-w-md lg:max-w-lg"
               >
                 <h1
-                  className={`font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] mb-3.5 ${
+                  className={`font-serif text-3xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-tight leading-[1.06] mb-3.5 ${
                     isDark
                       ? 'text-[#FDFBF7] drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]'
                       : 'text-[#2B2523]'
@@ -446,7 +430,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
         </motion.div>
 
         {/* Bottom Pagination Dots */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
           {HERO_SCENES.map((s, idx) => (
             <button
               key={s.id}
@@ -467,14 +451,6 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             />
           ))}
         </div>
-
-        {/* Subtle Interactive Drag-to-Scrub Cue on Sprite Canvas Slide */}
-        {hasSpriteScrub && (
-          <div className="hidden sm:flex items-center gap-1.5 absolute bottom-5 right-6 z-30 px-3 py-1 rounded-full bg-black/35 backdrop-blur-sm border border-white/10 text-[10px] font-medium tracking-wider uppercase text-[#EAE0D5]/75 pointer-events-none">
-            <MoveHorizontal className="w-3 h-3 text-[#E5B97A]" />
-            <span>Drag to sculpt</span>
-          </div>
-        )}
       </motion.div>
     </section>
   );
