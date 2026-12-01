@@ -70,17 +70,16 @@ export const FloralRibbonShowcase: React.FC<FloralRibbonShowcaseProps> = ({
           continue;
         }
 
-        // Concave cylinder perspective projection (matches panoramic arc)
+        // Concave cylinder perspective projection (keep z=0 so GPU compositor never culls layers)
         const screenX = u * halfSpan * (0.76 + 0.24 * Math.min(1.25, absU));
         const scale = 0.48 + 0.72 * Math.pow(Math.min(1.18, absU), 1.55);
         const rotY = -Math.max(-46, Math.min(46, u * 44));
-        const zDepth = Math.round(absU * 140);
         const edgeFade = absU > 1.18 ? Math.max(0, 1 - (absU - 1.18) / 0.2) : 1;
 
         el.style.opacity = String(edgeFade);
         el.style.pointerEvents = edgeFade > 0.25 ? 'auto' : 'none';
         el.style.zIndex = String(10 + Math.round(absU * 35));
-        el.style.transform = `translate3d(${screenX.toFixed(1)}px, 0px, ${zDepth}px) perspective(950px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        el.style.transform = `translate3d(${screenX.toFixed(1)}px, 0px, 0px) scale(${scale.toFixed(3)}) perspective(950px) rotateY(${rotY.toFixed(2)}deg)`;
       }
     };
 
@@ -190,7 +189,6 @@ export const FloralRibbonShowcase: React.FC<FloralRibbonShowcaseProps> = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         className="relative w-full h-[250px] sm:h-[310px] lg:h-[340px] flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing z-10"
-        style={{ transformStyle: 'preserve-3d' }}
       >
         {ribbonItems.map((bouquet, idx) => {
           const uniqueKey = `${bouquet.id}-${idx}`;
@@ -214,7 +212,7 @@ export const FloralRibbonShowcase: React.FC<FloralRibbonShowcaseProps> = ({
                 src={bouquet.image}
                 alt={bouquet.name}
                 loading="eager"
-                decoding="async"
+                decoding="sync"
                 draggable={false}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
               />
