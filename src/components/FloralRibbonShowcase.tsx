@@ -213,7 +213,7 @@ export const FloralRibbonShowcase: React.FC<FloralRibbonShowcaseProps> = ({
               <img
                 src={bouquet.image}
                 alt={bouquet.name}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
