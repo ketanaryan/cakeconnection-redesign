@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'motion/react';
 import { CakeProduct } from '../types';
+import { HeroSpriteCanvas } from './HeroSpriteCanvas';
 
 interface CakeArtHeroProps {
   featuredCakes: CakeProduct[];
@@ -13,6 +14,7 @@ interface HeroSceneConfig {
   theme: 'dark' | 'cream' | 'taupe';
   image: string;
   video?: string;
+  spriteSequence?: string;
   eyebrow: string;
   titleLine1: string;
   titleLine2: string;
@@ -36,6 +38,19 @@ const HERO_SCENES: HeroSceneConfig[] = [
     cakeIndex: 2,
   },
   {
+    id: 'art-of-the-cake',
+    theme: 'dark',
+    image: '/images/cake-layers-poster.jpg',
+    spriteSequence: '/sequences/cake',
+    eyebrow: '',
+    titleLine1: 'THE ART OF',
+    titleLine2: 'THE CAKE',
+    subtitle:
+      'Three tiers of fresh Belgian cocoa sponge & Madagascar vanilla cream under warm 54% Callebaut dark ganache.',
+    ctaLabel: 'Order Now',
+    cakeIndex: 0,
+  },
+  {
     id: 'cacao-floral',
     theme: 'taupe',
     image: '/images/hero-floral-3d.jpg',
@@ -47,19 +62,6 @@ const HERO_SCENES: HeroSceneConfig[] = [
       'Grand 3-tier floral celebration cake surrounded by French macarons, croissants & pure dairy cream.',
     ctaLabel: 'Design Your Cake',
     cakeIndex: 1,
-  },
-  {
-    id: 'velvet-crumb',
-    theme: 'dark',
-    image: '/images/hero-velvet-crumb.jpg',
-    video: '/videos/hero-velvet-crumb.mp4',
-    eyebrow: 'Velvet Atelier • 100% Pure Eggless',
-    titleLine1: 'BAKED TO BE',
-    titleLine2: 'REMEMBERED.',
-    subtitle:
-      '54% Callebaut Belgian chocolate drip, 24K edible gold leaf, and fresh berries. Baked live in Vadodara with 90-min express delivery.',
-    ctaLabel: 'Shop All Cakes',
-    cakeIndex: 0,
   },
 ];
 
@@ -204,8 +206,17 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
             }}
             className="absolute inset-0 w-full h-full pointer-events-none"
           >
-          {/* Full-Bleed Cinema Video Loop (when available) or Ken Burns Photo */}
-          {scene.video ? (
+          {/* Full-Bleed Slow-Mo Sprite Canvas, Cinema Video Loop, or Ken Burns Photo */}
+          {scene.spriteSequence ? (
+            <HeroSpriteCanvas
+              sequenceBasePath={scene.spriteSequence}
+              posterSrc={scene.image}
+              bgHex="#120B07"
+              isPaused={isPaused}
+              isActive={HERO_SCENES[sceneIdx].id === scene.id}
+              onCycleComplete={handleVideoEnded}
+            />
+          ) : scene.video ? (
             <video
               ref={videoRef}
               key={scene.video}
