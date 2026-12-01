@@ -33,9 +33,6 @@ const CakeArtInstagram = lazy(() =>
 const CakeArtFooter = lazy(() =>
   import('./components/CakeArtFooter').then((m) => ({ default: m.CakeArtFooter }))
 );
-const LiveOrderToast = lazy(() =>
-  import('./components/LiveOrderToast').then((m) => ({ default: m.LiveOrderToast }))
-);
 const QuickViewModal = lazy(() =>
   import('./components/QuickViewModal').then((m) => ({ default: m.QuickViewModal }))
 );
@@ -171,13 +168,13 @@ export const App: React.FC = () => {
           onSelectCategory={(catId) => setActiveCategory(catId)}
         />
 
-        {/* 5. Cake Art Shop (Our Sweet Creations Grid) */}
+        {/* 5. Cake Art Shop (Our Sweet Creations Grid + Optional Box Builder) */}
         <CakeArtShop
           products={CAKE_PRODUCTS}
           activeCategory={activeCategory}
           onSelectCategory={(catId) => setActiveCategory(catId)}
           onSelectProduct={(cake) => setQuickViewCake(cake)}
-          onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
+          onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
         />
 
         {/* 6. Scroll-Scrubbed 3D Floral Couture Bloom Experience (Sunlit Ivory) */}
@@ -209,7 +206,7 @@ export const App: React.FC = () => {
         <CakeArtFooter />
       </Suspense>
 
-      {/* Modals & Live Toast */}
+      {/* Modals */}
       <Suspense fallback={null}>
         <QuickViewModal
           cake={quickViewCake}
@@ -224,7 +221,6 @@ export const App: React.FC = () => {
           onRemoveItem={handleRemoveItem}
           onClearCart={handleClearCart}
         />
-        <LiveOrderToast />
       </Suspense>
     </div>
   );

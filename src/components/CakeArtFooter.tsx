@@ -1,7 +1,26 @@
-import React from 'react';
-import { Phone, Mail, MapPin, Clock, ShieldCheck, Send, ArrowUp } from 'lucide-react';
+import React, { useState } from 'react';
+import { Phone, Mail, MapPin, Clock, ShieldCheck, Send, ArrowUp, CheckCircle2, X } from 'lucide-react';
+
+const POLICY_COPY: Record<string, { title: string; body: string }> = {
+  privacy: {
+    title: 'Privacy Policy',
+    body: 'Cake Connection collects only your delivery address, contact number, and custom celebration message solely to bake and dispatch your order via our Vadodara delivery fleet. We never sell or share customer details.',
+  },
+  terms: {
+    title: 'Terms & Fresh-Bake Guarantee',
+    body: 'All cakes are baked 100% eggless to order at our Manjalpur atelier. Express orders dispatch within 90 minutes; midnight surprise deliveries arrive between 11:30 PM and 12:15 AM.',
+  },
+  fssai: {
+    title: 'FSSAI & 100% Vegetarian Compliance',
+    body: 'Our kitchen operates strictly as a dedicated 100% pure vegetarian facility—zero eggs, zero gelatin, and temperature-monitored Callebaut couverture storage.',
+  },
+};
 
 export const CakeArtFooter: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const [activePolicy, setActivePolicy] = useState<keyof typeof POLICY_COPY | null>(null);
+
   return (
     <footer id="contact" className="bg-[#2B2523] text-[#EFEAE4] pt-16 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
@@ -20,27 +39,40 @@ export const CakeArtFooter: React.FC = () => {
             </p>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              alert('Thank you for subscribing to Cake Connection!');
-            }}
-            className="flex flex-col sm:flex-row gap-2 max-w-md w-full"
-          >
-            <input
-              type="email"
-              required
-              placeholder="Enter your email address..."
-              className="py-3 px-4 rounded-full bg-[#2B2523] border border-[#4E4440] text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#E86C60] flex-1"
-            />
-            <button
-              type="submit"
-              className="py-3 px-6 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center justify-center gap-1.5"
+          {subscribed ? (
+            <div className="flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#1F3323] border border-emerald-700/70 text-emerald-200 text-xs sm:text-sm font-medium max-w-md w-full">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <span>
+                Welcome to Cake Connection! Mention <strong className="text-white">SWEET100</strong> on WhatsApp checkout for ₹100 off.
+              </span>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!email.trim()) return;
+                setSubscribed(true);
+                setEmail('');
+              }}
+              className="flex flex-col sm:flex-row gap-2 max-w-md w-full"
             >
-              <span>Subscribe</span>
-              <Send className="w-3.5 h-3.5" />
-            </button>
-          </form>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address..."
+                className="py-3 px-4 rounded-full bg-[#2B2523] border border-[#4E4440] text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#E86C60] flex-1"
+              />
+              <button
+                type="submit"
+                className="py-3 px-6 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Subscribe</span>
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          )}
         </div>
 
         {/* 4 Column Content */}
@@ -184,18 +216,59 @@ export const CakeArtFooter: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-center sm:justify-start">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-white transition-colors">FSSAI Compliance</a>
+            <button type="button" onClick={() => setActivePolicy('privacy')} className="hover:text-white transition-colors cursor-pointer">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => setActivePolicy('terms')} className="hover:text-white transition-colors cursor-pointer">
+              Terms of Service
+            </button>
+            <button type="button" onClick={() => setActivePolicy('fssai')} className="hover:text-white transition-colors cursor-pointer">
+              FSSAI Compliance
+            </button>
             <button
+              type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="px-4 py-1.5 rounded-full bg-[#3D3532] hover:bg-[#C68B59] text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-sm"
+              className="px-4 py-1.5 rounded-full bg-[#3D3532] hover:bg-[#C68B59] text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3 h-3" />
             </button>
           </div>
         </div>
+
+        {activePolicy && (
+          <div
+            onClick={() => setActivePolicy(null)}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-[#FDFBF7] text-[#2B2523] p-6 shadow-2xl border border-[#EFEAE4]"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="font-serif text-xl font-bold">{POLICY_COPY[activePolicy].title}</h4>
+                <button
+                  type="button"
+                  onClick={() => setActivePolicy(null)}
+                  className="p-1.5 rounded-full hover:bg-stone-100 text-stone-500 cursor-pointer"
+                  aria-label="Close policy dialog"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs sm:text-sm text-[#5E524D] leading-relaxed mb-5">
+                {POLICY_COPY[activePolicy].body}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActivePolicy(null)}
+                className="w-full py-2.5 rounded-full bg-[#E86C60] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        )}
 
       </div>
     </footer>

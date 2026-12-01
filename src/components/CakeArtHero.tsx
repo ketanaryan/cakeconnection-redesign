@@ -25,19 +25,6 @@ interface HeroSceneConfig {
 
 const HERO_SCENES: HeroSceneConfig[] = [
   {
-    id: 'perfect-cheesecake',
-    theme: 'cream',
-    image: '/images/hero-cheesecake-pour.jpg',
-    video: '/videos/hero-cheesecake-pour.mp4',
-    eyebrow: 'Cacao & Cream • 100% Eggless',
-    titleLine1: 'THE ART OF PERFECT',
-    titleLine2: 'CHEESECAKE',
-    subtitle:
-      'Rich, creamy & bursting with wild blueberries under warm pouring Belgian dark chocolate ganache.',
-    ctaLabel: 'Order Now',
-    cakeIndex: 2,
-  },
-  {
     id: 'art-of-the-cake',
     theme: 'dark',
     image: '/images/cake-layers-poster.jpg',
@@ -49,6 +36,19 @@ const HERO_SCENES: HeroSceneConfig[] = [
       'Three tiers of fresh Belgian cocoa sponge & Madagascar vanilla cream under warm 54% Callebaut dark ganache.',
     ctaLabel: 'Order Now',
     cakeIndex: 0,
+  },
+  {
+    id: 'perfect-cheesecake',
+    theme: 'cream',
+    image: '/images/hero-cheesecake-pour.jpg',
+    video: '/videos/hero-cheesecake-pour.mp4',
+    eyebrow: 'Cacao & Cream • 100% Eggless',
+    titleLine1: 'THE ART OF PERFECT',
+    titleLine2: 'CHEESECAKE',
+    subtitle:
+      'Rich, creamy & bursting with wild blueberries under warm pouring Belgian dark chocolate ganache.',
+    ctaLabel: 'Order Now',
+    cakeIndex: 2,
   },
   {
     id: 'cacao-floral',
