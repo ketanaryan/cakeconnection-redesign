@@ -246,10 +246,10 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
     }
   });
 
-  // Autonomous mode: slow-motion seamless loop ONLY while visible in viewport
-  const PLAY_MS = 9500;
-  const HOLD_MS = 1800;
-  const FADE_MS = 800;
+  // Autonomous mode: slow-motion seamless loop (extra-slow second half for silky ganache pour)
+  const PLAY_MS = 12500;
+  const HOLD_MS = 2000;
+  const FADE_MS = 850;
   const CYCLE_MS = PLAY_MS + HOLD_MS + FADE_MS;
 
   const jumpToChapter = (idx: number) => {
@@ -283,9 +283,21 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
       const t = autoElapsedRef.current;
 
       if (t <= PLAY_MS) {
-        // Gentle ease-in-out curve for luxury craft pacing
+        // Two-phase slow-motion curve:
+        // Phase 1 (0 -> 0.45 progress in first 34% of time): smooth layer assembly
+        // Phase 2 (0.45 -> 1.0 progress in remaining 66% of time): extra-slow, hypnotic ganache pour
         const raw = t / PLAY_MS;
-        const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        let eased: number;
+        if (raw < 0.34) {
+          const u = raw / 0.34;
+          const smoothU = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          eased = smoothU * 0.45;
+        } else {
+          const u = (raw - 0.34) / 0.66;
+          // Silky gentle ease-out so ganache pour decelerates luxuriously
+          const smoothU = 1 - Math.pow(1 - u, 1.45);
+          eased = 0.45 + smoothU * 0.55;
+        }
         if (canvasWrapRef.current) canvasWrapRef.current.style.opacity = '1';
         applyProgress(eased * 0.999);
       } else if (t <= PLAY_MS + HOLD_MS) {
@@ -359,7 +371,7 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
       onPointerLeave={handlePointerLeave}
       style={{ backgroundColor: bgHex }}
       className={`relative ${
-        isAutonomous ? 'h-[92vh] min-h-[620px] sm:h-screen' : 'h-[300vh] md:h-[360vh]'
+        isAutonomous ? 'h-[calc(100vh-76px)] min-h-[580px] sm:h-[calc(100vh-84px)]' : 'h-[300vh] md:h-[360vh]'
       } border-b ${borderClass} ${
         isDark ? 'text-[#FDFBF7]' : 'text-[#2B2523]'
       }`}
@@ -370,7 +382,7 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
         <img
           src={posterSrc}
           alt={chapter.titleAccent}
-          loading="lazy"
+          loading={isAutonomous ? 'eager' : 'lazy'}
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center sm:translate-x-[8%] pointer-events-none"
         />

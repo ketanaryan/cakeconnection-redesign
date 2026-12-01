@@ -1,6 +1,7 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
+import { CakeLayerScrollShowcase } from './components/CakeLayerScrollShowcase';
 import { CakeArtHero } from './components/CakeArtHero';
 import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
@@ -13,11 +14,6 @@ import { CakeProduct, CartItem } from './types';
 const FloralBloomScrollShowcase = lazy(() =>
   import('./components/FloralBloomScrollShowcase').then((m) => ({
     default: m.FloralBloomScrollShowcase,
-  }))
-);
-const CakeLayerScrollShowcase = lazy(() =>
-  import('./components/CakeLayerScrollShowcase').then((m) => ({
-    default: m.CakeLayerScrollShowcase,
   }))
 );
 const CakeArtPromoBanner = lazy(() =>
@@ -158,29 +154,27 @@ export const App: React.FC = () => {
 
       {/* Main Flow */}
       <main className="overflow-x-clip w-full max-w-full">
-        {/* 2. Hero Section: Slider Revolution Style */}
+        {/* 1. Opening Hero: Slow-Mo 3D Cake Layer Assembly & Ganache Pour */}
+        <CakeLayerScrollShowcase
+          onExploreTruffles={() => {
+            setActiveCategory('truffle');
+            const el = document.getElementById('shop');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+
+        {/* 2. Featured Creations Carousel */}
         <CakeArtHero
           featuredCakes={CAKE_PRODUCTS}
           onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
         />
 
-        {/* 2.5 Pinned Horizontal Scroll-Driven Flavour Showcase */}
+        {/* 3. Pinned Horizontal Scroll-Driven Flavour Showcase */}
         <FlavourScrollShowcase
           products={CAKE_PRODUCTS}
           onAddToCart={(cake, weight) => handleAddToCart(cake, weight)}
           onSelectProduct={(cake) => setQuickViewCake(cake)}
         />
-
-        {/* 3. Scroll-Scrubbed 3D Cake Layer Assembly & Ganache Pour (Dark Obsidian) */}
-        <Suspense fallback={<div className="h-screen bg-[#120E0C]" />}>
-          <CakeLayerScrollShowcase
-            onExploreTruffles={() => {
-              setActiveCategory('truffle');
-              const el = document.getElementById('shop');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-          />
-        </Suspense>
 
         {/* 4. Circular Categories Showcase */}
         <CakeArtCategories
