@@ -7,6 +7,9 @@ interface HeroSpriteCanvasProps {
   isPaused: boolean;
   isActive: boolean;
   onCycleComplete?: () => void;
+  /** Live scrub offset [-1..+1] from drag or scroll; updated smoothly via ref to avoid React re-renders */
+  scrubOffsetRef?: React.MutableRefObject<number>;
+  isScrubbingRef?: React.MutableRefObject<boolean>;
   sheetCount?: number;
   cols?: number;
   rows?: number;
@@ -16,7 +19,8 @@ interface HeroSpriteCanvasProps {
 
 /**
  * Slow-motion WebP sprite-sheet canvas for Hero slides.
- * Uses a two-phase curve so the second half (ganache pour) glides extra-slow & silky.
+ * Supports silky autonomous slow-mo playback, live drag-to-scrub 3D inspection,
+ * and zero-jank off-thread decoded WebP drawing.
  */
 export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
   sequenceBasePath,
@@ -25,6 +29,8 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
   isPaused,
   isActive,
   onCycleComplete,
+  scrubOffsetRef,
+  isScrubbingRef,
   sheetCount = 12,
   cols = 3,
   rows = 3,
@@ -40,6 +46,7 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
   const rafRef = useRef<number | null>(null);
   const visibleRef = useRef(true);
   const completedOnceRef = useRef(false);
+  const lastScrubValRef = useRef(0);
 
   const totalFrames = sheetCount * cols * rows;
   const PLAY_MS = 12500;
@@ -144,11 +151,12 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
       lastTsRef.current = null;
       completedOnceRef.current = false;
       currentFrameRef.current = 0;
+      lastScrubValRef.current = 0;
       drawFrame(0);
     }
   }, [isActive]);
 
-  // Slow-mo loop while active & visible
+  // Slow-mo loop + interactive drag/scroll scrubbing
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !isActive) return;
@@ -173,12 +181,24 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
       const dt = Math.min(64, ts - lastTsRef.current);
       lastTsRef.current = ts;
 
-      elapsedRef.current += dt;
-      if (elapsedRef.current >= CYCLE_MS) {
-        elapsedRef.current = elapsedRef.current % CYCLE_MS;
-        if (!isPaused && !completedOnceRef.current && onCycleComplete) {
-          completedOnceRef.current = true;
-          onCycleComplete();
+      const isScrubbing = Boolean(isScrubbingRef?.current);
+      const scrubVal = scrubOffsetRef?.current ?? 0;
+
+      if (isScrubbing) {
+        // Apply live pointer drag delta directly to elapsed timeline for instant 3D scrub feel
+        const deltaScrub = scrubVal - lastScrubValRef.current;
+        lastScrubValRef.current = scrubVal;
+        const shifted = elapsedRef.current + deltaScrub * PLAY_MS;
+        elapsedRef.current = Math.max(0, Math.min(PLAY_MS - 1, shifted));
+      } else {
+        lastScrubValRef.current = scrubVal;
+        elapsedRef.current += dt;
+        if (elapsedRef.current >= CYCLE_MS) {
+          elapsedRef.current = elapsedRef.current % CYCLE_MS;
+          if (!isPaused && !completedOnceRef.current && onCycleComplete) {
+            completedOnceRef.current = true;
+            onCycleComplete();
+          }
         }
       }
 
@@ -186,7 +206,10 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
       if (t <= PLAY_MS) {
         const raw = t / PLAY_MS;
         let eased: number;
-        if (raw < 0.34) {
+        if (isScrubbing) {
+          // Linear 1:1 scrub feel while dragging
+          eased = raw;
+        } else if (raw < 0.34) {
           const u = raw / 0.34;
           const smoothU = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
           eased = smoothU * 0.45;
@@ -223,7 +246,7 @@ export const HeroSpriteCanvas: React.FC<HeroSpriteCanvasProps> = ({
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     };
-  }, [isActive, isPaused, onCycleComplete, totalFrames]);
+  }, [isActive, isPaused, onCycleComplete, totalFrames, scrubOffsetRef, isScrubbingRef]);
 
   return (
     <>
