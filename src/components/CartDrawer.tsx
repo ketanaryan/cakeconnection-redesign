@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Trash2, Plus, Minus, Send, Sparkles, ShieldCheck, MapPin, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CartItem } from '../types';
 import { VADODARA_ZONES } from '../data/mockData';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -26,6 +27,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, isOpen);
   const [localZone, setLocalZone] = useState(VADODARA_ZONES[0].name);
   const selectedZone = selectedZoneName ?? localZone;
   const setSelectedZone = (z: string) => {
@@ -113,6 +116,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {/* Slide-over Drawer */}
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Shopping cart"
+              tabIndex={-1}
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}

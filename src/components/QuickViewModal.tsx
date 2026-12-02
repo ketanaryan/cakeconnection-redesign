@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Star, Clock, ShieldCheck, ShoppingBag, Sparkles, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CakeProduct } from '../types';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface QuickViewModalProps {
   cake: CakeProduct | null;
@@ -17,6 +18,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const [selectedWeight, setSelectedWeight] = useState(cake?.weights[0].weight ?? '');
   const [customMessage, setCustomMessage] = useState('');
   const [added, setAdded] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, !!cake);
 
   useEffect(() => {
     if (cake) {
@@ -66,6 +69,11 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
         {/* Modal Window */}
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${cake.name} quick view`}
+          tabIndex={-1}
           initial={{ scale: 0.95, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
@@ -74,6 +82,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
           {/* Close Button */}
           <button
             onClick={onClose}
+            aria-label="Close quick view"
             className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 border border-stone-200 text-stone-600 hover:text-[#E86C60] flex items-center justify-center transition-colors shadow-sm"
           >
             <X className="w-4 h-4" />

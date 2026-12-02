@@ -124,3 +124,38 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #E86C60;
 }
+
+
+/* ---- Accessibility layer (no visual change for mouse / default users) ---- */
+
+/* Keyboard focus ring: only shows for keyboard navigation */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid #E86C60;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Respect OS-level "reduce motion": calm CSS animations and smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .animate-float,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+/* Hover-only effects shouldn't stick on touch devices */
+@media (hover: none) {
+  .cakeart-card:hover {
+    transform: none;
+  }
+}

@@ -133,12 +133,12 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
           <button
             onClick={onOpenCart}
             className="flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2 rounded-full bg-[#FDF2F0] hover:bg-[#FCEBE9] text-[#E86C60] border border-[#F6C5C0] font-bold text-xs transition-all shadow-xs group active:scale-95 shrink-0 cursor-pointer"
-            aria-label="Shopping Cart"
+            aria-label={`Shopping cart, ${cartCount} item${cartCount === 1 ? '' : 's'}, ₹${cartSubtotal}`}
           >
             <div className="relative">
               <ShoppingBag className="w-4 h-4 text-[#E86C60] group-hover:scale-110 transition-transform" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[#E86C60] text-white text-[9px] flex items-center justify-center font-bold shadow">
+                <span aria-hidden="true" className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[#E86C60] text-white text-[9px] flex items-center justify-center font-bold shadow">
                   {cartCount}
                 </span>
               )}

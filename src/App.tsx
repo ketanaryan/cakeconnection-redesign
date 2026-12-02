@@ -183,8 +183,15 @@ export const App: React.FC = () => {
       {/* Top Luxury Reading/Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
+        aria-hidden="true"
         className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#E5B97A] via-[#E86C60] to-[#C68B59] origin-left z-[60] pointer-events-none"
       />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#2B2523] focus:text-white focus:text-sm focus:font-semibold"
+      >
+        Skip to content
+      </a>
       {/* 1. Cake Art Header: Top Utility Bar + Sticky Main Navigation */}
       <CakeArtHeader
         cartCount={cartCount}
@@ -194,7 +201,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Flow */}
-      <main className="overflow-x-clip w-full max-w-full">
+      <main id="main-content" tabIndex={-1} className="overflow-x-clip w-full max-w-full focus:outline-none">
         {/* 1. Hero Section: Slider Revolution Style (Cheesecake + Slow-Mo Cake Craft + Bakery Creations) */}
         <CakeArtHero
           featuredCakes={CAKE_PRODUCTS}
