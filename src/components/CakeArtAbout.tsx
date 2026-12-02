@@ -32,6 +32,8 @@ export const CakeArtAbout: React.FC = () => {
                   <img
                     src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80"
                     alt="Cake Connection Artisan Baker at Work"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -46,6 +48,8 @@ export const CakeArtAbout: React.FC = () => {
                   <img
                     src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80"
                     alt="Piping Fresh Truffle Ganache"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

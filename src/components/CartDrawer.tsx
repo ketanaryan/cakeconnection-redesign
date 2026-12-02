@@ -231,6 +231,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             <img
                               src={item.image}
                               alt={item.name}
+                              loading="lazy"
+                              decoding="async"
+                              width={64}
+                              height={64}
                               className="w-16 h-16 rounded-xl object-cover bg-stone-100 shrink-0"
                             />
 

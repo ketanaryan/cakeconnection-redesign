@@ -8,6 +8,7 @@ import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
 import { CAKE_PRODUCTS, FLORAL_BOUQUETS, VADODARA_ZONES } from './data/mockData';
 import { CakeProduct, CartItem } from './types';
+import { SectionBoundary } from './components/SectionBoundary';
 
 // Lazy-load heavy WebGL/Canvas & below-the-fold sections so initial bundle is tiny on slow phones
 const CupcakeAtelierShowcase = lazy(() =>
@@ -230,15 +231,18 @@ export const App: React.FC = () => {
         />
 
         {/* 5. STACKS Pinned Scroll-Story Pancake Bar (Interactive Syrup Dye + 3-Layer Stack) */}
-        <Suspense fallback={<div className="h-screen bg-[#FAF2D8]" />}>
+        <SectionBoundary name="Stacks">
+          <Suspense fallback={<div className="h-svh bg-[#FAF2D8]" />}>
           <StacksPancakeShowcase
             stacksProducts={CAKE_PRODUCTS.filter((p) => p.category === 'stacks')}
             onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
           />
         </Suspense>
+        </SectionBoundary>
 
         {/* 6. Scroll-Scrubbed 3D Floral Couture Bloom Experience (Sunlit Ivory) */}
-        <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
+        <SectionBoundary name="FloralBloom">
+          <Suspense fallback={<div className="h-svh bg-[#EAE3D7]" />}>
           <FloralBloomScrollShowcase
             onExploreWedding={() => {
               setActiveCategory('flowers');
@@ -247,9 +251,11 @@ export const App: React.FC = () => {
             }}
           />
         </Suspense>
+        </SectionBoundary>
 
         {/* 6.5 3D Curved Motion Floral Bouquets Ribbon */}
-        <Suspense fallback={<div className="h-[520px] bg-[#FAF5EE]" />}>
+        <SectionBoundary name="FloralRibbon">
+          <Suspense fallback={<div className="h-[520px] bg-[#FAF5EE]" />}>
           <FloralRibbonShowcase
             bouquets={FLORAL_BOUQUETS}
             onSelectBouquet={(bouquet) => setQuickViewCake(bouquet)}
@@ -261,13 +267,16 @@ export const App: React.FC = () => {
             }}
           />
         </Suspense>
+        </SectionBoundary>
 
         {/* 6.8 Interactive Three.js 3D Cupcake Atelier & Glaze Bar (Below Florals) */}
-        <Suspense fallback={<div className="h-[620px] bg-[#1B0B04]" />}>
+        <SectionBoundary name="Cupcake">
+          <Suspense fallback={<div className="h-[620px] bg-[#1B0B04]" />}>
           <CupcakeAtelierShowcase
             onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
           />
         </Suspense>
+        </SectionBoundary>
 
         {/* 7. About Our Bakery: Welcome Story & The Purity Benchmark */}
         <CakeArtAbout />

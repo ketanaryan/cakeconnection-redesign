@@ -22,6 +22,8 @@ export const CakeArtPromoBanner: React.FC<CakeArtPromoBannerProps> = ({ onOpenDe
         <img
           src="/images/hero-velvet-crumb.jpg"
           alt="Midnight Cake Celebration"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#2B2523] via-[#2B2523]/85 to-[#2B2523]/65" />

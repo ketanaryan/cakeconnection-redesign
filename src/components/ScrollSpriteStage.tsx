@@ -377,7 +377,7 @@ export const ScrollSpriteStage: React.FC<ScrollSpriteStageProps> = ({
       }`}
     >
       {/* Sticky / Full-Bleed Viewport */}
-      <div className={`${isAutonomous ? 'relative h-full' : 'sticky top-0 h-screen'} w-full overflow-hidden flex items-center`}>
+      <div className={`${isAutonomous ? 'relative h-full' : 'sticky top-0 h-svh'} w-full overflow-hidden flex items-center`}>
         {/* Instant Poster Fallback underneath Canvas */}
         <img
           src={posterSrc}

@@ -230,7 +230,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-[calc(100vh-76px)] min-h-[540px] max-h-[680px] bg-[#FDFBF7] flex items-center justify-center overflow-hidden select-none ${
+      className={`relative w-full h-[calc(100svh-76px)] min-h-[540px] max-h-[680px] bg-[#FDFBF7] flex items-center justify-center overflow-hidden select-none ${
         hasSpriteScrub ? 'cursor-grab active:cursor-grabbing' : ''
       }`}
     >

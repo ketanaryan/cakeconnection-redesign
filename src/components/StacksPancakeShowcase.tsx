@@ -529,7 +529,7 @@ export const StacksPancakeShowcase: React.FC<StacksPancakeShowcaseProps> = ({
     >
       <div
         ref={stageRef}
-        className="sticky top-16 h-[calc(100vh-4rem)] w-full overflow-hidden bg-[#FAF2D8] flex flex-col justify-between"
+        className="sticky top-16 h-[calc(100svh-4rem)] w-full overflow-hidden bg-[#FAF2D8] flex flex-col justify-between"
       >
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 

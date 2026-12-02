@@ -177,7 +177,7 @@ export const FlavourScrollShowcase: React.FC<FlavourScrollShowcaseProps> = ({
         className="hidden md:block relative bg-[#F4ECE2] text-[#2B2523] border-b border-[#E7DDD0]"
       >
         {/* Pinned Sticky Viewport */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between py-10 sm:py-14 px-6 sm:px-12 lg:px-20">
+        <div className="sticky top-0 h-svh w-full overflow-hidden flex flex-col justify-between py-10 sm:py-14 px-6 sm:px-12 lg:px-20">
           
           {/* Top Centered Micro-Label */}
           <div className="text-center z-20 pt-8 sm:pt-4">
