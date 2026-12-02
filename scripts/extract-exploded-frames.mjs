@@ -4,6 +4,7 @@
  *
  *   npm run frames                 # exploded layer cake  -> public/frames/
  *   npm run frames:cheesecake      # cheesecake pour      -> public/sequences/cheesecake-story/
+ *   npm run frames:art             # art of the cake      -> public/sequences/art-of-cake-story/
  *   node scripts/extract-exploded-frames.mjs <preset> [path/to/video.mp4]
  *
  * Each output folder gets frame_0001.webp … + manifest.json; components read the manifest at
@@ -25,6 +26,12 @@ const PRESETS = {
     out: 'public/frames',
     // Generator sparkle bottom-right of the 1280x720 source.
     filters: ['delogo=x=1134:y=572:w=56:h=58'],
+  },
+  'art-of-cake': {
+    // Dark-studio assembly: plate -> sponge -> cream -> three tiers -> ganache pour -> curls & rosettes.
+    src: 'gemini_generated_video_34556a2b.mp4',
+    out: 'public/sequences/art-of-cake-story',
+    filters: ['delogo=x=1126:y=564:w=62:h=64'],
   },
   cheesecake: {
     // Native 1080p original: plain cheesecake -> pour -> push-in to the full drip close-up.
@@ -72,6 +79,11 @@ const dims = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-sh
 
 writeFileSync(
   join(outDir, 'manifest.json'),
-  JSON.stringify({ frameCount: frames.length, width: dims[0], height: dims[1], pattern: 'frame_{index4}.webp' }, null, 2) + '\n'
+  // `version` busts browser caches whenever frames are regenerated.
+  JSON.stringify(
+    { frameCount: frames.length, width: dims[0], height: dims[1], pattern: 'frame_{index4}.webp', version: Date.now().toString(36) },
+    null,
+    2
+  ) + '\n'
 );
 console.log(`✔ [${presetName}] ${frames.length} frames (${dims[0]}x${dims[1]}) → ${preset.out}/`);

@@ -51,6 +51,8 @@ export interface ScrollFramesOptions {
   /** Start downloading immediately (first section) instead of when approaching. */
   eager?: boolean;
   wideBreakpoint?: number;
+  /** Backdrop colour until frame 1 has been sampled. */
+  initialBg?: string;
 }
 
 export type ScrollFramesStatus = 'loading' | 'ready' | 'missing';
@@ -74,7 +76,7 @@ function loadOrder(count: number, first: number): number[] {
 export function useScrollFrames(opts: ScrollFramesOptions) {
   const [status, setStatus] = useState<ScrollFramesStatus>('loading');
   const [loadPct, setLoadPct] = useState(0);
-  const [bg, setBg] = useState('#ECE0C9');
+  const [bg, setBg] = useState(opts.initialBg ?? '#ECE0C9');
 
   // Latest callbacks without re-running the engine.
   const cb = useRef(opts);
@@ -94,7 +96,7 @@ export function useScrollFrames(opts: ScrollFramesOptions) {
     let total = 0;
     let fw = 1280;
     let fh = 720;
-    let bgColor = '#ECE0C9';
+    let bgColor = cb.current.initialBg ?? '#ECE0C9';
     let ready = false;
     let edges: Record<'top' | 'bottom' | 'left' | 'right', HTMLCanvasElement> | null = null;
     const maskCanvas = document.createElement('canvas');
@@ -298,7 +300,7 @@ export function useScrollFrames(opts: ScrollFramesOptions) {
     };
 
     const start = async () => {
-      let manifest: { frameCount: number; width: number; height: number } | null = null;
+      let manifest: { frameCount: number; width: number; height: number; version?: string } | null = null;
       try {
         const res = await fetch(`${framesPath}/manifest.json`, { cache: 'no-cache' });
         if (res.ok) manifest = await res.json();
@@ -315,6 +317,8 @@ export function useScrollFrames(opts: ScrollFramesOptions) {
         return;
       }
       total = manifest.frameCount;
+      // Cache-bust with the manifest version so regenerated frames are never served stale.
+      const version = manifest.version ? `?v=${manifest.version}` : '';
       fw = manifest.width;
       fh = manifest.height;
       frames = Array(total).fill(null);
@@ -329,7 +333,7 @@ export function useScrollFrames(opts: ScrollFramesOptions) {
         new Promise<void>((resolve) => {
           const img = new Image();
           img.decoding = 'async';
-          img.src = `${framesPath}/frame_${String(idx + 1).padStart(4, '0')}.webp`;
+          img.src = `${framesPath}/frame_${String(idx + 1).padStart(4, '0')}.webp${version}`;
           const done = () => {
             if (disposed) return resolve();
             frames[idx] = img;

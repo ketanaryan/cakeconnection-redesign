@@ -2,7 +2,8 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
 import { CakeArtHero } from './components/CakeArtHero';
-import { CheesecakeStoryShowcase } from './components/CheesecakeStoryShowcase';
+import { ScrollStoryShowcase } from './components/ScrollStoryShowcase';
+import { ART_OF_CAKE_STORY, CHEESECAKE_STORY } from './data/scrollStories';
 import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
@@ -21,6 +22,7 @@ const ExplodedCakeShowcase = lazy(() =>
   import('./components/ExplodedCakeShowcase').then((m) => ({ default: m.ExplodedCakeShowcase }))
 );
 const BLUEBERRY_CHEESECAKE = CAKE_PRODUCTS.find((p) => p.id === 'wild-blueberry-cheesecake')!;
+const TRUFFLE_NOIR = CAKE_PRODUCTS.find((p) => p.id === 'belgian-truffle-noir')!;
 const SIGNATURE_LAYER_CAKE = CAKE_PRODUCTS.find((p) => p.id === 'signature-five-layer-raspberry')!;
 const StacksPancakeShowcase = lazy(() =>
   import('./components/StacksPancakeShowcase').then((m) => ({
@@ -211,12 +213,29 @@ export const App: React.FC = () => {
       <main id="main-content" tabIndex={-1} className="overflow-x-clip w-full max-w-full focus:outline-none">
         {/* 0. Opening scroll story: the cheesecake ganache pour */}
         <SectionBoundary name="CheesecakeStory">
-          <CheesecakeStoryShowcase
+          <ScrollStoryShowcase
+            story={CHEESECAKE_STORY}
+            eager
             topInset={64}
             pageColor="#FDFBF7"
+            blendBottom={false}
             priceLabel={`From ₹${BLUEBERRY_CHEESECAKE.basePrice} · ${BLUEBERRY_CHEESECAKE.weights[0].weight}`}
             onOrder={() => handleAddToCart(BLUEBERRY_CHEESECAKE, BLUEBERRY_CHEESECAKE.weights[0].weight)}
             onCustomize={() => setQuickViewCake(BLUEBERRY_CHEESECAKE)}
+          />
+        </SectionBoundary>
+
+        {/* 0.5 Second scroll story: the Art of the Cake, built tier by tier (dark studio) */}
+        <SectionBoundary name="ArtOfCakeStory">
+          <ScrollStoryShowcase
+            story={ART_OF_CAKE_STORY}
+            topInset={64}
+            pageColor="#FDFBF7"
+            blendTop
+            topColor="#E9DECE"
+            priceLabel={`From ₹${TRUFFLE_NOIR.basePrice} · ${TRUFFLE_NOIR.weights[0].weight}`}
+            onOrder={() => handleAddToCart(TRUFFLE_NOIR, TRUFFLE_NOIR.weights[0].weight)}
+            onCustomize={() => setQuickViewCake(TRUFFLE_NOIR)}
           />
         </SectionBoundary>
 

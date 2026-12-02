@@ -2,5 +2,6 @@
   "frameCount": 240,
   "width": 1280,
   "height": 720,
-  "pattern": "frame_{index4}.webp"
+  "pattern": "frame_{index4}.webp",
+  "version": "6b1033c5"
 }

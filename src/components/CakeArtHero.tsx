@@ -26,53 +26,8 @@ interface HeroSceneConfig {
 }
 
 const HERO_SCENES: HeroSceneConfig[] = [
-  {
-    id: 'art-of-the-cake',
-    theme: 'dark',
-    image: '/images/cake-layers-poster.jpg',
-    bgHex: '#120B07',
-    sequence: {
-      path: '/sequences/cake',
-      sheetCount: 12,
-      frameWidth: 960,
-      frameHeight: 540,
-      playMs: 12500,
-      easing: 'cinematic',
-      focusX: 0.55,
-    },
-    eyebrow: '',
-    titleLine1: 'THE ART OF',
-    titleLine2: 'THE CAKE',
-    subtitle:
-      'Three tiers of fresh Belgian cocoa sponge & Madagascar vanilla cream under warm 54% Callebaut dark ganache.',
-    ctaLabel: 'Order Now',
-    cakeIndex: 0,
-  },
-  {
-    id: 'perfect-cheesecake',
-    theme: 'cream',
-    // Poster = first frame of the sequence so the hand-off to the canvas is seamless.
-    image: '/sequences/hero-cheesecake/poster.webp',
-    video: '/videos/hero-cheesecake-pour.mp4',
-    bgHex: '#EFE8DD',
-    sequence: {
-      path: '/sequences/hero-cheesecake',
-      sheetCount: 12,
-      frameCount: 108,
-      frameWidth: 1280,
-      frameHeight: 720,
-      playMs: 10500,
-      easing: 'smooth',
-      focusX: 0.68,
-    },
-    eyebrow: 'Cacao & Cream • 100% Eggless',
-    titleLine1: 'THE ART OF PERFECT',
-    titleLine2: 'CHEESECAKE',
-    subtitle:
-      'Rich, creamy & bursting with wild blueberries under warm pouring Belgian dark chocolate ganache.',
-    ctaLabel: 'Order Now',
-    cakeIndex: 2,
-  },
+  // 'The Art of the Cake' and 'Perfect Cheesecake' now open the homepage as full scroll stories
+  // (see ScrollStoryShowcase), so the hero keeps only the floral creations scene.
   {
     id: 'cacao-floral',
     theme: 'taupe',
@@ -483,7 +438,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
         </motion.div>
 
         {/* Bottom Pagination Dots */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-30 items-center gap-2 ${HERO_SCENES.length > 1 ? 'flex' : 'hidden'}`}>
           {HERO_SCENES.map((s, idx) => (
             <button
               key={s.id}

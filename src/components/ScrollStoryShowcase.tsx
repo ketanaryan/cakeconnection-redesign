@@ -1,77 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useScrollFrames } from '../hooks/useScrollFrames';
+import type { StoryConfig } from '../data/scrollStories';
 
-/* -------------------------------------------------------------------------- */
-/*  Story                                                                      */
-/* -------------------------------------------------------------------------- */
+/**
+ * Pinned, scroll-scrubbed product story: video frames on a canvas, editorial chapters synced to
+ * what the camera shows, a live HUD, and a closing order card. Content and framing come from a
+ * StoryConfig (src/data/scrollStories.ts); light and dark themes share one layout.
+ */
 
-interface Chapter {
-  eyebrow: string;
-  title: string;
-  body: string;
-  spec: string;
-}
-
-/** Ordered to match what the camera reveals: berries → the pour → the filling → the crust. */
-const CHAPTERS: Chapter[] = [
-  {
-    eyebrow: 'The crown',
-    title: 'Wild Canadian Blueberries',
-    body: 'Plump, hand-sorted berries crown every cake, with a tart-sweet compote folded through.',
-    spec: 'Hand-sorted · Tart & jammy',
-  },
-  {
-    eyebrow: 'The pour',
-    title: 'Belgian Ganache, Poured Warm',
-    body: 'Callebaut dark chocolate poured slowly over the top until it spills into a glossy mirror drip.',
-    spec: '54% Callebaut cocoa · Mirror-gloss finish',
-  },
-  {
-    eyebrow: 'The heart',
-    title: 'Philadelphia Cream Cheese',
-    body: 'Slow-baked New York style for a dense, silky, crack-free set. 100% eggless.',
-    spec: 'Slow-baked · Silky & rich',
-  },
-  {
-    eyebrow: 'The base',
-    title: 'Buttery Graham Crust',
-    body: 'Toasted crumb, hand-pressed for a crisp, golden snap under every slice.',
-    spec: 'Hand-pressed · Golden snap',
-  },
-];
-
-/* -------------------------------------------------------------------------- */
-/*  Choreography                                                               */
-/* -------------------------------------------------------------------------- */
-
-const SCROLL_TO_FRAME: [number, number][] = [
-  [0, 0],
-  [0.06, 0.02],
-  [0.5, 0.52],
-  [0.88, 1],
-  [1, 1],
-];
-
-/** Horizontal centre of the cheesecake (0..1 of the frame) measured across the push-in. */
-const CAKE_CENTER_KEYS: [number, number][] = [
-  [0, 0.733],
-  [0.29, 0.713],
-  [0.39, 0.69],
-  [0.49, 0.637],
-  [0.58, 0.597],
-  [0.68, 0.573],
-  [0.78, 0.536],
-  [1, 0.534],
-];
-
-const INTRO_OUT: [number, number] = [0.08, 0.14];
-const CHAPTER_RANGES: [number, number][] = [
-  [0.14, 0.33],
-  [0.33, 0.52],
-  [0.52, 0.7],
-  [0.7, 0.86],
-];
+const INTRO_OUT: [number, number] = [0.07, 0.13];
 const FADE = 0.035;
 const CTA_IN: [number, number] = [0.87, 0.93];
 
@@ -88,32 +26,84 @@ function piecewise(points: [number, number][], x: number) {
   return points[points.length - 1][1];
 }
 
-/* -------------------------------------------------------------------------- */
+const THEMES = {
+  light: {
+    text: 'text-[#2B2523]',
+    body: 'text-[#4A3F39]',
+    muted: 'text-[#6B5A4C]',
+    eyebrow: 'text-[#9A7B5C]',
+    hud: 'text-[#8C735C]',
+    accent: 'text-[#5A3A26]',
+    index: 'text-[#B8875A]',
+    rule: 'bg-[#B8875A]',
+    rail: 'bg-[#5A3A26]',
+    track: 'bg-[#2B2523]/12',
+    card: 'border-white/70 bg-[#FBF7F1]/88 shadow-[0_14px_36px_rgba(60,40,20,0.14)]',
+    chip: 'border-[#B8875A]/35 bg-[#FBF7F1]/70 text-[#7A4B2E]',
+    spec: 'text-[#7A4B2E]',
+    primary: 'bg-[#2B2523] text-white hover:bg-[#3F3633]',
+    secondary: 'border-[#2B2523]/20 bg-white/70 text-[#2B2523] hover:bg-white',
+    glow: 'mix-blend-soft-light',
+    glowColor: 'rgba(255,246,228,0.5)',
+  },
+  dark: {
+    text: 'text-[#F7F0E8]',
+    body: 'text-[#E3D6C6]',
+    muted: 'text-[#CDBDA9]',
+    eyebrow: 'text-[#C9A27A]',
+    hud: 'text-[#B89B7C]',
+    accent: 'text-[#E5B97A]',
+    index: 'text-[#E5B97A]',
+    rule: 'bg-[#E5B97A]',
+    rail: 'bg-[#E5B97A]',
+    track: 'bg-white/15',
+    card: 'border-white/10 bg-[#1C140E]/80 shadow-[0_18px_44px_rgba(0,0,0,0.45)]',
+    chip: 'border-[#E5B97A]/30 bg-black/30 text-[#E5B97A]',
+    spec: 'text-[#E5B97A]',
+    primary: 'bg-[#C68B59] text-white hover:bg-[#D69B69]',
+    secondary: 'border-white/25 bg-white/5 text-[#F7F0E8] hover:bg-white/10',
+    glow: 'mix-blend-screen',
+    glowColor: 'rgba(255,210,150,0.10)',
+  },
+} as const;
 
-interface CheesecakeStoryShowcaseProps {
-  framesPath?: string;
+interface ScrollStoryShowcaseProps {
+  story: StoryConfig;
   /** Sticky header height overlapping the stage. */
   topInset?: number;
-  /** Colour of the page below; the stage fades into it. */
+  /** Page colour around the section; the stage fades into it. */
   pageColor?: string;
+  blendTop?: boolean;
+  /** Colour the top blend starts from (defaults to pageColor), e.g. the previous story's backdrop. */
+  topColor?: string;
+  blendBottom?: boolean;
+  /** Download frames immediately (use for the first section on the page). */
+  eager?: boolean;
   priceLabel?: string;
   onOrder?: () => void;
   onCustomize?: () => void;
 }
 
-export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = ({
-  framesPath = '/sequences/cheesecake-story',
+export const ScrollStoryShowcase: React.FC<ScrollStoryShowcaseProps> = ({
+  story,
   topInset = 0,
   pageColor,
+  blendTop = false,
+  topColor,
+  blendBottom = true,
+  eager = false,
   priceLabel,
   onOrder,
   onCustomize,
 }) => {
+  const t = THEMES[story.theme];
+
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const posterRef = useRef<HTMLImageElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
+  const introScrimRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mobileCardRef = useRef<HTMLDivElement>(null);
@@ -126,34 +116,18 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
 
   const [activeChapter, setActiveChapter] = useState(-1);
   const live = useRef({ lastActive: -2, lastPct: -1, mouseX: 0, mouseY: 0, parX: 0, parY: 0 });
+  const ranges = story.chapterRanges;
 
   const { status, bg } = useScrollFrames({
     sectionRef,
     stageRef,
     canvasRef,
-    framesPath,
-    eager: true,
+    framesPath: story.framesPath,
+    eager,
+    initialBg: story.initialBg,
     readyFrames: 16,
-    progressToFrame: (p) => piecewise(SCROLL_TO_FRAME, p),
-    layout: ({ cssW, cssH, frameW, frameH, isWide, frameFrac }) => {
-      // Full-bleed cover; keep the cheesecake framed right of centre on desktop (copy lives left),
-      // centred on phones, following it as the camera pushes in.
-      const c = piecewise(CAKE_CENTER_KEYS, frameFrac);
-      if (cssW / cssH >= 1) {
-        // Landscape: full-bleed cover.
-        const scale = Math.max(cssW / frameW, cssH / frameH);
-        const dw = frameW * scale;
-        const dh = frameH * scale;
-        const want = (isWide ? 0.66 : 0.5) * cssW - c * dw;
-        return { scale, offX: Math.max(cssW - dw, Math.min(0, want)), offY: (cssH - dh) / 2 };
-      }
-      // Portrait: a calmer zoom anchored to the bottom; the clean studio wall continues above
-      // (edge-extended by the engine) and hosts the heading.
-      const scale = (cssH * 0.7) / frameH;
-      const dw = frameW * scale;
-      const want = 0.5 * cssW - c * dw;
-      return { scale, offX: Math.max(cssW - dw, Math.min(0, want)), offY: cssH - frameH * scale };
-    },
+    progressToFrame: (p) => piecewise(story.scrollToFrame, p),
+    layout: (input) => story.layout(input, piecewise(story.subjectKeys, input.frameFrac), topInset),
     onUpdate: (p, _idx, _frac, geo) => {
       const L = live.current;
 
@@ -173,12 +147,13 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
         intro.style.visibility = o < 0.01 ? 'hidden' : 'visible';
         intro.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
         if (cueRef.current) cueRef.current.style.opacity = String(Math.max(0, o * 1.4 - 0.4));
+        if (introScrimRef.current) introScrimRef.current.style.opacity = String(o);
       }
 
       let active = -1;
-      CHAPTER_RANGES.forEach(([a, b], i) => {
+      ranges.forEach(([a, b], i) => {
         const vin = smooth(ramp(p, a, a + FADE));
-        const vout = i === CHAPTER_RANGES.length - 1 ? 1 - smooth(ramp(p, b - 0.01, b + FADE)) : 1 - smooth(ramp(p, b - FADE, b));
+        const vout = i === ranges.length - 1 ? 1 - smooth(ramp(p, b - 0.01, b + FADE)) : 1 - smooth(ramp(p, b - FADE, b));
         const o = vin * vout;
         if (p >= a && p < b) active = i;
         const el = chapterRefs.current[i];
@@ -188,7 +163,7 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
           el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
         }
         const nav = navRefs.current[i];
-        if (nav) nav.style.transform = `scaleY(${p >= a ? clamp01((p - a) / (b - a)).toFixed(3) : '0'})`;
+        if (nav) nav.style.transform = `scaleX(${p >= a ? clamp01((p - a) / (b - a)).toFixed(3) : '0'})`;
       });
       if (active !== L.lastActive) {
         L.lastActive = active;
@@ -196,8 +171,8 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
       }
       const card = mobileCardRef.current;
       if (card) {
-        const [a] = CHAPTER_RANGES[0];
-        const b = CHAPTER_RANGES[CHAPTER_RANGES.length - 1][1];
+        const a = ranges[0][0];
+        const b = ranges[ranges.length - 1][1];
         const o = smooth(ramp(p, a, a + FADE)) * (1 - smooth(ramp(p, b - 0.01, b + FADE)));
         card.style.opacity = String(o);
         card.style.transform = `translate3d(0, ${(16 * (1 - o)).toFixed(1)}px, 0)`;
@@ -232,8 +207,8 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
   useEffect(() => {
     if (status === 'ready' && posterRef.current) {
       const el = posterRef.current;
-      const t = window.setTimeout(() => (el.style.opacity = '0'), 700);
-      return () => clearTimeout(t);
+      const timer = window.setTimeout(() => (el.style.opacity = '0'), 700);
+      return () => clearTimeout(timer);
     }
   }, [status]);
 
@@ -249,28 +224,32 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
     return () => stage.removeEventListener('pointermove', onPointer);
   }, []);
 
-  const activeNote = activeChapter >= 0 ? CHAPTERS[activeChapter] : null;
+  const activeNote = activeChapter >= 0 ? story.chapters[activeChapter] : null;
+  const n = story.chapters.length;
 
   return (
     <>
+      {pageColor && blendTop && (
+        <div aria-hidden="true" className="h-[14vh] w-full" style={{ background: `linear-gradient(${topColor ?? pageColor}, ${bg})` }} />
+      )}
       <section
         ref={sectionRef}
-        id="cheesecake-story"
-        aria-label="The art of perfect cheesecake: the ganache pour"
+        id={story.id}
+        aria-label={story.ariaLabel}
         className="relative w-full"
-        style={{ height: '420vh', backgroundColor: bg }}
+        style={{ height: `${story.heightVh}vh`, backgroundColor: bg }}
       >
         <div ref={stageRef} className="sticky top-0 h-svh w-full overflow-hidden" style={{ backgroundColor: bg }}>
           {/* Instant first paint (frame 1) while the sequence streams in */}
           <img
             ref={posterRef}
-            src={`${framesPath}/frame_0001.webp`}
+            src={`${story.framesPath}/frame_0001.webp`}
             alt=""
             aria-hidden="true"
-            fetchPriority="high"
+            fetchPriority={eager ? 'high' : 'auto'}
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-            style={{ objectPosition: '78% 50%' }}
           />
           <canvas
             ref={canvasRef}
@@ -280,28 +259,34 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
             }`}
           />
 
-          {/* Readability scrims: left column on desktop, top/bottom on phones */}
+          {/* Readability scrims: copy column on desktop, top/bottom on phones */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 hidden min-[1100px]:block"
-            style={{ background: `linear-gradient(90deg, ${bg}F2 0%, ${bg}CC 24%, ${bg}00 50%)` }}
+            style={{
+              background: `linear-gradient(90deg, ${bg}F2 0%, ${bg}C7 24%, ${bg}00 50%), linear-gradient(180deg, ${bg}00 80%, ${bg} 100%)`,
+            }}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 min-[1100px]:hidden"
-            style={{
-              background: `linear-gradient(180deg, ${bg}E6 0%, ${bg}00 24%, ${bg}00 84%, ${bg}80 100%)`,
-            }}
+            style={{ background: `linear-gradient(180deg, ${bg}E6 0%, ${bg}00 24%, ${bg}00 84%, ${bg}80 100%)` }}
+          />
+          {/* Phones: soft backdrop behind the opening heading, fades out with the intro */}
+          <div
+            ref={introScrimRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[52%] min-[1100px]:hidden"
+            style={{ background: `linear-gradient(180deg, ${bg}F5 0%, ${bg}E0 55%, ${bg}00 100%)` }}
           />
 
-          {/* Ambient warm studio glow */}
+          {/* Ambient studio glow */}
           <div
             ref={glowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-6 mix-blend-soft-light will-change-transform"
+            className={`pointer-events-none absolute -inset-6 will-change-transform ${t.glow}`}
             style={{
-              background:
-                'radial-gradient(ellipse 36% 48% at 66% 46%, rgba(255,246,228,0.5) 0%, rgba(255,246,228,0) 70%), radial-gradient(ellipse 28% 30% at 18% 20%, rgba(255,236,205,0.3) 0%, transparent 70%)',
+              background: `radial-gradient(ellipse 36% 48% at 62% 46%, ${t.glowColor} 0%, transparent 70%)`,
             }}
           />
 
@@ -312,64 +297,64 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
             className="pointer-events-none absolute inset-x-5 z-10 hidden items-start justify-between will-change-transform sm:flex sm:inset-x-8"
             style={{ top: topInset + 22 }}
           >
-            <div className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8C735C]">
-              Signature Cheesecake <span className="mx-1.5 text-[#B8875A]">//</span> The Ganache Pour
+            <div className={`text-[10px] font-semibold uppercase tracking-[0.3em] ${t.hud}`}>
+              {story.hud.label} <span className={`mx-1.5 ${t.index}`}>//</span> {story.hud.section}
             </div>
-            <div className="flex items-start gap-3 text-[#8C735C]">
+            <div className={`flex items-start gap-3 ${t.hud}`}>
               <div className="text-right">
-                <span ref={pctRef} className="font-mono text-[13px] font-semibold tabular-nums text-[#2B2523]">
+                <span ref={pctRef} className={`font-mono text-[13px] font-semibold tabular-nums ${t.text}`}>
                   00
                 </span>
                 <span className="font-mono text-[10px]">%</span>
-                <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.28em]">Poured</div>
+                <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.28em]">{story.hud.progressWord}</div>
               </div>
-              <div className="h-24 w-px overflow-hidden bg-[#2B2523]/12">
-                <div ref={railRef} className="h-full w-full origin-top bg-[#5A3A26]" style={{ transform: 'scaleY(0)' }} />
+              <div className={`h-24 w-px overflow-hidden ${t.track}`}>
+                <div ref={railRef} className={`h-full w-full origin-top ${t.rail}`} style={{ transform: 'scaleY(0)' }} />
               </div>
             </div>
           </div>
 
-          {/* 0–14%: Intro */}
+          {/* Intro */}
           <div
             className="absolute inset-x-0 top-[var(--intro-top)] z-10 px-6 min-[1100px]:inset-x-auto min-[1100px]:left-[7%] min-[1100px]:top-1/2 min-[1100px]:max-w-[520px] min-[1100px]:-translate-y-1/2 min-[1100px]:px-0"
             style={{ ['--intro-top' as string]: `calc(${topInset}px + 6vh)` }}
           >
             <div ref={introRef} className="text-center will-change-transform min-[1100px]:text-left">
-              <span className="mb-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.32em] text-[#9A7B5C]">
-                <span className="h-px w-6 bg-[#B8875A]" /> Cacao & Cream · 100% Eggless
+              <span className={`mb-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.32em] ${t.eyebrow}`}>
+                <span className={`h-px w-6 ${t.rule}`} /> {story.intro.eyebrow}
               </span>
-              <h2 className="font-serif text-[clamp(2.1rem,5.4vw,4.6rem)] font-bold leading-[0.98] tracking-tight text-[#2B2523]">
-                The Art of Perfect <span className="italic text-[#5A3A26]">Cheesecake</span>
+              <h2 className={`font-serif text-[clamp(2.1rem,5.4vw,4.6rem)] font-bold leading-[0.98] tracking-tight ${t.text}`}>
+                {story.intro.titleLead} <span className={`italic ${t.accent}`}>{story.intro.titleAccent}</span>
               </h2>
-              <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[#4A3F39] sm:text-base min-[1100px]:mx-0">
-                Rich, creamy and bursting with wild blueberries under a warm pour of Belgian dark chocolate ganache.
+              <p className={`mx-auto mt-5 max-w-md text-sm leading-relaxed sm:text-base min-[1100px]:mx-0 ${t.body}`}>
+                {story.intro.body}
               </p>
               <div className="mt-7 hidden flex-wrap items-center gap-3 min-[1100px]:flex">
                 <button
                   type="button"
                   onClick={onOrder}
-                  className="flex items-center gap-2 rounded-full bg-[#2B2523] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-[#3F3633]"
+                  className={`flex items-center gap-2 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-wider shadow-lg transition-colors ${t.primary}`}
                 >
                   Order Now <ArrowRight className="h-3.5 w-3.5" />
                 </button>
-                <span className="text-xs font-semibold text-[#6B5A4C]">or scroll to watch the pour</span>
+                <span className={`text-xs font-semibold ${t.muted}`}>or {story.intro.cue.toLowerCase()}</span>
               </div>
             </div>
           </div>
           <div
             ref={cueRef}
-            className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex flex-col items-center gap-2 text-[#6B5A4C]"
+            className={`pointer-events-none absolute inset-x-0 bottom-7 z-10 flex flex-col items-center gap-2 ${t.muted}`}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.32em]">Scroll to pour</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.32em]">{story.intro.cue}</span>
             <span className="relative h-9 w-[18px] rounded-full border border-current/40">
               <span className="absolute left-1/2 top-1.5 h-1.5 w-[3px] -translate-x-1/2 animate-bounce rounded-full bg-current" />
             </span>
           </div>
 
-          {/* 14–86%: Chapters — desktop editorial column */}
+          {/* Chapters — desktop editorial column */}
           <div className="pointer-events-none absolute left-[7%] top-1/2 z-10 hidden w-[440px] -translate-y-1/2 min-[1100px]:block">
             <div className="relative h-[300px]">
-              {CHAPTERS.map((c, i) => (
+              {story.chapters.map((c, i) => (
                 <div
                   key={c.title}
                   ref={(el) => {
@@ -378,29 +363,30 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
                   className="absolute inset-x-0 top-0 will-change-transform"
                   style={{ opacity: 0, visibility: 'hidden' }}
                 >
-                  <div className="mb-4 flex items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.22em] text-[#B8875A]">
-                    0{i + 1} <span className="h-px w-10 bg-[#B8875A]/50" /> 0{CHAPTERS.length}
+                  <div className={`mb-4 flex items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.22em] ${t.index}`}>
+                    0{i + 1} <span className={`h-px w-10 opacity-50 ${t.rule}`} /> 0{n}
                   </div>
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#9A7B5C]">{c.eyebrow}</div>
-                  <h3 className="font-serif text-[clamp(2rem,3.2vw,3rem)] font-bold leading-[1.04] tracking-tight text-[#2B2523]">
+                  <div className={`mb-2 text-[10px] font-bold uppercase tracking-[0.3em] ${t.eyebrow}`}>{c.eyebrow}</div>
+                  <h3 className={`font-serif text-[clamp(2rem,3.2vw,3rem)] font-bold leading-[1.04] tracking-tight ${t.text}`}>
                     {c.title}
                   </h3>
-                  <p className="mt-4 max-w-[400px] text-[15px] leading-relaxed text-[#4A3F39]">{c.body}</p>
-                  <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#B8875A]/35 bg-[#FBF7F1]/70 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#7A4B2E] backdrop-blur">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#B8875A]" /> {c.spec}
+                  <p className={`mt-4 max-w-[400px] text-[15px] leading-relaxed ${t.body}`}>{c.body}</p>
+                  <div
+                    className={`mt-5 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold tracking-wide backdrop-blur ${t.chip}`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${t.rule}`} /> {c.spec}
                   </div>
                 </div>
               ))}
             </div>
-            {/* Chapter progress */}
             <div className="mt-8 flex gap-2">
-              {CHAPTERS.map((c, i) => (
-                <span key={c.title} className="relative h-[2px] w-14 overflow-hidden rounded-full bg-[#2B2523]/12">
+              {story.chapters.map((c, i) => (
+                <span key={c.title} className={`relative h-[2px] w-12 overflow-hidden rounded-full ${t.track}`}>
                   <span
                     ref={(el) => {
                       navRefs.current[i] = el;
                     }}
-                    className="absolute inset-0 origin-left bg-[#5A3A26]"
+                    className={`absolute inset-0 origin-left ${t.rail}`}
                     style={{ transform: 'scaleX(0)' }}
                   />
                 </span>
@@ -408,57 +394,52 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
             </div>
           </div>
 
-          {/* 14–86%: Chapters — phones/tablets single card */}
+          {/* Chapters — phones/tablets single card */}
           <div
             ref={mobileCardRef}
-            className="absolute inset-x-4 bottom-5 z-10 mx-auto max-w-md rounded-2xl border border-white/70 bg-[#FBF7F1]/88 px-5 py-4 shadow-[0_12px_32px_rgba(60,40,20,0.12)] backdrop-blur-md min-[1100px]:hidden"
+            className={`absolute inset-x-4 bottom-5 z-10 mx-auto max-w-md rounded-2xl border px-5 py-4 backdrop-blur-md min-[1100px]:hidden ${t.card}`}
             style={{ opacity: 0, visibility: 'hidden' }}
             aria-live="polite"
           >
             {activeNote && (
               <>
-                <div className="mb-1 flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.2em] text-[#B8875A]">
+                <div className={`mb-1 flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.2em] ${t.index}`}>
                   <span>
-                    0{activeChapter + 1} / 0{CHAPTERS.length}
+                    0{activeChapter + 1} / 0{n}
                   </span>
-                  <span className="font-sans text-[9px] uppercase tracking-[0.28em] text-[#9A7B5C]">{activeNote.eyebrow}</span>
+                  <span className={`font-sans text-[9px] uppercase tracking-[0.28em] ${t.eyebrow}`}>{activeNote.eyebrow}</span>
                 </div>
-                <div className="font-serif text-lg font-bold leading-snug text-[#2B2523]">{activeNote.title}</div>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#6B5A4C]">{activeNote.body}</p>
-                <p className="mt-1.5 text-[11px] font-semibold tracking-wide text-[#7A4B2E]">{activeNote.spec}</p>
+                <div className={`font-serif text-lg font-bold leading-snug ${t.text}`}>{activeNote.title}</div>
+                <p className={`mt-1 text-[13px] leading-relaxed ${t.muted}`}>{activeNote.body}</p>
+                <p className={`mt-1.5 text-[11px] font-semibold tracking-wide ${t.spec}`}>{activeNote.spec}</p>
               </>
             )}
           </div>
 
-          {/* 87–100%: Action state */}
+          {/* Action state */}
           <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 mx-auto max-w-xl sm:bottom-10 min-[1100px]:inset-x-auto min-[1100px]:bottom-auto min-[1100px]:left-[7%] min-[1100px]:top-1/2 min-[1100px]:w-[420px] min-[1100px]:-translate-y-1/2">
             <div ref={ctaRef} className="will-change-transform" style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}>
-              <div className="rounded-2xl border border-white/70 bg-[#FBF7F1]/88 px-6 py-5 shadow-[0_18px_44px_rgba(60,40,20,0.14)] backdrop-blur-md min-[1100px]:p-8">
-                <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#9A7B5C]">
-                  <Sparkles className="h-3 w-3" /> Chilled & ready · 100% eggless
+              <div className={`rounded-2xl border px-6 py-5 backdrop-blur-md min-[1100px]:p-8 ${t.card}`}>
+                <div className={`mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em] ${t.eyebrow}`}>
+                  <Sparkles className="h-3 w-3" /> {story.cta.eyebrow}
                 </div>
-                <p className="font-serif text-xl font-bold leading-snug text-[#2B2523] min-[1100px]:text-[30px]">
-                  Wild Blueberry Baked Cheesecake
-                </p>
-                {priceLabel && <p className="mt-1 text-sm font-semibold text-[#7A4B2E]">{priceLabel}</p>}
-                <p className="mt-2 hidden text-[13px] leading-relaxed text-[#6B5A4C] min-[1100px]:block">
-                  Philadelphia cream cheese, a buttery graham crust and wild blueberries, finished with our Belgian
-                  ganache pour.
-                </p>
+                <p className={`font-serif text-xl font-bold leading-snug min-[1100px]:text-[30px] ${t.text}`}>{story.cta.title}</p>
+                {priceLabel && <p className={`mt-1 text-sm font-semibold ${t.spec}`}>{priceLabel}</p>}
+                <p className={`mt-2 hidden text-[13px] leading-relaxed min-[1100px]:block ${t.muted}`}>{story.cta.body}</p>
                 <div className="mt-4 flex gap-2.5">
                   <button
                     type="button"
                     onClick={onOrder}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#2B2523] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-[#3F3633]"
+                    className={`flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold uppercase tracking-wider shadow-lg transition-colors ${t.primary}`}
                   >
                     Order Now <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={onCustomize}
-                    className="flex-1 rounded-full border border-[#2B2523]/20 bg-white/70 px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#2B2523] transition-colors hover:bg-white"
+                    className={`flex-1 rounded-full border px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${t.secondary}`}
                   >
-                    Size & Message
+                    {story.cta.secondaryLabel}
                   </button>
                 </div>
               </div>
@@ -466,11 +447,11 @@ export const CheesecakeStoryShowcase: React.FC<CheesecakeStoryShowcaseProps> = (
           </div>
         </div>
       </section>
-      {pageColor && (
+      {pageColor && blendBottom && (
         <div aria-hidden="true" className="h-[14vh] w-full" style={{ background: `linear-gradient(${bg}, ${pageColor})` }} />
       )}
     </>
   );
 };
 
-export default CheesecakeStoryShowcase;
+export default ScrollStoryShowcase;
