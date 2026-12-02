@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { id: 'top', label: 'Home', href: '#' },
   { id: 'shop', label: 'Cake Art Shop', href: '#shop' },
   { id: 'pancake-stacks', label: 'Pancake Bar', href: '#pancake-stacks' },
-  { id: 'cupcake-atelier', label: 'Cupcake 3D', href: '#cupcake-atelier' },
+  { id: 'cupcake-atelier', label: 'Cupcakes', href: '#cupcake-atelier' },
   { id: 'about', label: 'Our Story', href: '#about' },
   { id: 'reviews', label: 'Reviews', href: '#reviews' },
   { id: 'contact', label: 'Contact', href: '#contact' },

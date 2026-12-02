@@ -161,7 +161,7 @@ export const CakeArtFooter: React.FC = () => {
               </li>
               <li>
                 <a href="#cupcake-atelier" className="hover:text-[#E86C60] transition-colors">
-                  Cupcake 3D Atelier
+                  Cupcake Bar
                 </a>
               </li>
               <li>

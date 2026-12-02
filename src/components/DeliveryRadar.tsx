@@ -1,11 +1,37 @@
 import React, { useState } from 'react';
-import { MapPin, Clock, Moon, CheckCircle, Shield, Truck } from 'lucide-react';
+import { Search, Clock, Moon, CheckCircle, Truck, IndianRupee, ArrowRight } from 'lucide-react';
 import { VADODARA_ZONES } from '../data/mockData';
 
 interface DeliveryRadarProps {
   selectedZoneName?: string;
   onSelectZoneName?: (zoneName: string) => void;
 }
+
+const HUB = 'Manjalpur';
+const RINGS = [40, 50, 60, 70];
+
+/** Distance from the hub on the radar, as a % of the dial. */
+const ringRadius = (minutes: number) => 12 + (minutes - 40);
+
+/** Rough compass bearing of each locality (degrees, 0 = east, counter-clockwise). Schematic, not to scale. */
+const BEARINGS: Record<string, { angle: number; radius?: number }> = {
+  Alkapuri: { angle: 150 },
+  'Gotri & Sevasi': { angle: 168 },
+  Karelibaug: { angle: 42 },
+  'Fatehgunj & Camp': { angle: 80 },
+  'Akota & Old Padra Rd': { angle: 208, radius: 20 },
+  'Vasna Road & Bhayli': { angle: 220 },
+  'Nizampura & Chhani': { angle: 102 },
+  'Waghodia Road': { angle: 354 },
+  'Subhanpura & Gorwa': { angle: 128, radius: 29 },
+};
+
+const pinPosition = (name: string, minutes: number) => {
+  if (name === HUB) return { x: 50, y: 50 };
+  const { angle, radius = ringRadius(minutes) } = BEARINGS[name] ?? { angle: 270 };
+  const rad = (angle * Math.PI) / 180;
+  return { x: 50 + Math.cos(rad) * radius, y: 50 - Math.sin(rad) * radius };
+};
 
 export const DeliveryRadar: React.FC<DeliveryRadarProps> = ({
   selectedZoneName,
@@ -16,180 +42,202 @@ export const DeliveryRadar: React.FC<DeliveryRadarProps> = ({
 
   const activeName = selectedZoneName ?? localZone;
   const selectedZone = VADODARA_ZONES.find((z) => z.name === activeName) || VADODARA_ZONES[0];
+  const selectedPin = pinPosition(selectedZone.name, selectedZone.etaMinutes);
+  const isHub = selectedZone.name === HUB;
+  const routePath = `M 50 50 Q ${(50 + selectedPin.x) / 2 + (selectedPin.y - 50) * 0.22} ${
+    (50 + selectedPin.y) / 2 - (selectedPin.x - 50) * 0.22
+  } ${selectedPin.x} ${selectedPin.y}`;
 
   const handleSelectZone = (name: string) => {
     setLocalZone(name);
     onSelectZoneName?.(name);
   };
 
+  const query = searchQuery.trim().toLowerCase();
   const filteredZones = VADODARA_ZONES.filter(
-    (z) =>
-      z.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      z.area.toLowerCase().includes(searchQuery.toLowerCase())
+    (z) => z.name.toLowerCase().includes(query) || z.area.toLowerCase().includes(query),
   );
 
   return (
-    <section id="delivery-radar" className="py-20 md:py-28 bg-[#FFFFFF] border-b border-[#EFEAE4]">
+    <section id="delivery-radar" className="py-16 md:py-24 bg-white border-b border-[#EFEAE4] scroll-mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="font-script text-3xl text-[#E86C60] block mb-1">
-            Doorstep Express
-          </span>
+        <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
+          <span className="font-script text-3xl text-[#E86C60] block mb-1">Doorstep Express</span>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#2B2523] tracking-tight">
-            Vadodara Express Delivery Radar
+            How Fast Can We Reach You?
           </h2>
           <p className="text-sm text-[#5E524D] mt-3">
-            From our Manjalpur flagship ovens to Alkapuri, Gotri, and beyond. Every cake travels in temperature-regulated cold vans so your frosting arrives crisp and fresh.
+            Tap your area to see the delivery time from our Manjalpur ovens. Every cake travels in a
+            temperature-regulated cold van, so the frosting arrives crisp and fresh.
           </p>
-          <div className="w-16 h-0.5 bg-[#E86C60] mx-auto mt-4" />
         </div>
 
-        {/* Radar Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Interactive Locality Selector */}
-          <div className="lg:col-span-7">
-            <div className="cakeart-card p-6 bg-white border border-[#EFEAE4]">
-              
-              <div className="mb-6">
-                <div className="text-xs uppercase tracking-wider text-[#E86C60] font-bold mb-2">
-                  Select Your Locality in Vadodara
-                </div>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search area (e.g. Alkapuri, Gotri, Manjalpur, Vasna, Karelibaug)..."
-                    className="w-full py-3 px-4 pl-10 rounded-xl bg-stone-50 border border-stone-200 text-sm text-[#2B2523] focus:outline-none focus:border-[#E86C60] placeholder:text-stone-400"
-                  />
-                  <MapPin className="w-4 h-4 text-[#E86C60] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Radar map */}
+          <div className="lg:col-span-7 rounded-3xl bg-[#FDF8F3] border border-[#EFEAE4] p-3 sm:p-6 flex flex-col items-center justify-center">
+            <div className="relative w-full max-w-[560px] aspect-square">
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" aria-hidden="true">
+                {RINGS.map((minutes) => (
+                  <g key={minutes}>
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={ringRadius(minutes)}
+                      fill="#E86C60"
+                      fillOpacity="0.025"
+                      stroke="#E86C60"
+                      strokeOpacity="0.22"
+                      strokeWidth="0.25"
+                      strokeDasharray="1 0.8"
+                    />
+                    <text x="50" y={50 + ringRadius(minutes) - 1} textAnchor="middle" fontSize="2.3" fill="#A8968C">
+                      {minutes} min
+                    </text>
+                  </g>
+                ))}
+                {!isHub && (
+                  <g key={selectedZone.name}>
+                    <path d={routePath} fill="none" stroke="#E86C60" strokeWidth="0.55" strokeDasharray="1.6 1" />
+                    <circle r="1.3" fill="#2B2523" className="motion-reduce:hidden">
+                      <animateMotion dur="2.4s" repeatCount="indefinite" path={routePath} />
+                    </circle>
+                  </g>
+                )}
+              </svg>
 
-              {/* Neighborhoods List */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-                {filteredZones.map((zone) => {
-                  const isSelected = selectedZone.name === zone.name;
-                  return (
-                    <button
-                      key={zone.name}
-                      onClick={() => handleSelectZone(zone.name)}
-                      className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-                        isSelected
-                          ? 'border-[#E86C60] bg-[#FDF2F0] text-[#2B2523]'
-                          : 'border-stone-100 bg-[#FDFBF7] text-[#5E524D] hover:bg-stone-50'
+              {VADODARA_ZONES.map((zone) => {
+                const { x, y } = pinPosition(zone.name, zone.etaMinutes);
+                const selected = zone.name === selectedZone.name;
+                const hub = zone.name === HUB;
+                return (
+                  <button
+                    key={zone.name}
+                    type="button"
+                    onClick={() => handleSelectZone(zone.name)}
+                    aria-label={`${zone.name}, ${zone.etaMinutes} minutes`}
+                    aria-pressed={selected}
+                    style={{ left: `${x}%`, top: `${y}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group ${
+                      selected ? 'z-20' : 'z-10'
+                    }`}
+                  >
+                    <span
+                      className={`rounded-full border-2 border-white shadow-md transition-all ${
+                        hub ? 'w-5 h-5 bg-[#2B2523]' : 'w-3.5 h-3.5 bg-[#E86C60]/60 group-hover:bg-[#E86C60]'
+                      } ${selected ? '!bg-[#E86C60] ring-4 ring-[#E86C60]/25 scale-125' : ''}`}
+                    />
+                    <span
+                      className={`absolute top-full mt-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-bold shadow-sm ${
+                        selected
+                          ? 'bg-[#E86C60] text-white'
+                          : hub
+                            ? 'bg-[#2B2523] text-white'
+                            : 'hidden sm:block bg-white text-[#5E524D] border border-[#EFEAE4]'
                       }`}
                     >
-                      <div>
-                        <div className="font-bold text-xs text-[#2B2523] flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-[#E86C60]' : 'bg-stone-300'}`} />
-                          {zone.name}
-                        </div>
-                        <div className="text-[10px] text-stone-500 mt-0.5">{zone.area}</div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="text-xs font-bold text-[#E86C60]">{zone.etaMinutes}m</span>
-                        <span className="text-[9px] text-stone-400 block font-medium">Express</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
+                      {hub ? 'Our Bakery' : zone.name.split(' & ')[0]}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            <span className="text-[10px] text-stone-400 mt-2">Schematic view, not to scale</span>
           </div>
 
-          {/* Right Column: Live Dispatch Status Card */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
-            
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-[#FDFBF7] to-[#FAF7F2] border-2 border-[#EFEAE4] shadow-lg relative overflow-hidden">
-              <div className="flex items-center justify-between pb-4 border-b border-[#E8DCD5] mb-5">
-                <div>
-                  <span className="text-[10px] text-[#E86C60] uppercase tracking-widest font-bold block">
-                    Active Delivery Zone
-                  </span>
-                  <h3 className="font-serif text-2xl font-bold text-[#2B2523]">
-                    {selectedZone.name}
-                  </h3>
-                </div>
+          {/* Selected area */}
+          <div className="lg:col-span-5 flex flex-col rounded-3xl bg-[#2B2523] text-white p-6 sm:p-8 shadow-xl">
+            <div aria-live="polite">
+              <span className="text-[11px] text-[#F6C5C0] uppercase tracking-widest font-bold">Delivering to</span>
+              <h3 className="font-serif text-3xl font-bold !text-white mt-1">{selectedZone.name}</h3>
+              <p className="text-xs text-stone-400">{selectedZone.area}</p>
 
-                <span className="px-3 py-1 rounded-full bg-[#EBF7EE] border border-[#C8E6C9] text-[#2E7D32] text-xs font-bold flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse" />
-                  Live Dispatch Ready
+              <div className="flex items-end gap-2 mt-6">
+                <span className="font-serif text-7xl font-bold text-[#F08A7F] leading-none">
+                  {selectedZone.etaMinutes}
                 </span>
-              </div>
-
-              {/* Transit & Midnight slot stats */}
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="p-4 rounded-2xl bg-white border border-[#EFEAE4] shadow-sm">
-                  <div className="flex items-center gap-1.5 text-stone-500 text-xs mb-1">
-                    <Clock className="w-3.5 h-3.5 text-[#E86C60]" />
-                    <span>Estimated Transit</span>
-                  </div>
-                  <div className="text-2xl font-bold font-serif text-[#E86C60]">
-                    {selectedZone.etaMinutes} Mins
-                  </div>
-                  <div className="text-[10px] text-stone-400 mt-0.5">Fresh from bakery oven</div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-[#EFEAE4] shadow-sm">
-                  <div className="flex items-center gap-1.5 text-stone-500 text-xs mb-1">
-                    <Moon className="w-3.5 h-3.5 text-[#E86C60]" />
-                    <span>Midnight Slot</span>
-                  </div>
-                  <div className="text-2xl font-bold font-serif text-[#2B2523]">
-                    11:30 PM
-                  </div>
-                  <div className="text-[10px] text-emerald-600 font-semibold mt-0.5">Available Tonight</div>
-                </div>
-              </div>
-
-              {/* Checklist */}
-              <div className="flex flex-col gap-2.5 text-xs text-[#5E524D] mb-6">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#2E7D32] shrink-0" />
-                  <span>Free complimentary celebration knife & sparkler kit</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#2E7D32] shrink-0" />
-                  <span>Chilled refrigerated van transit (No melting or sliding)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-[#2E7D32] shrink-0" />
-                  <span>Doorstep handoff with white-glove presentation</span>
-                </div>
-              </div>
-
-              {/* Order Delivery Quick Action */}
-              <a
-                href="#shop"
-                className="w-full py-3.5 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider text-center block transition-all shadow-md active:scale-95"
-              >
-                Order For {selectedZone.name} Delivery
-              </a>
-            </div>
-
-            {/* Chilled Van Banner */}
-            <div className="p-4 rounded-2xl bg-white border border-[#EFEAE4] flex items-center gap-3 shadow-sm">
-              <div className="w-10 h-10 rounded-full bg-[#FDF2F0] text-[#E86C60] flex items-center justify-center shrink-0">
-                <Truck className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-[#2B2523]">4°C Cold-Van Temperature Guard</h4>
-                <p className="text-[11px] text-[#5E524D]">
-                  Every delicate mousse, ganache, and fresh flower arrangement arrives crisp and chilled.
-                </p>
+                <span className="text-sm text-stone-300 pb-2">minutes estimated</span>
               </div>
             </div>
 
+            <dl className="grid grid-cols-2 gap-3 mt-6">
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <dt className="flex items-center gap-1.5 text-xs text-stone-400">
+                  <IndianRupee className="w-3.5 h-3.5" /> Minimum order
+                </dt>
+                <dd className="font-serif text-2xl font-bold mt-1">₹{selectedZone.minOrder}</dd>
+              </div>
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <dt className="flex items-center gap-1.5 text-xs text-stone-400">
+                  <Moon className="w-3.5 h-3.5" /> Midnight slot
+                </dt>
+                <dd className="font-serif text-2xl font-bold mt-1">
+                  {selectedZone.midnightAvailable ? '11:30 PM' : 'Closed'}
+                </dd>
+              </div>
+            </dl>
+
+            <ul className="flex flex-col gap-2.5 text-xs text-stone-300 mt-6 mb-8">
+              {[
+                { icon: Truck, text: '4°C refrigerated van, no melting or sliding' },
+                { icon: Clock, text: 'Baked fresh after your order is confirmed' },
+                { icon: CheckCircle, text: 'Free celebration knife & sparkler kit' },
+              ].map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-2.5">
+                  <Icon className="w-4 h-4 text-[#F08A7F] shrink-0" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href="#shop"
+              className="mt-auto w-full py-4 rounded-full bg-[#E86C60] hover:bg-[#D65549] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+            >
+              Order for {selectedZone.name.split(' & ')[0]} <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
-
         </div>
 
+        {/* Area search & quick picker */}
+        <div className="mt-6">
+          <div className="relative max-w-md mx-auto mb-4">
+            <input
+              type="search"
+              aria-label="Search your area in Vadodara"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search your area, e.g. Gotri"
+              className="w-full py-3 pr-4 pl-11 rounded-full bg-[#FDFBF7] border border-stone-200 text-sm text-[#2B2523] focus:outline-none focus:border-[#E86C60] placeholder:text-stone-400"
+            />
+            <Search className="w-4 h-4 text-[#E86C60] absolute left-4 top-1/2 -translate-y-1/2" />
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2">
+            {filteredZones.map((zone) => {
+              const selected = zone.name === selectedZone.name;
+              return (
+                <button
+                  key={zone.name}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleSelectZone(zone.name)}
+                  className={`px-4 py-2 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+                    selected
+                      ? 'bg-[#E86C60] border-[#E86C60] text-white'
+                      : 'bg-white border-[#EFEAE4] text-[#5E524D] hover:border-[#E86C60]'
+                  }`}
+                >
+                  {zone.name} <span className="opacity-70">· {zone.etaMinutes}m</span>
+                </button>
+              );
+            })}
+            {filteredZones.length === 0 && (
+              <p className="text-xs text-[#5E524D]">
+                We couldn&apos;t find that area in our list. Try a nearby locality.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
