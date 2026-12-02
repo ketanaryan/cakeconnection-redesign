@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Extracts the exploded-cake video into scroll-scrub frames.
+ * Extracts scroll-story videos into canvas scrub frames.
  *
- *   npm run frames                      # uses "scroll scake.mp4" in the project root
- *   npm run frames -- path/to/video.mp4 # any other source
+ *   npm run frames                 # exploded layer cake  -> public/frames/
+ *   npm run frames:cheesecake      # cheesecake pour      -> public/sequences/cheesecake-story/
+ *   node scripts/extract-exploded-frames.mjs <preset> [path/to/video.mp4]
  *
- * Output: public/frames/frame_0001.webp … + public/frames/manifest.json
- * The component reads manifest.json at runtime, so the frame count is never hardcoded.
+ * Each output folder gets frame_0001.webp … + manifest.json; components read the manifest at
+ * runtime, so the frame count is never hardcoded.
  *
- * Manual equivalent (if you'd rather run ffmpeg yourself):
+ * Manual equivalent for the exploded cake (if you'd rather run ffmpeg yourself):
  *   ffmpeg -i "scroll scake.mp4" -vf "delogo=x=1134:y=572:w=56:h=58,scale='min(1280,iw)':-2:flags=lanczos" \
  *          -c:v libwebp -quality 82 -compression_level 6 public/frames/frame_%04d.webp
  */
@@ -17,13 +18,34 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const src = resolve(root, process.argv[2] ?? 'scroll scake.mp4');
-const outDir = join(root, 'public', 'frames');
+
+const PRESETS = {
+  exploded: {
+    src: 'scroll scake.mp4',
+    out: 'public/frames',
+    // Generator sparkle bottom-right of the 1280x720 source.
+    filters: ['delogo=x=1134:y=572:w=56:h=58'],
+  },
+  cheesecake: {
+    // Native 1080p original: plain cheesecake -> pour -> push-in to the full drip close-up.
+    // Frames after 153 dissolve into an unrelated splash shot, so they're trimmed; the crop removes
+    // black/dirty border rows at the top and bottom of the source.
+    src: 'Chocolate_pouring_over_blueberry…_22cbf4ba_1080p.mp4',
+    out: 'public/sequences/cheesecake-story',
+    filters: ['trim=end_frame=154', 'setpts=PTS-STARTPTS', 'delogo=x=1770:y=1018:w=146:h=56', 'crop=1898:1068:11:6'],
+  },
+};
+
+const presetName = process.argv[2] && PRESETS[process.argv[2]] ? process.argv[2] : 'exploded';
+const preset = PRESETS[presetName];
+const srcArg = process.argv[2] && !PRESETS[process.argv[2]] ? process.argv[2] : process.argv[3];
+const src = resolve(root, srcArg ?? preset.src);
+const outDir = join(root, preset.out);
 
 const probe = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
 if (probe.error || probe.status !== 0) {
   console.error('\n✖ ffmpeg was not found on PATH.');
-  console.error('  Install it (Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg) and re-run `npm run frames`.\n');
+  console.error('  Install it (Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg) and re-run.\n');
   process.exit(1);
 }
 if (!existsSync(src)) {
@@ -34,9 +56,8 @@ if (!existsSync(src)) {
 mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) if (/^frame_\d+\.webp$/.test(f)) rmSync(join(outDir, f));
 
-// Native frame rate is kept (the source is 24fps; re-timing to 30fps would only duplicate frames).
-// delogo removes the small generator sparkle in the bottom-right corner of the source clip.
-const vf = "delogo=x=1134:y=572:w=56:h=58,scale='min(1280,iw)':-2:flags=lanczos";
+// Native frame rate is kept (sources are 24fps; re-timing to 30fps would only duplicate frames).
+const vf = [...preset.filters, "scale='min(1280,iw)':-2:flags=lanczos"].join(',');
 const run = spawnSync(
   'ffmpeg',
   ['-v', 'error', '-y', '-i', src, '-vf', vf, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6',
@@ -53,4 +74,4 @@ writeFileSync(
   join(outDir, 'manifest.json'),
   JSON.stringify({ frameCount: frames.length, width: dims[0], height: dims[1], pattern: 'frame_{index4}.webp' }, null, 2) + '\n'
 );
-console.log(`✔ ${frames.length} frames (${dims[0]}x${dims[1]}) → public/frames/`);
+console.log(`✔ [${presetName}] ${frames.length} frames (${dims[0]}x${dims[1]}) → ${preset.out}/`);

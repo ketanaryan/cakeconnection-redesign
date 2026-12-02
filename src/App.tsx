@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
 import { CakeArtHero } from './components/CakeArtHero';
+import { CheesecakeStoryShowcase } from './components/CheesecakeStoryShowcase';
 import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
@@ -19,6 +20,7 @@ const CupcakeAtelierShowcase = lazy(() =>
 const ExplodedCakeShowcase = lazy(() =>
   import('./components/ExplodedCakeShowcase').then((m) => ({ default: m.ExplodedCakeShowcase }))
 );
+const BLUEBERRY_CHEESECAKE = CAKE_PRODUCTS.find((p) => p.id === 'wild-blueberry-cheesecake')!;
 const SIGNATURE_LAYER_CAKE = CAKE_PRODUCTS.find((p) => p.id === 'signature-five-layer-raspberry')!;
 const StacksPancakeShowcase = lazy(() =>
   import('./components/StacksPancakeShowcase').then((m) => ({
@@ -207,6 +209,17 @@ export const App: React.FC = () => {
 
       {/* Main Flow */}
       <main id="main-content" tabIndex={-1} className="overflow-x-clip w-full max-w-full focus:outline-none">
+        {/* 0. Opening scroll story: the cheesecake ganache pour */}
+        <SectionBoundary name="CheesecakeStory">
+          <CheesecakeStoryShowcase
+            topInset={64}
+            pageColor="#FDFBF7"
+            priceLabel={`From ₹${BLUEBERRY_CHEESECAKE.basePrice} · ${BLUEBERRY_CHEESECAKE.weights[0].weight}`}
+            onOrder={() => handleAddToCart(BLUEBERRY_CHEESECAKE, BLUEBERRY_CHEESECAKE.weights[0].weight)}
+            onCustomize={() => setQuickViewCake(BLUEBERRY_CHEESECAKE)}
+          />
+        </SectionBoundary>
+
         {/* 1. Hero Section: Slider Revolution Style (Cheesecake + Slow-Mo Cake Craft + Bakery Creations) */}
         <CakeArtHero
           featuredCakes={CAKE_PRODUCTS}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { useScrollFrames } from '../hooks/useScrollFrames';
 
 /* -------------------------------------------------------------------------- */
 /*  Content                                                                    */
@@ -86,8 +87,6 @@ const CALLOUT_STEP = 0.085;
 const CALLOUT_IN = 0.05;
 const CALLOUTS_OUT: [number, number] = [0.76, 0.8];
 const CTA_IN: [number, number] = [0.86, 0.92];
-const READY_FRAMES = 25;
-const LOAD_CONCURRENCY = 6;
 
 /* -------------------------------------------------------------------------- */
 
@@ -117,27 +116,6 @@ function anchorsAt(designFrame: number): number[] {
   return ANCHOR_KEYS[ANCHOR_KEYS.length - 1][1];
 }
 
-/** Load order: opening frames first (instant start), then coarse-to-fine so any scroll position has a near frame. */
-function loadOrder(count: number): number[] {
-  const order: number[] = [];
-  const seen = new Set<number>();
-  const push = (i: number) => {
-    if (i >= 0 && i < count && !seen.has(i)) {
-      seen.add(i);
-      order.push(i);
-    }
-  };
-  for (let i = 0; i < Math.min(READY_FRAMES, count); i++) push(i);
-  for (const stride of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += stride) push(i);
-  return order;
-}
-
-interface Manifest {
-  frameCount: number;
-  width: number;
-  height: number;
-}
-
 interface ExplodedCakeShowcaseProps {
   framesPath?: string;
   onCustomize?: () => void;
@@ -148,7 +126,6 @@ interface ExplodedCakeShowcaseProps {
   pageColor?: string;
 }
 
-type Status = 'loading' | 'ready' | 'missing';
 
 /* -------------------------------------------------------------------------- */
 
@@ -173,153 +150,38 @@ export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const mobileCardRef = useRef<HTMLDivElement>(null);
 
-  const [status, setStatus] = useState<Status>('loading');
-  const [loadPct, setLoadPct] = useState(0);
   const [activeLayer, setActiveLayer] = useState(-1);
-  const [bg, setBg] = useState('#ECE0C9');
   const [hoverLayer, setHoverLayer] = useState<number | null>(null);
   const [pinnedLayer, setPinnedLayer] = useState<number | null>(null);
   const focusLayer = hoverLayer ?? pinnedLayer;
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const stage = stageRef.current;
-    const canvas = canvasRef.current;
-    if (!section || !stage || !canvas) return;
 
-    let disposed = false;
-    let frames: (HTMLImageElement | null)[] = [];
-    let total = 0;
-    let fw = 1280;
-    let fh = 720;
-    let bgColor = '#ECE0C9';
-    let ready = false;
-    let edges: { top: HTMLCanvasElement; bottom: HTMLCanvasElement; left: HTMLCanvasElement; right: HTMLCanvasElement } | null =
-      null;
+  // Per-render mutable state for the overlay driver (no re-renders per frame).
+  const live = useRef({ shiftX: 0, lastActive: -2, lastPct: -1, mouseX: 0, mouseY: 0, parX: 0, parY: 0 });
 
-    const ctx = canvas.getContext('2d', { alpha: false });
-    let cssW = 0;
-    let cssH = 0;
-    let scale = 1;
-    let baseOffX = 0;
-    let offX = 0;
-    let offY = 0;
-    let shiftX = 0;
-    let isWide = false;
-
-    let targetP = 0;
-    let smoothP = 0;
-    let lastTs: number | null = null;
-    let raf: number | null = null;
-    let inView = false;
-    let drawnFrame = -1;
-    let lastActive = -2;
-    let lastPct = -1;
-    let mouseX = 0;
-    let mouseY = 0;
-    let parX = 0;
-    let parY = 0;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    /* ---------------- layout ---------------- */
-    const layout = () => {
-      cssW = stage.clientWidth;
-      cssH = stage.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      isWide = cssW >= 1100;
-      // Fit the cake (not the whole frame): by height, but never wider than ~88% of a narrow screen.
+  const { status, loadPct, bg } = useScrollFrames({
+    sectionRef,
+    stageRef,
+    canvasRef,
+    framesPath,
+    progressToFrame: (p) => piecewise(SCROLL_TO_FRAME, p) / (DESIGN_FRAMES - 1),
+    layout: ({ cssW, cssH, frameH, isWide, p }) => {
+      // Fit the cake (not the whole frame): by height, but never wider than ~86% of a narrow screen.
       const usableH = Math.max(200, cssH - topInset);
-      const byHeight = (usableH * (isWide ? 0.92 : 0.8)) / fh;
-      const byWidth = (cssW * (isWide ? 0.5 : 0.86)) / CAKE_WIDTH;
-      scale = Math.min(byHeight, byWidth);
-      baseOffX = cssW / 2 - CAKE_CENTER_X * scale;
-      offX = baseOffX + shiftX;
-      offY = topInset + usableH * (isWide ? 0.5 : 0.45) - CAKE_CENTER_Y * scale;
-      drawnFrame = -1;
-    };
-
-    /* ---------------- drawing ---------------- */
-    const nearestLoaded = (idx: number) => {
-      if (frames[idx]) return frames[idx];
-      for (let d = 1; d < total; d++) {
-        if (frames[idx - d]) return frames[idx - d];
-        if (frames[idx + d]) return frames[idx + d];
-      }
-      return null;
-    };
-
-    const draw = (frameIdx: number) => {
-      if (!ctx || !ready) return;
-      const img = nearestLoaded(frameIdx);
-      if (!img) return;
-      const dpr = canvas.width / cssW;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, cssW, cssH);
-      const dw = fw * scale;
-      const dh = fh * scale;
-      ctx.drawImage(img, offX, offY, dw, dh);
-
-      // Seamless backdrop: extend the clean studio edges of frame 0 (the camera never moves) into any
-      // uncovered margin, blend each frame's border into that extension, then fade to the page colour.
-      if (edges) {
-        const BAND = 18;
-        const blend = (strip: HTMLCanvasElement, horizontal: boolean, at: number, dir: 1 | -1) => {
-          const steps = 9;
-          for (let k = 0; k < steps; k++) {
-            ctx.globalAlpha = 1 - k / steps;
-            const o = at + dir * k * (BAND / steps);
-            if (horizontal) ctx.drawImage(strip, offX, dir === 1 ? o : o - BAND / steps, dw, BAND / steps + 0.5);
-            else ctx.drawImage(strip, dir === 1 ? o : o - BAND / steps, offY, BAND / steps + 0.5, dh);
-          }
-          ctx.globalAlpha = 1;
-        };
-        const fade = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number) => {
-          const g = ctx.createLinearGradient(x0, y0, x1, y1);
-          g.addColorStop(0, `${bgColor}00`);
-          g.addColorStop(1, bgColor);
-          ctx.fillStyle = g;
-          ctx.fillRect(rx, ry, rw, rh);
-        };
-        if (offY > 0) {
-          ctx.drawImage(edges.top, offX, 0, dw, offY + 1);
-          blend(edges.top, true, offY, 1);
-          fade(0, offY, 0, offY - Math.min(offY, cssH * 0.2), offX, 0, dw, offY + 1);
-        }
-        if (offY + dh < cssH) {
-          const y = offY + dh;
-          ctx.drawImage(edges.bottom, offX, y - 1, dw, cssH - y + 1);
-          blend(edges.bottom, true, y, -1);
-          fade(0, y, 0, y + Math.min(cssH - y, cssH * 0.2), offX, y - 1, dw, cssH - y + 1);
-        }
-        const top = Math.max(0, offY);
-        const bottom = Math.min(cssH, offY + dh);
-        if (offX > 0) {
-          ctx.drawImage(edges.left, 0, offY, offX + 1, dh);
-          blend(edges.left, false, offX, 1);
-          fade(offX, 0, offX - Math.min(offX, cssW * 0.14), 0, 0, top, offX + 1, bottom - top);
-        }
-        if (offX + dw < cssW) {
-          const x = offX + dw;
-          ctx.drawImage(edges.right, x - 1, offY, cssW - x + 1, dh);
-          blend(edges.right, false, x, -1);
-          fade(x, 0, x + Math.min(cssW - x, cssW * 0.14), 0, x - 1, top, cssW - x + 1, bottom - top);
-        }
-      }
-      // Corners (outside both extents) are plain backdrop.
-      ctx.fillStyle = bgColor;
-      if (offY > 0 && offX > 0) ctx.fillRect(0, 0, offX, offY);
-      if (offY > 0 && offX + dw < cssW) ctx.fillRect(offX + dw, 0, cssW - offX - dw, offY);
-      if (offY + dh < cssH && offX > 0) ctx.fillRect(0, offY + dh, offX, cssH - offY - dh);
-      if (offY + dh < cssH && offX + dw < cssW) ctx.fillRect(offX + dw, offY + dh, cssW - offX - dw, cssH - offY - dh);
-    };
-
-    /* ---------------- overlays (direct DOM, no re-renders) ---------------- */
-    const updateOverlays = (p: number, frameIdx: number) => {
-      const designFrame = (frameIdx / Math.max(1, total - 1)) * (DESIGN_FRAMES - 1);
-      const ys = anchorsAt(designFrame);
+      const scale = Math.min((usableH * (isWide ? 0.92 : 0.8)) / frameH, (cssW * (isWide ? 0.5 : 0.86)) / CAKE_WIDTH);
+      // Wide screens: glide the re-assembled cake left so the action card sits beside it.
+      const shiftX = isWide ? -cssW * 0.13 * smooth(ramp(p, CALLOUTS_OUT[1], CTA_IN[1])) : 0;
+      live.current.shiftX = shiftX;
+      return {
+        scale,
+        offX: cssW / 2 - CAKE_CENTER_X * scale + shiftX,
+        offY: topInset + usableH * (isWide ? 0.5 : 0.45) - CAKE_CENTER_Y * scale,
+      };
+    },
+    onUpdate: (p, _frameIdx, frameFrac, geo) => {
+      const L = live.current;
+      const { scale, offX, offY } = geo;
+      const ys = anchorsAt(frameFrac * (DESIGN_FRAMES - 1));
 
       const intro = introRef.current;
       if (intro) {
@@ -337,7 +199,6 @@ export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
         const a = smooth(ramp(p, start, start + CALLOUT_IN)) * out;
         if (p >= start && out > 0.5) active = i;
         const y = offY + ys[i] * scale;
-
         const el = calloutRefs.current[i];
         if (el) {
           const x = offX + (layer.side === 'right' ? CAKE_RIGHT_X : CAKE_LEFT_X) * scale;
@@ -355,9 +216,8 @@ export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
           dot.style.opacity = String(a);
         }
       });
-
-      if (active !== lastActive) {
-        lastActive = active;
+      if (active !== L.lastActive) {
+        L.lastActive = active;
         setActiveLayer(active);
       }
       const card = mobileCardRef.current;
@@ -379,223 +239,31 @@ export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
 
       if (railRef.current) railRef.current.style.transform = `scaleY(${p.toFixed(4)})`;
       const pct = Math.round(p * 100);
-      if (pct !== lastPct && pctRef.current) {
-        lastPct = pct;
+      if (pct !== L.lastPct && pctRef.current) {
+        L.lastPct = pct;
         pctRef.current.textContent = String(pct).padStart(2, '0');
       }
       // Gentle depth: ambient glow drifts up to ~10px, HUD ~4px, opposite to pointer + scroll.
+      L.parX += (L.mouseX - L.parX) * 0.06;
+      L.parY += (L.mouseY - L.parY) * 0.06;
       if (glowRef.current)
-        glowRef.current.style.transform = `translate3d(${(-parX * 10).toFixed(2)}px, ${(-parY * 10 - p * 8).toFixed(2)}px, 0)`;
+        glowRef.current.style.transform = `translate3d(${(-L.parX * 10).toFixed(2)}px, ${(-L.parY * 10 - p * 8).toFixed(2)}px, 0)`;
       if (hudRef.current)
-        hudRef.current.style.transform = `translate3d(${(-parX * 4).toFixed(2)}px, ${(-parY * 4).toFixed(2)}px, 0)`;
-    };
+        hudRef.current.style.transform = `translate3d(${(-L.parX * 4).toFixed(2)}px, ${(-L.parY * 4).toFixed(2)}px, 0)`;
+    },
+  });
 
-    /* ---------------- loop ---------------- */
-    const readProgress = () => {
-      const rect = section.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      targetP = span > 0 ? clamp01(-rect.top / span) : 0;
-    };
-
-    const tick = (ts: number) => {
-      raf = null;
-      readProgress();
-      const dt = lastTs === null ? 16.7 : Math.min(64, ts - lastTs);
-      lastTs = ts;
-      const k = reduceMotion ? 1 : 1 - Math.pow(1 - 0.14, dt / 16.7);
-      smoothP += (targetP - smoothP) * k;
-      if (!reduceMotion) {
-        parX += (mouseX - parX) * 0.06;
-        parY += (mouseY - parY) * 0.06;
-      }
-      if (Math.abs(targetP - smoothP) < 0.0002) smoothP = targetP;
-
-      const frameF = (piecewise(SCROLL_TO_FRAME, smoothP) / (DESIGN_FRAMES - 1)) * Math.max(0, total - 1);
-      const frameIdx = Math.max(0, Math.min(total - 1, Math.round(frameF)));
-
-      // Wide screens: glide the re-assembled cake left so the action card sits beside it.
-      const nextShift = isWide ? -cssW * 0.13 * smooth(ramp(smoothP, CALLOUTS_OUT[1], CTA_IN[1])) : 0;
-      if (Math.abs(nextShift - shiftX) > 0.2) {
-        shiftX = nextShift;
-        offX = baseOffX + shiftX;
-        drawnFrame = -1;
-      }
-      if (frameIdx !== drawnFrame || !frames[drawnFrame]) {
-        draw(frameIdx);
-        if (frames[frameIdx]) drawnFrame = frameIdx;
-      }
-      updateOverlays(smoothP, frameIdx);
-
-      if (inView || smoothP !== targetP) raf = requestAnimationFrame(tick);
-      else lastTs = null;
-    };
-    const kick = () => {
-      if (raf === null) raf = requestAnimationFrame(tick);
-    };
-
-    /* ---------------- loading ---------------- */
-    const sampleBackdrop = (img: HTMLImageElement) => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 36;
-        const cx = c.getContext('2d', { willReadFrequently: true });
-        if (!cx) return;
-        cx.drawImage(img, 0, 0, 64, 36);
-        let r = 0, g = 0, b = 0, n = 0;
-        for (const [x, y, w, h] of [[0, 4, 4, 28], [60, 4, 4, 28], [16, 0, 32, 2]] as const) {
-          const d = cx.getImageData(x, y, w, h).data;
-          for (let i = 0; i < d.length; i += 4) {
-            r += d[i];
-            g += d[i + 1];
-            b += d[i + 2];
-            n++;
-          }
-        }
-        const hex = (v: number) => Math.round(v / n).toString(16).padStart(2, '0');
-        bgColor = `#${hex(r)}${hex(g)}${hex(b)}`;
-        setBg(bgColor);
-
-        // Low-res (=> naturally blurred when stretched) edge strips from the clean opening frame.
-        const strip = (w: number, h: number, sx: number, sy: number, sw: number, sh: number) => {
-          const c2 = document.createElement('canvas');
-          c2.width = w;
-          c2.height = h;
-          c2.getContext('2d')?.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-          return c2;
-        };
-        const W = img.naturalWidth;
-        const H = img.naturalHeight;
-        edges = {
-          top: strip(48, 1, 0, 0, W, 6),
-          bottom: strip(48, 1, 0, H - 6, W, 6),
-          left: strip(1, 27, 0, 0, 6, H),
-          right: strip(1, 27, W - 6, 0, 6, H),
-        };
-        drawnFrame = -1;
-      } catch {
-        /* keep default */
-      }
-    };
-
-    const start = async () => {
-      let manifest: Manifest | null = null;
-      try {
-        const res = await fetch(`${framesPath}/manifest.json`, { cache: 'no-cache' });
-        if (res.ok) manifest = await res.json();
-      } catch {
-        manifest = null;
-      }
-      if (disposed) return;
-      if (!manifest || !manifest.frameCount) {
-        console.warn(
-          `[ExplodedCakeShowcase] No frames found at ${framesPath}/. Run \`npm run frames\` ` +
-            '(needs ffmpeg) or: ffmpeg -i "scroll scake.mp4" -vf "scale=\'min(1280,iw)\':-2" ' +
-            '-c:v libwebp -quality 82 public/frames/frame_%04d.webp'
-        );
-        setStatus('missing');
-        return;
-      }
-
-      total = manifest.frameCount;
-      fw = manifest.width;
-      fh = manifest.height;
-      frames = Array(total).fill(null);
-      layout();
-
-      const order = loadOrder(total);
-      const readyTarget = Math.min(READY_FRAMES, total);
-      let loaded = 0;
-      let cursor = 0;
-
-      const loadOne = (idx: number) =>
-        new Promise<void>((resolve) => {
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = `${framesPath}/frame_${String(idx + 1).padStart(4, '0')}.webp`;
-          const done = () => {
-            if (disposed) return resolve();
-            frames[idx] = img;
-            loaded++;
-            if (idx === 0) sampleBackdrop(img);
-            if (!ready) {
-              let contiguous = 0;
-              while (contiguous < readyTarget && frames[contiguous]) contiguous++;
-              setLoadPct(Math.round((contiguous / readyTarget) * 100));
-              if (contiguous >= readyTarget) {
-                ready = true;
-                setStatus('ready');
-                drawnFrame = -1;
-                kick();
-              }
-            } else if (Math.abs(idx - drawnFrame) < 3) {
-              drawnFrame = -1;
-              kick();
-            }
-            resolve();
-          };
-          img.onload = () => (img.decode ? img.decode().then(done, done) : done());
-          img.onerror = () => resolve();
-        });
-
-      await Promise.all(
-        Array.from({ length: LOAD_CONCURRENCY }, async () => {
-          while (cursor < order.length && !disposed) await loadOne(order[cursor++]);
-        })
-      );
-      if (!disposed && loaded === 0) setStatus('missing');
-    };
-
-    /* ---------------- wiring ---------------- */
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        if (inView) kick();
-      },
-      { rootMargin: '200px 0px' }
-    );
-    io.observe(section);
-
-    // Only start downloading frames when the visitor is approaching the section.
-    // (or once the page has settled), so it never competes with the hero's first paint.
-    let started = false;
-    const begin = () => {
-      if (started || disposed) return;
-      started = true;
-      loadIo.disconnect();
-      start();
-    };
-    const loadIo = new IntersectionObserver(([entry]) => entry.isIntersecting && begin(), { rootMargin: '60% 0px' });
-    loadIo.observe(section);
-    const idleTimer = window.setTimeout(begin, 3500);
-
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      mouseX = e.clientX / window.innerWidth - 0.5;
-      mouseY = e.clientY / window.innerHeight - 0.5;
+      live.current.mouseX = e.clientX / window.innerWidth - 0.5;
+      live.current.mouseY = e.clientY / window.innerHeight - 0.5;
     };
     stage.addEventListener('pointermove', onPointer, { passive: true });
-
-    const onScroll = () => kick();
-    const ro = new ResizeObserver(() => {
-      layout();
-      kick();
-    });
-    ro.observe(stage);
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => {
-      disposed = true;
-      io.disconnect();
-      loadIo.disconnect();
-      clearTimeout(idleTimer);
-      stage.removeEventListener('pointermove', onPointer);
-      ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      if (raf !== null) cancelAnimationFrame(raf);
-      frames = [];
-    };
-  }, [framesPath, topInset]);
+    return () => stage.removeEventListener('pointermove', onPointer);
+  }, []);
 
   const activeNote = activeLayer >= 0 ? LAYERS[activeLayer] : null;
 
