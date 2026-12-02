@@ -22,6 +22,8 @@ const ExplodedCakeShowcase = lazy(() =>
   import('./components/ExplodedCakeShowcase').then((m) => ({ default: m.ExplodedCakeShowcase }))
 );
 const BLUEBERRY_CHEESECAKE = CAKE_PRODUCTS.find((p) => p.id === 'wild-blueberry-cheesecake')!;
+/** The floral "Our Bakery Creations" hero is hidden for now (component and assets kept). */
+const SHOW_FLORAL_HERO = false;
 const TRUFFLE_NOIR = CAKE_PRODUCTS.find((p) => p.id === 'belgian-truffle-noir')!;
 const SIGNATURE_LAYER_CAKE = CAKE_PRODUCTS.find((p) => p.id === 'signature-five-layer-raspberry')!;
 const StacksPancakeShowcase = lazy(() =>
@@ -239,11 +241,14 @@ export const App: React.FC = () => {
           />
         </SectionBoundary>
 
-        {/* 1. Hero Section: Slider Revolution Style (Cheesecake + Slow-Mo Cake Craft + Bakery Creations) */}
-        <CakeArtHero
-          featuredCakes={CAKE_PRODUCTS}
-          onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
-        />
+        {/* 1. Hero Section ("Our Bakery Creations" floral slide) — hidden for now, code kept.
+            Flip SHOW_FLORAL_HERO to true to bring it back. */}
+        {SHOW_FLORAL_HERO && (
+          <CakeArtHero
+            featuredCakes={CAKE_PRODUCTS}
+            onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
+          />
+        )}
 
         {/* 1.5 Scroll-Scrubbed Exploded Signature Cake (layer-by-layer deconstruction) */}
         <SectionBoundary name="ExplodedCake">
