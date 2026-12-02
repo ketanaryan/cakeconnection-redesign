@@ -11,9 +11,9 @@ interface CakeArtHeaderProps {
 
 const NAV_ITEMS = [
   { id: 'top', label: 'Home', href: '#' },
-  { id: 'cupcake-atelier', label: 'Cupcake 3D', href: '#cupcake-atelier' },
   { id: 'shop', label: 'Cake Art Shop', href: '#shop' },
   { id: 'pancake-stacks', label: 'Pancake Bar', href: '#pancake-stacks' },
+  { id: 'cupcake-atelier', label: 'Cupcake 3D', href: '#cupcake-atelier' },
   { id: 'about', label: 'Our Story', href: '#about' },
   { id: 'reviews', label: 'Reviews', href: '#reviews' },
   { id: 'contact', label: 'Contact', href: '#contact' },
@@ -39,7 +39,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
         return;
       }
 
-      const sectionIds = ['contact', 'reviews', 'about', 'pancake-stacks', 'shop', 'cupcake-atelier'];
+      const sectionIds = ['contact', 'reviews', 'about', 'cupcake-atelier', 'pancake-stacks', 'shop'];
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (el) {

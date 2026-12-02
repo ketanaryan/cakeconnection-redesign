@@ -208,19 +208,12 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
         />
 
-        {/* 3. Interactive Three.js 3D Cupcake Atelier & Glaze Bar */}
-        <Suspense fallback={<div className="h-[620px] bg-[#1B0B04]" />}>
-          <CupcakeAtelierShowcase
-            onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
-          />
-        </Suspense>
-
-        {/* 4. Circular Categories Showcase */}
+        {/* 3. Circular Categories Showcase */}
         <CakeArtCategories
           onSelectCategory={(catId) => setActiveCategory(catId)}
         />
 
-        {/* 5. Cake Art Shop (Our Sweet Creations Grid + Optional Box Builder) */}
+        {/* 4. Cake Art Shop (Our Sweet Creations Grid + Optional Box Builder) */}
         <CakeArtShop
           products={[...CAKE_PRODUCTS, ...FLORAL_BOUQUETS]}
           activeCategory={activeCategory}
@@ -229,7 +222,7 @@ export const App: React.FC = () => {
           onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
         />
 
-        {/* 5.5 STACKS Pinned Scroll-Story Pancake Bar (Interactive Syrup Dye + 3-Layer Stack) */}
+        {/* 5. STACKS Pinned Scroll-Story Pancake Bar (Interactive Syrup Dye + 3-Layer Stack) */}
         <Suspense fallback={<div className="h-screen bg-[#FAF2D8]" />}>
           <StacksPancakeShowcase
             stacksProducts={CAKE_PRODUCTS.filter((p) => p.category === 'stacks')}
@@ -259,6 +252,13 @@ export const App: React.FC = () => {
               const el = document.getElementById('shop');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
+          />
+        </Suspense>
+
+        {/* 6.8 Interactive Three.js 3D Cupcake Atelier & Glaze Bar (Below Florals) */}
+        <Suspense fallback={<div className="h-[620px] bg-[#1B0B04]" />}>
+          <CupcakeAtelierShowcase
+            onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
           />
         </Suspense>
 
