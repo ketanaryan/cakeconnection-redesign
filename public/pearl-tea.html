@@ -1,0 +1,2886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cake Connection · Artisan Cupcake Atelier</title>
+  <style>
+    @font-face {
+      font-family: 'BSD';
+      font-style: normal;
+      font-weight: 800;
+      font-display: block;
+      src: url('https://fonts.gstatic.com/s/bigshouldersdisplay/v24/fC1_PZJEZG-e9gHhdI4-NBbfd2ys3SjJCx1czNDu.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'BSD';
+      font-style: normal;
+      font-weight: 900;
+      font-display: block;
+      src: url('https://fonts.gstatic.com/s/bigshouldersdisplay/v24/fC1_PZJEZG-e9gHhdI4-NBbfd2ys3SjJCx1czNDu.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'DMM';
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+      src: url('https://fonts.gstatic.com/s/dmmono/v16/aFTU7PB1QTsUX8KYthqQBA.woff2') format('woff2');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #1B0B04; overflow-x: hidden; }
+    html.locked { overflow: hidden; height: 100%; }
+    body { background: #1B0B04; color: #D9A066; font-family: 'DMM', monospace; overflow-x: hidden; min-height: 100dvh; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: pan-y;
+    }
+
+    #spacer {
+      position: relative;
+      width: 1px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 4;
+      background: #D9A066;
+      color: #1B0B04;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-101%);
+      transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+      pointer-events: none;
+    }
+    #bar.on { transform: translateY(0); }
+
+    .bar-tag {
+      font-family: 'DMM', monospace;
+      font-weight: 400;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: #1B0B04;
+      text-align: center;
+    }
+
+    .bar-left, .bar-right {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      background: #D9A066;
+      color: #1B0B04;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .35s ease;
+    }
+    #loader.fade { opacity: 0; pointer-events: none; }
+
+    .loader-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: min(34vmin, 210px);
+      height: min(34vmin, 210px);
+      display: grid;
+      place-items: center;
+    }
+
+    .loader-svg {
+      width: 100%;
+      height: 100%;
+      animation: loaderSpin 6s linear infinite;
+    }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+
+    .loader-svg text {
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: 30px;
+      fill: #1B0B04;
+      text-transform: uppercase;
+    }
+
+    .loader-pct {
+      position: absolute;
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: min(6vmin, 38px);
+      color: #1B0B04;
+      letter-spacing: .02em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-svg { animation: none !important; }
+      #bar, #loader { transition: none !important; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1 class="sr-only">Cake Connection Cupcake Atelier — click the cupcake or press Enter to pour caramel ganache, then scroll.</h1>
+
+  <canvas id="gl"></canvas>
+  <div id="spacer"></div>
+
+  <header id="bar" aria-hidden="true">
+    <div class="bar-left" id="bar-left">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#AF97CB">
+        <path d="M12 0 C13.4 8.6 15.4 10.6 24 12 C15.4 13.4 13.4 15.4 12 24 C10.6 15.4 8.6 13.4 0 12 C8.6 10.6 10.6 8.6 12 0 Z"/>
+      </svg>
+    </div>
+    <div class="bar-tag" id="bar-tag">100% EGGLESS CUPCAKES, FROSTED TO ORDER</div>
+    <div class="bar-right" id="bar-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#AF97CB">
+        <path d="M12 0 C13.4 8.6 15.4 10.6 24 12 C15.4 13.4 13.4 15.4 12 24 C10.6 15.4 8.6 13.4 0 12 C8.6 10.6 10.6 8.6 12 0 Z"/>
+      </svg>
+      <svg width="22" height="14" viewBox="0 0 22 14" fill="#AF97CB">
+        <rect x="0" y="5" width="3" height="9" rx="1.5"/>
+        <rect x="6" y="1" width="3" height="13" rx="1.5"/>
+        <rect x="12" y="3" width="3" height="11" rx="1.5"/>
+        <rect x="18" y="6" width="3" height="8" rx="1.5"/>
+      </svg>
+    </div>
+  </header>
+
+  <div id="loader">
+    <div class="loader-top" id="loader-top">
+      <div class="bar-tag" id="loader-tag">100% EGGLESS CUPCAKES, FROSTED TO ORDER</div>
+    </div>
+    <div class="loader-ring-wrap">
+      <svg class="loader-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <path id="loader-circle" d="M 100,100 m -74,0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0"/>
+        </defs>
+        <text>
+          <textPath href="#loader-circle" startOffset="0%" textLength="462" lengthAdjust="spacing">
+            WHIPPING UP YOUR CUPCAKE ✦
+          </textPath>
+        </text>
+      </svg>
+      <div class="loader-pct" id="loader-pct">0%</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const COL_STAGE = '#1B0B04';
+    const COL_INK = '#D9A066';
+    const COL_LILAC = '#AF97CB';
+    const COL_CREAM = '#F2E6D5';
+    const COL_CHOCO = '#2A1208';
+    const COL_SEC2_TEXT = '#3A1608';
+    const COL_SEC2_GHOST = '#C58C55';
+    const COL_SEC3_FILL = '#4B2A6E';
+    const COL_FROST_PRINT = '#C9894A';
+    const COL_GANACHE_CORE = '#5A2C10';
+
+    const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const IS_COARSE = window.matchMedia('(pointer: coarse)').matches;
+
+    document.documentElement.classList.add('locked');
+
+    const glCanvas = document.getElementById('gl');
+    const spacerEl = document.getElementById('spacer');
+    const barEl = document.getElementById('bar');
+    const barTagEl = document.getElementById('bar-tag');
+    const barLeftEl = document.getElementById('bar-left');
+    const barRightEl = document.getElementById('bar-right');
+    const loaderEl = document.getElementById('loader');
+    const loaderTopEl = document.getElementById('loader-top');
+    const loaderTagEl = document.getElementById('loader-tag');
+    const loaderPctEl = document.getElementById('loader-pct');
+
+    // Helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const crange = (v, i0, i1, o0, o1) => {
+      const t = clamp((v - i0) / (i1 - i0), 0, 1);
+      return o0 + (o1 - o0) * t;
+    };
+    const range = (v, i0, i1, o0, o1) => o0 + (o1 - o0) * ((v - i0) / (i1 - i0));
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 4);
+    const easeInOutExpo = (t) => {
+      t = clamp(t, 0, 1);
+      if (t === 0) return 0;
+      if (t === 1) return 1;
+      return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+    };
+    const easeOutBack = (t) => {
+      t = clamp(t, 0, 1);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const easeOutBounce = (x) => {
+      const n1 = 7.5625, d1 = 2.75;
+      if (x < 1 / d1) return n1 * x * x;
+      if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+      if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+      return n1 * (x -= 2.625 / d1) * x + 0.984375;
+    };
+
+    function cubicBezier(x1, y1, x2, y2) {
+      return (t) => {
+        t = clamp(t, 0, 1);
+        let u = t;
+        for (let i = 0; i < 6; i++) {
+          const bx = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t;
+          const dbx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+          if (Math.abs(dbx) < 1e-5) break;
+          u = clamp(u - bx / dbx, 0, 1);
+        }
+        return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+      };
+    }
+
+    const bezTumble = cubicBezier(0.5, 0, 0.5, 1);
+    const bezLetter = cubicBezier(0.25, 0.46, 0.45, 0.94);
+    const bezTab1 = cubicBezier(0.5, 0.0031, 0.7551, 0.8846);
+    const bezTab2 = cubicBezier(0.5964, 0.0958, 0.5, 1);
+    const bezHole = cubicBezier(0.7437, 0.0063, 0.5, 1);
+
+    function linColor(hex) {
+      return new THREE.Color(hex);
+    }
+
+    // Vertex-safe GLSL noise helpers (NO dFdx/dFdy here!)
+    const GLSL_NOISE = `
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      vec2 hash22(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }
+      vec3 permute3(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod(i, 289.0);
+        vec3 p = permute3(permute3(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+      float crange(float v, float i0, float i1, float o0, float o1) {
+        return mix(o0, o1, clamp((v - i0) / (i1 - i0), 0.0, 1.0));
+      }
+    `;
+
+    // Fragment-only derivative antialiasing helper
+    const GLSL_AASTEP = `
+      float aastep(float threshold, float value) {
+        float af = length(vec2(dFdx(value), dFdy(value))) * 0.70710678;
+        return smoothstep(threshold - af, threshold + af, value);
+      }
+    `;
+
+    // Renderer in Linear Space
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let DPR = Math.min(2, window.devicePixelRatio || 1);
+    let isPortrait = W / H < 0.82;
+    let isPhone = IS_COARSE && Math.min(W, H) < 600;
+    let scaleS = 1;
+
+    function layoutMetrics() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      isPortrait = W / H < 0.82;
+      isPhone = IS_COARSE && Math.min(W, H) < 600;
+      scaleS = isPortrait ? Math.min(W / 390, H / 844) : Math.min(W / 1440, H / 900);
+
+      const sBar = Math.min(W / 1440, H / 900);
+      const barH = Math.max(34, 50 * sBar);
+      const fontSize = isPortrait ? Math.max(8.5, Math.min(11, W * 0.0235)) : Math.max(11, 15 * sBar);
+      const padEdge = isPortrait ? 10 : Math.max(16, 46 * sBar);
+      barEl.style.height = barH + 'px';
+      loaderTopEl.style.height = barH + 'px';
+      [barTagEl, loaderTagEl].forEach((el) => {
+        el.style.fontSize = fontSize + 'px';
+        el.style.letterSpacing = isPortrait ? '0.03em' : 'clamp(.02em, 1vw, .12em)';
+      });
+      barLeftEl.style.left = padEdge + 'px';
+      barRightEl.style.right = padEdge + 'px';
+    }
+
+    layoutMetrics();
+
+    function mapPt(dx, dy) {
+      if (isPortrait) {
+        const ox = (W - 390 * scaleS) * 0.5;
+        const oy = (H - 844 * scaleS) * 0.5;
+        return { x: ox + dx * scaleS, y: oy + dy * scaleS };
+      }
+      let px, py;
+      if (dx < 360) px = dx * scaleS;
+      else if (dx > 1080) px = W - (1440 - dx) * scaleS;
+      else px = W * 0.5 + (dx - 720) * scaleS;
+
+      if (dy < 180) py = dy * scaleS;
+      else if (dy > 720) py = H - (900 - dy) * scaleS;
+      else py = H * 0.5 + (dy - 450) * scaleS;
+      return { x: px, y: py };
+    }
+
+    let views = [];
+    let totalScrollH = 0;
+
+    function updateViews() {
+      const s2Factor = isPhone ? 1.8 : 5.8;
+      const h1 = 1.3 * 1.05 * H;
+      const h2 = s2Factor * 1.05 * H;
+      const h3 = 4.5 * 1.05 * H;
+      views = [
+        { key: 'hero', start: 0, height: h1 },
+        { key: 'sec2', start: h1, height: h2 },
+        { key: 'sec3', start: h1 + h2, height: h3 },
+      ];
+      totalScrollH = h1 + h2 + h3;
+      spacerEl.style.height = totalScrollH + 'px';
+    }
+    updateViews();
+
+    function makeRT(w, h) {
+      return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+      });
+    }
+
+    let viewHeroRT = makeRT(W * DPR, H * DPR);
+    let viewSec2RT = makeRT(W * DPR, H * DPR);
+    let viewSec3RT = makeRT(W * DPR, H * DPR);
+    let heroBaseRT = makeRT(W * DPR, H * DPR);
+    let sec2BaseRT = makeRT(W * DPR, H * DPR);
+    let liqA = makeRT(Math.round(W * 0.3), Math.round(H * 0.3));
+    let liqB = makeRT(Math.round(W * 0.3), Math.round(H * 0.3));
+    let pfRT = makeRT(Math.round(W * 0.5), Math.round(H * 0.5));
+    let trailA = makeRT(160, Math.max(64, Math.round(160 * (H / W))));
+    let trailB = makeRT(160, Math.max(64, Math.round(160 * (H / W))));
+
+    const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const fsGeo = new THREE.PlaneGeometry(2, 2);
+
+    // ---------------------------------------------------------
+    // Canvas Art Generators + Bakery Toppings 2x2 Sprite Sheet
+    // ---------------------------------------------------------
+    function drawSparklePath(ctx, cx, cy, r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.bezierCurveTo(cx + 0.12 * r, cy - 0.3 * r, cx + 0.3 * r, cy - 0.12 * r, cx + r, cy);
+      ctx.bezierCurveTo(cx + 0.3 * r, cy + 0.12 * r, cx + 0.12 * r, cy + 0.3 * r, cx, cy + r);
+      ctx.bezierCurveTo(cx - 0.12 * r, cy + 0.3 * r, cx - 0.3 * r, cy + 0.12 * r, cx - r, cy);
+      ctx.bezierCurveTo(cx - 0.3 * r, cy - 0.12 * r, cx - 0.12 * r, cy - 0.3 * r, cx, cy - r);
+      ctx.closePath();
+    }
+
+    // Procedural 1024x1024 2x2 Bakery Toppings Sheet:
+    // Q0 (top-left): Glossy Belgian Dark Chocolate Truffle Sphere
+    // Q1 (top-right): Glazed Strawberry Berry Jewel
+    // Q2 (bottom-left): Golden Salted-Caramel Fudge Cube
+    // Q3 (bottom-right): Lilac Vanilla-Berry Macaron / Meringue Kiss
+    function makeBakeryToppingsTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 1024);
+
+      const drawSphere = (cx, cy, r, baseCol, midCol, hiCol, sprinkleSpec = false) => {
+        ctx.save();
+        const g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.34, r * 0.08, cx, cy, r);
+        g.addColorStop(0, hiCol);
+        g.addColorStop(0.35, midCol);
+        g.addColorStop(0.85, baseCol);
+        g.addColorStop(1, '#120602');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Studio glossy highlight
+        ctx.fillStyle = 'rgba(255,250,242,0.85)';
+        ctx.beginPath();
+        ctx.ellipse(cx - r * 0.34, cy - r * 0.34, r * 0.18, r * 0.11, -0.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm rim light
+        ctx.strokeStyle = 'rgba(255,225,180,0.28)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 4, 0.25 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+
+        if (sprinkleSpec) {
+          ctx.fillStyle = '#D9A066';
+          for (const [ox, oy, sr] of [[0.2, 0.25, 10], [-0.1, 0.38, 8], [0.35, -0.05, 9], [-0.3, 0.05, 7]]) {
+            ctx.beginPath();
+            ctx.arc(cx + ox * r, cy + oy * r, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      };
+
+      const drawCube = (cx, cy, sz, topCol, leftCol, rightCol, drizzCol) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.18);
+        const s = sz * 0.72;
+        // Isometric top face
+        ctx.fillStyle = topCol;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.92, -s * 0.45);
+        ctx.lineTo(0, s * 0.08);
+        ctx.lineTo(-s * 0.92, -s * 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Left face
+        ctx.fillStyle = leftCol;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.92, -s * 0.45);
+        ctx.lineTo(0, s * 0.08);
+        ctx.lineTo(0, s * 0.98);
+        ctx.lineTo(-s * 0.92, s * 0.42);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right face
+        ctx.fillStyle = rightCol;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.08);
+        ctx.lineTo(s * 0.92, -s * 0.45);
+        ctx.lineTo(s * 0.92, s * 0.42);
+        ctx.lineTo(0, s * 0.98);
+        ctx.closePath();
+        ctx.fill();
+
+        // Caramel/Sugar specular highlight edge
+        ctx.strokeStyle = drizzCol;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.84, -s * 0.42);
+        ctx.lineTo(0, s * 0.04);
+        ctx.lineTo(s * 0.84, -s * 0.42);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Q0: Top-Left (Belgian Dark Chocolate Truffle Pearl)
+      drawSphere(256, 256, 175, '#2A1208', '#4A200E', '#9C5E35', true);
+
+      // Q1: Top-Right (Glazed Ruby Raspberry / Berry Truffle)
+      drawSphere(768, 256, 175, '#7A1727', '#C92A42', '#FF9EAD', false);
+
+      // Q2: Bottom-Left (Golden Caramel Biscoff Fudge Cube)
+      drawCube(256, 768, 200, '#F5C66E', '#D9923B', '#A35E18', 'rgba(255,248,225,0.65)');
+
+      // Q3: Bottom-Right (Lilac Taro Cream Meringue Cube)
+      drawCube(768, 768, 200, '#DFCBF2', '#B797D8', '#7B54A6', 'rgba(255,255,255,0.65)');
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function makeFrostingTopTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = COL_CREAM;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Buttercream spiral ridges seen top-down
+      for (let ring = 480; ring >= 70; ring -= 42) {
+        const shade = ring % 84 === 0 ? 'rgba(201,137,74,0.12)' : 'rgba(255,255,255,0.22)';
+        ctx.strokeStyle = shade;
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2.1; a += 0.1) {
+          const r = ring + Math.sin(a * 8) * 6;
+          const x = 512 + Math.cos(a) * r;
+          const y = 512 + Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Soft studio highlight & warm toasted edge
+      const g = ctx.createRadialGradient(420, 410, 30, 512, 512, 512);
+      g.addColorStop(0, 'rgba(255,255,255,0.16)');
+      g.addColorStop(0.55, 'rgba(255,255,255,0)');
+      g.addColorStop(1, 'rgba(130,85,45,0.22)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Caramel sparkles & cocoa pearls on frosting top
+      const marks = [
+        [-0.02, -0.33, 'sparkle', 0.085],
+        [0.25, -0.24, 'dots', 0.07],
+        [-0.33, -0.12, 'outlined', 0.075],
+        [0.05, -0.05, 'sparkle', 0.06],
+        [0.3, 0.08, 'sparkle', 0.075],
+        [-0.15, 0.12, 'dots', 0.075],
+        [0.12, 0.26, 'sparkle', 0.07],
+        [-0.33, 0.25, 'sparkle', 0.07],
+        [0.33, -0.02, 'outlined', 0.06],
+        [-0.05, 0.38, 'dots', 0.06],
+        [-0.2, -0.3, 'dots', 0.055],
+        [0.18, -0.4, 'outlined', 0.05],
+      ];
+
+      ctx.fillStyle = COL_FROST_PRINT;
+      ctx.strokeStyle = COL_FROST_PRINT;
+      ctx.lineWidth = 6;
+
+      for (const [fx, fy, kind, fs] of marks) {
+        const cx = (0.5 + fx) * 1024;
+        const cy = (0.5 + fy) * 1024;
+        const R = fs * 1024;
+        if (kind === 'sparkle') {
+          drawSparklePath(ctx, cx, cy, R);
+          ctx.fill();
+        } else if (kind === 'outlined') {
+          drawSparklePath(ctx, cx, cy, R);
+          ctx.stroke();
+        } else if (kind === 'dots') {
+          for (const [dx, dy] of [[-0.45, 0.3], [0.45, 0.3], [0, -0.4]]) {
+            ctx.beginPath();
+            ctx.arc(cx + dx * R, cy + dy * R, 0.42 * R, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeGlyphTexture(char, weight = 900, px = 220) {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      ctx.font = `${weight} ${px}px BSD, sans-serif`;
+      const m = ctx.measureText(char);
+      const cw = Math.max(16, Math.ceil(m.width + px * 0.22));
+      const ch = Math.ceil(px * 1.15);
+      c.width = cw;
+      c.height = ch;
+
+      ctx.font = `${weight} ${px}px BSD, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      const baseY = px * 0.88;
+      const cx = cw * 0.5;
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#00FF00';
+      ctx.lineWidth = Math.max(2, px * 0.035);
+      ctx.lineJoin = 'round';
+      ctx.strokeText(char, cx, baseY);
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#FF0000';
+      ctx.fillText(char, cx, baseY);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return { tex, width: cw, height: ch, advance: m.width, cap: px };
+    }
+
+    function makeStickerTex(drawFn, size = 512, w = size, h = size) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      return tex;
+    }
+
+    function buildStarburstTex() {
+      return makeStickerTex((ctx, w, h) => {
+        const cx = w / 2, cy = h / 2, r = w * 0.44;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((-8 * Math.PI) / 180);
+        ctx.fillStyle = COL_INK;
+        ctx.beginPath();
+        const spikes = 24;
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.8;
+          const a = (i / (spikes * 2)) * Math.PI * 2;
+          const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = COL_STAGE;
+        ctx.font = `900 ${Math.round(0.42 * r)}px BSD, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('100%', 0, -0.2 * r);
+        ctx.fillText('EGGLESS', 0, 0.24 * r);
+        ctx.restore();
+      }, 512);
+    }
+
+    function buildRingBadgeTex() {
+      return makeStickerTex((ctx, w, h) => {
+        const cx = w / 2, cy = h / 2, r = w * 0.44;
+        ctx.strokeStyle = COL_INK;
+        ctx.lineWidth = (3.2 / 88) * r;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = COL_INK;
+        for (const [dx, dy] of [[-0.13, 0.06], [0.13, 0.06], [0, -0.16]]) {
+          ctx.beginPath();
+          ctx.arc(cx + dx * r, cy + dy * r, 0.13 * r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const label = 'BELGIAN COCOA ✦ BELGIAN COCOA ✦ ';
+        ctx.font = `800 ${Math.round(0.24 * r)}px BSD, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tr = 0.74 * r;
+        for (let i = 0; i < label.length; i++) {
+          const a = (i / label.length) * Math.PI * 2 - Math.PI / 2;
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * tr, cy + Math.sin(a) * tr);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.fillText(label[i], 0, 0);
+          ctx.restore();
+        }
+      }, 512);
+    }
+
+    function buildTagTex(label, wDesign, hDesign) {
+      return makeStickerTex((ctx, w, h) => {
+        ctx.fillStyle = COL_INK;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = COL_STAGE;
+        const fs = Math.round(0.58 * h);
+        ctx.font = `800 ${fs}px BSD, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const sp = 0.02 * h;
+        let total = 0;
+        for (let i = 0; i < label.length; i++) {
+          total += ctx.measureText(label[i]).width + (i < label.length - 1 ? sp : 0);
+        }
+        let cur = (w - total) * 0.5;
+        for (let i = 0; i < label.length; i++) {
+          const cw = ctx.measureText(label[i]).width;
+          ctx.fillText(label[i], cur + cw * 0.5, h * 0.54);
+          cur += cw + sp;
+        }
+      }, 512, wDesign * 2, hDesign * 2);
+    }
+
+    function buildCurvedFrostTex() {
+      const size = 1024;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const cx = size / 2, cy = size / 2;
+      const rScale = size / 660;
+      const rad = 262 * rScale;
+      const fs = 40 * rScale;
+      const str = 'FROST RESPONSIBLY';
+      ctx.fillStyle = COL_INK;
+      ctx.font = `800 ${Math.round(fs)}px BSD, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const gap = 0.06 * fs;
+      const widths = [...str].map((ch) => ctx.measureText(ch).width + gap);
+      const totalArc = widths.reduce((a, b) => a + b, 0);
+      const startAngle = Math.PI * 0.5 + totalArc / (2 * rad);
+
+      let curArc = 0;
+      for (let i = 0; i < str.length; i++) {
+        const w = widths[i];
+        const a = startAngle - (curArc + w * 0.5) / rad;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+        ctx.rotate(a - Math.PI * 0.5);
+        ctx.fillText(str[i], 0, 0);
+        ctx.restore();
+        curArc += w;
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildEyesTex() {
+      return makeStickerTex((ctx, w, h) => {
+        ctx.strokeStyle = COL_INK;
+        ctx.fillStyle = COL_INK;
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        const cy = h * 0.52;
+        const ex1 = w * 0.44, ex2 = w * 0.7;
+        for (const ex of [ex1, ex2]) {
+          ctx.beginPath();
+          ctx.ellipse(ex, cy, 32, 50, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(ex + 10, cy + 12, 16, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, cy - 16);
+        ctx.lineTo(w * 0.23, cy - 6);
+        ctx.moveTo(w * 0.12, cy + 12);
+        ctx.lineTo(w * 0.22, cy + 12);
+        ctx.stroke();
+      }, 256);
+    }
+
+    function buildSmileyTex(color = COL_INK) {
+      return makeStickerTex((ctx, w, h) => {
+        const cx = w / 2, cy = h / 2, r = w * 0.42;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = Math.max(8, 0.085 * r);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.3, cy - r * 0.18, r * 0.09, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.3, cy - r * 0.18, r * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.04, r * 0.46, 0.18 * Math.PI, 0.82 * Math.PI);
+        ctx.stroke();
+      }, 256);
+    }
+
+    function buildStarClusterTex() {
+      return makeStickerTex((ctx, w, h) => {
+        const cx = w / 2, cy = h / 2, sc = w / 160;
+        ctx.fillStyle = COL_LILAC;
+        drawSparklePath(ctx, cx, cy, 22 * sc);
+        ctx.fill();
+        drawSparklePath(ctx, cx + 26 * sc, cy - 24 * sc, 11 * sc);
+        ctx.fill();
+        ctx.strokeStyle = COL_INK;
+        ctx.lineWidth = 4 * sc;
+        ctx.lineCap = 'round';
+        const px = cx - 24 * sc, py = cy + 26 * sc, pr = 8 * sc;
+        ctx.beginPath();
+        ctx.moveTo(px - pr, py);
+        ctx.lineTo(px + pr, py);
+        ctx.moveTo(px, py - pr);
+        ctx.lineTo(px, py + pr);
+        ctx.stroke();
+      }, 256);
+    }
+
+    function buildIconTex(kind, color) {
+      return makeStickerTex((ctx, w, h) => {
+        const cx = w / 2, cy = h / 2, r = w * 0.38;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(4, w * 0.055);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (kind === 'sparkle') {
+          drawSparklePath(ctx, cx, cy, r);
+          ctx.fill();
+        } else if (kind === 'outlined') {
+          drawSparklePath(ctx, cx, cy, r);
+          ctx.stroke();
+        } else if (kind === 'plus') {
+          ctx.beginPath();
+          ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+          ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+          ctx.stroke();
+        } else if (kind === 'asterisk') {
+          for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r);
+            ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+            ctx.stroke();
+          }
+        } else if (kind === 'lightning') {
+          ctx.beginPath();
+          ctx.moveTo(cx + r * 0.15, cy - r);
+          ctx.lineTo(cx - r * 0.45, cy + r * 0.08);
+          ctx.lineTo(cx + r * 0.02, cy + r * 0.08);
+          ctx.lineTo(cx - r * 0.18, cy + r);
+          ctx.lineTo(cx + r * 0.48, cy - r * 0.08);
+          ctx.lineTo(cx - r * 0.02, cy - r * 0.08);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (kind === 'smiley') {
+          const s = buildSmileyTex(color);
+          ctx.drawImage(s.image, 0, 0, w, h);
+        } else if (kind === 'flower') {
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.34, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (kind === 'squiggle') {
+          ctx.beginPath();
+          ctx.moveTo(cx - r, cy + r * 0.2);
+          ctx.bezierCurveTo(cx - r * 0.4, cy - r * 0.8, cx + r * 0.2, cy + r * 0.8, cx + r, cy - r * 0.3);
+          ctx.stroke();
+        } else if (kind === 'dots') {
+          for (const [dx, dy] of [[-0.45, 0.3], [0.45, 0.3], [0, -0.4]]) {
+            ctx.beginPath();
+            ctx.arc(cx + dx * r, cy + dy * r, r * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (kind === 'cupcake') {
+          // Cute fluted cupcake icon with cherry dome
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.52, cy - r * 0.05);
+          ctx.lineTo(cx + r * 0.52, cy - r * 0.05);
+          ctx.lineTo(cx + r * 0.36, cy + r * 0.68);
+          ctx.lineTo(cx - r * 0.36, cy + r * 0.68);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy - r * 0.12, r * 0.54, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy - r * 0.72, r * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }, 128);
+    }
+
+    function resampleCatmull(pts, n = 220) {
+      const vectors = pts.map(([x, y]) => new THREE.Vector2(x, y));
+      const res = [];
+      for (let i = 0; i < n; i++) {
+        const u = (i / (n - 1)) * (vectors.length - 1);
+        const idx = Math.min(vectors.length - 2, Math.floor(u));
+        const f = u - idx;
+        const p0 = vectors[Math.max(0, idx - 1)];
+        const p1 = vectors[idx];
+        const p2 = vectors[idx + 1];
+        const p3 = vectors[Math.min(vectors.length - 1, idx + 2)];
+        const x = 0.5 * (2 * p1.x + (-p0.x + p2.x) * f + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * f * f + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * f * f * f);
+        const y = 0.5 * (2 * p1.y + (-p0.y + p2.y) * f + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * f * f + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * f * f * f);
+        res.push([x, y]);
+      }
+      return res;
+    }
+
+    function createDrawStrokeController(rawPts, hasArrowHead = false, color = COL_INK, pad = 40) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const pts = resampleCatmull(rawPts, 220);
+      for (const [x, y] of pts) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+      const bw = Math.max(60, maxX - minX);
+      const bh = Math.max(60, maxY - minY);
+
+      const c = document.createElement('canvas');
+      c.width = Math.round(bw * 2);
+      c.height = Math.round(bh * 2);
+      const ctx = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      let lastDrawn = -1;
+
+      function update(progress) {
+        progress = clamp(progress, 0, 1);
+        const count = Math.round(progress * pts.length);
+        if (count === lastDrawn) return;
+        lastDrawn = count;
+
+        ctx.clearRect(0, 0, c.width, c.height);
+        if (count < 2) {
+          tex.needsUpdate = true;
+          return;
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const px = (pts[i][0] - minX) * 2;
+          const py = (pts[i][1] - minY) * 2;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        if (hasArrowHead && progress > 0.97) {
+          const pEnd = pts[pts.length - 1];
+          const pPrev = pts[pts.length - 6];
+          const ang = Math.atan2(pEnd[1] - pPrev[1], pEnd[0] - pPrev[0]);
+          const ex = (pEnd[0] - minX) * 2;
+          const ey = (pEnd[1] - minY) * 2;
+          const len = 36;
+          ctx.beginPath();
+          ctx.moveTo(ex - len * Math.cos(ang - 0.55), ey - len * Math.sin(ang - 0.55));
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(ex - len * Math.cos(ang + 0.55), ey - len * Math.sin(ang + 0.55));
+          ctx.stroke();
+        }
+        tex.needsUpdate = true;
+      }
+
+      return { tex, minX, minY, bw, bh, cx: minX + bw * 0.5, cy: minY + bh * 0.5, update };
+    }
+
+    // ---------------------------------------------------------
+    // Procedural 3D Frosted Cupcake Model (Three.js)
+    // ---------------------------------------------------------
+    let loaderPctShown = 0;
+    let cupReady = false;
+    let spriteReady = false;
+    let fontsReady = false;
+    let heroBuilt = false;
+
+    const scene3D = new THREE.Scene();
+    const cupCam = new THREE.PerspectiveCamera(30, W / H, 0.1, 40);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene3D.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene3D.environmentIntensity = 0.6;
+
+    const hemi = new THREE.HemisphereLight('#FFF4E6', '#3A2010', 0.65);
+    scene3D.add(hemi);
+    const dir1 = new THREE.DirectionalLight('#FFFFFF', 1.15);
+    dir1.position.set(-3, 4, 6);
+    scene3D.add(dir1);
+    const dir2 = new THREE.DirectionalLight('#FFD7A8', 0.65);
+    dir2.position.set(4, -2, 3);
+    scene3D.add(dir2);
+
+    const cupWrapper = new THREE.Group();
+    const cupGroup = new THREE.Group();
+    const cupPivot = new THREE.Group();
+    cupPivot.rotation.x = Math.PI * 0.5;
+    cupGroup.add(cupPivot);
+    cupWrapper.add(cupGroup);
+    scene3D.add(cupWrapper);
+
+    const lidR = 1.0;
+    const toolLength = 1.3 * lidR;
+    let pipingToolMesh = null;
+    let holeMesh = null;
+    const holeAnchor = new THREE.Object3D();
+
+    function buildProcedural3DCupcake() {
+      // 1. Fluted golden parchment cupcake wrapper base (top at y = -0.14)
+      const linerGeo = new THREE.CylinderGeometry(1.03, 0.72, 1.12, 56, 1, false);
+      const posAttr = linerGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+        const rad = Math.hypot(vx, vz);
+        if (rad > 0.1) {
+          const ang = Math.atan2(vz, vx);
+          const flute = Math.cos(ang * 28) * 0.036;
+          const sc = (rad + flute) / rad;
+          posAttr.setX(i, vx * sc);
+          posAttr.setZ(i, vz * sc);
+        }
+      }
+      linerGeo.computeVertexNormals();
+      const linerMat = new THREE.MeshStandardMaterial({
+        color: linColor('#C9894A'),
+        roughness: 0.42,
+        metalness: 0.05,
+        envMapIntensity: 0.8,
+      });
+      const liner = new THREE.Mesh(linerGeo, linerMat);
+      liner.position.y = -0.68;
+      cupPivot.add(liner);
+
+      // 2. Baked Belgian cocoa sponge crown peering beneath buttercream collar
+      const spongeGeo = new THREE.SphereGeometry(0.99, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.52);
+      spongeGeo.scale(1, 0.20, 1);
+      const spongeMat = new THREE.MeshStandardMaterial({
+        color: linColor('#4A2311'),
+        roughness: 0.78,
+        metalness: 0,
+      });
+      const sponge = new THREE.Mesh(spongeGeo, spongeMat);
+      sponge.position.y = -0.22;
+      cupPivot.add(sponge);
+
+      // 3. Cream buttercream top swirl disc (seen cleanly top-down at y = 0!)
+      const frostSideMat = new THREE.MeshStandardMaterial({
+        color: linColor(COL_CREAM),
+        roughness: 0.48,
+        metalness: 0,
+        envMapIntensity: 0.4,
+      });
+      const frostCollar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.12, 20, 64), frostSideMat);
+      frostCollar.rotation.x = Math.PI * 0.5;
+      frostCollar.position.y = -0.04;
+      cupPivot.add(frostCollar);
+
+      // Frosting Art Top Disc with custom caramel/sprinkle art
+      const lidMat = new THREE.MeshStandardMaterial({
+        map: makeFrostingTopTexture(),
+        roughness: 0.5,
+        metalness: 0,
+        envMapIntensity: 0.35,
+        color: new THREE.Color(0.92, 0.89, 0.86),
+      });
+      const lidMesh = new THREE.Mesh(new THREE.CircleGeometry(0.965 * lidR, 64), lidMat);
+      lidMesh.rotation.x = -Math.PI * 0.5;
+      lidMesh.position.y = 0.004;
+      cupPivot.add(lidMesh);
+
+      // 4. Molten caramel-chocolate center glaze pool
+      holeMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(0.18 * lidR, 40),
+        new THREE.MeshBasicMaterial({ color: linColor(COL_GANACHE_CORE) })
+      );
+      holeMesh.rotation.x = -Math.PI * 0.5;
+      holeMesh.position.y = 0.006;
+      holeMesh.scale.setScalar(0.0001);
+      cupPivot.add(holeMesh);
+      cupPivot.add(holeAnchor);
+      holeAnchor.position.set(0, 0.006, 0);
+
+      // 5. Golden Caramel Drizzler / Piping Stick (swings upright & plunges into frosting!)
+      const toolAxis = new THREE.Group();
+      toolAxis.rotation.y = 0.2 * Math.PI;
+      cupPivot.add(toolAxis);
+
+      const toolGroup = new THREE.Group();
+      const sRad = 0.105 * lidR;
+      const cylGeo = new THREE.CylinderGeometry(sRad, sRad * 0.88, toolLength, 32, 1, true);
+      cylGeo.translate(0, toolLength * 0.5, 0);
+      const toolMat = new THREE.MeshPhysicalMaterial({
+        color: linColor('#C98A4E'),
+        roughness: 0.26,
+        metalness: 0.08,
+        clearcoat: 0.65,
+        side: THREE.DoubleSide,
+      });
+      toolGroup.add(new THREE.Mesh(cylGeo, toolMat));
+
+      const innerDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(sRad * 0.9, 24),
+        new THREE.MeshBasicMaterial({ color: linColor('#6B3812'), side: THREE.DoubleSide })
+      );
+      innerDisc.rotation.x = -Math.PI * 0.5;
+      innerDisc.position.y = toolLength - 0.002;
+      toolGroup.add(innerDisc);
+
+      const lip = new THREE.Mesh(
+        new THREE.TorusGeometry(sRad * 0.96, sRad * 0.075, 10, 28),
+        toolMat
+      );
+      lip.rotation.x = Math.PI * 0.5;
+      lip.position.y = toolLength;
+      toolGroup.add(lip);
+
+      toolGroup.rotation.z = (-80 * Math.PI) / 180;
+      toolAxis.add(toolGroup);
+      pipingToolMesh = toolGroup;
+
+      cupReady = true;
+    }
+
+    buildProcedural3DCupcake();
+    const toppingsTex = makeBakeryToppingsTexture();
+    spriteReady = true;
+
+    Promise.all([
+      document.fonts.load('900 100px BSD'),
+      document.fonts.load('800 100px BSD'),
+      document.fonts.load('400 20px DMM'),
+    ]).catch(() => {}).then(() => {
+      fontsReady = true;
+      buildAllScenes();
+    });
+
+    // ---------------------------------------------------------
+    // Orthographic 2D Scenes + Shaders
+    // ---------------------------------------------------------
+    const orthoCam = new THREE.OrthographicCamera(0, W, H, 0, -100, 100);
+    const hero2DScene = new THREE.Scene();
+    const sec2Scene = new THREE.Scene();
+    const sec3Scene = new THREE.Scene();
+
+    const heroItems = {
+      letters: [],
+      drifters: [],
+      stickers: {},
+      curvedMesh: null,
+      curvedUniforms: null,
+    };
+
+    const sec2Items = {
+      letters: [],
+      drifters: [],
+      edgeLabels: [],
+      group: new THREE.Group(),
+    };
+    sec2Scene.add(sec2Items.group);
+
+    const sec3Items = {
+      letters: [],
+      edgeLabels: [],
+      group: new THREE.Group(),
+      toppingsGroup: new THREE.Group(),
+      pool: [],
+    };
+    sec3Scene.add(sec3Items.group);
+    sec3Scene.add(sec3Items.toppingsGroup);
+
+    function makeHeroLetterMat(glyphTex, capPx, totalN, idx) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTex: { value: glyphTex },
+          uTrail: { value: trailA.texture },
+          uRes: { value: new THREE.Vector2(W, H) },
+          uColor: { value: linColor(COL_INK) },
+          uCream: { value: linColor(COL_CREAM) },
+          uCap: { value: capPx },
+          uA: { value: 0 },
+          uB: { value: 0 },
+          uLi: { value: (idx + 1) / totalN },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying float vLocalY;
+          uniform float uCap;
+          uniform float uA;
+          uniform float uB;
+          uniform float uLi;
+
+          float crange(float v, float i0, float i1, float o0, float o1) {
+            return mix(o0, o1, clamp((v - i0) / (i1 - i0), 0.0, 1.0));
+          }
+          float rt(float t, float x, float pad) {
+            float tr = crange(t, 0.0, 1.0, -pad, 1.0 + pad);
+            return crange(x, tr - pad, tr + pad, 1.0, 0.0);
+          }
+
+          void main() {
+            vUv = uv;
+            vec3 pos = position;
+            float dy = -(1.0 - rt(uA, uLi, 1.4)) * 1.2 * uCap
+                       + 0.3 * uA * uCap
+                       - rt(uB, uLi, 1.2) * 0.3 * uCap;
+            pos.y += dy;
+            vLocalY = pos.y;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          varying float vLocalY;
+          uniform sampler2D uTex;
+          uniform sampler2D uTrail;
+          uniform vec2 uRes;
+          uniform vec3 uColor;
+          uniform vec3 uCream;
+          uniform float uCap;
+
+          void main() {
+            if (vLocalY < -0.53 * uCap) discard;
+            vec4 g = texture2D(uTex, vUv);
+            float fill = g.r;
+            float stroke = g.g;
+            vec2 suv = gl_FragCoord.xy / uRes;
+            vec4 tr = texture2D(uTrail, suv);
+            float trail = tr.g;
+            float hard = tr.b;
+
+            float strokeOnly = clamp(stroke - fill * 0.3, 0.0, 1.0);
+            float alpha = fill * (1.0 - smoothstep(0.9, 1.0, trail - stroke))
+                        + (smoothstep(0.99, 1.0, trail) - smoothstep(0.79, 0.8, trail)) * fill
+                        + hard * fill * 0.35;
+            alpha = clamp(max(alpha, strokeOnly * smoothstep(0.5, 0.95, trail)), 0.0, 1.0);
+            vec3 col = mix(uColor, uCream, clamp(hard * 0.6, 0.0, 1.0));
+            if (alpha < 0.01) discard;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+      });
+    }
+
+    function buildWordLetters(word, weight = 900, cap = 200) {
+      const letters = [];
+      let totalAdvance = 0;
+      for (const ch of word) {
+        const g = makeGlyphTexture(ch, weight, cap);
+        letters.push({ ch, ...g, offsetX: totalAdvance });
+        totalAdvance += g.advance * 0.96;
+      }
+      return { letters, width: totalAdvance, height: cap };
+    }
+
+    function buildEdgeLabelTex(text, color) {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      ctx.font = `400 26px DMM, monospace`;
+      const sp = 2.2;
+      let tw = 0;
+      for (const ch of text) tw += ctx.measureText(ch).width + sp;
+      c.width = Math.ceil(tw + 16);
+      c.height = 36;
+      ctx.font = `400 26px DMM, monospace`;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      let cur = 8;
+      for (const ch of text) {
+        ctx.fillText(ch, cur, 18);
+        cur += ctx.measureText(ch).width + sp;
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return { tex, w: c.width, h: c.height };
+    }
+
+    function buildAllScenes() {
+      if (heroBuilt) return;
+      heroBuilt = true;
+
+      hero2DScene.clear();
+      sec2Items.group.clear();
+      sec3Items.group.clear();
+
+      // 1. Hero SWEET & CAKE (or FROST & CAKE -> FROST left, CAKE right)
+      const leftWord = buildWordLetters('FROST', 900, 220);
+      const rightWord = buildWordLetters('CAKE', 900, 220);
+      const pearlGroup = new THREE.Group();
+      const teaGroup = new THREE.Group();
+
+      leftWord.letters.forEach((l, i) => {
+        const mat = makeHeroLetterMat(l.tex, l.cap, leftWord.letters.length, i);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l.width, l.height), mat);
+        mesh.position.set(l.offsetX + l.advance * 0.48, 0, 0);
+        pearlGroup.add(mesh);
+        heroItems.letters.push({ mesh, mat, word: 'FROST', idx: i, n: leftWord.letters.length });
+      });
+
+      rightWord.letters.forEach((l, i) => {
+        const mat = makeHeroLetterMat(l.tex, l.cap, rightWord.letters.length, i);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l.width, l.height), mat);
+        mesh.position.set(l.offsetX + l.advance * 0.48, 0, 0);
+        teaGroup.add(mesh);
+        heroItems.letters.push({ mesh, mat, word: 'CAKE', idx: i, n: rightWord.letters.length });
+      });
+
+      hero2DScene.add(pearlGroup);
+      hero2DScene.add(teaGroup);
+      heroItems.pearlGroup = pearlGroup;
+      heroItems.teaGroup = teaGroup;
+      heroItems.pearlNaturalW = leftWord.width;
+      heroItems.teaNaturalW = rightWord.width;
+
+      function addSpriteMesh(tex, w, h, opacity = 1) {
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        hero2DScene.add(m);
+        return m;
+      }
+
+      heroItems.stickers.starburst = addSpriteMesh(buildStarburstTex(), 200, 200);
+      heroItems.stickers.ringBadge = addSpriteMesh(buildRingBadgeTex(), 200, 200);
+      heroItems.stickers.punchTag = addSpriteMesh(buildTagTex('POUR THE GLAZE', 223, 53), 223, 53, REDUCE_MOTION ? 1 : 0);
+      heroItems.stickers.scrollTag = addSpriteMesh(buildTagTex('SCROLL DOWN', 200, 53), 200, 53, 0);
+      heroItems.stickers.eyes = addSpriteMesh(buildEyesTex(), 96, 96);
+      heroItems.stickers.smiley = addSpriteMesh(buildSmileyTex(COL_INK), 130, 130);
+      heroItems.stickers.starCluster = addSpriteMesh(buildStarClusterTex(), 140, 140, 0);
+
+      const curvedUniforms = {
+        uTex: { value: buildCurvedFrostTex() },
+        uMaskActive: { value: REDUCE_MOTION ? 0.0 : 1.0 },
+      };
+      const curvedMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: curvedUniforms,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform sampler2D uTex;
+          uniform float uMaskActive;
+          void main() {
+            vec4 c = texture2D(uTex, vUv);
+            float a = c.a * mix(1.0, step(0.68, 1.0 - vUv.y), uMaskActive);
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(c.rgb, a);
+          }
+        `,
+      });
+      heroItems.curvedMesh = new THREE.Mesh(new THREE.PlaneGeometry(660, 660), curvedMat);
+      heroItems.curvedUniforms = curvedUniforms;
+      hero2DScene.add(heroItems.curvedMesh);
+
+      const scribbleDesktopPts = [[322,446],[316,414],[344,394],[392,392],[432,404],[436,428],[410,446],[380,446],[368,430],[388,418],[426,424],[452,446],[470,472]];
+      const scribblePortraitPts = [[14,262],[10,244],[26,232],[46,236],[56,248],[48,262],[34,262],[28,252],[38,244],[54,250],[60,268],[62,290]];
+      const arrowUpDesktop = [[666,772],[648,740],[645,705],[656,670]];
+      const arrowUpPortrait = [[150,762],[128,732],[118,700],[122,668]];
+      const arrowDownDesktop = [[1008,438],[996,474],[1000,510],[1016,546]];
+      const arrowDownPortrait = [[330,690],[332,728],[336,764]];
+
+      heroItems.scribbleD = createDrawStrokeController(scribbleDesktopPts, false);
+      heroItems.scribbleP = createDrawStrokeController(scribblePortraitPts, false);
+      heroItems.arrowUpD = createDrawStrokeController(arrowUpDesktop, true);
+      heroItems.arrowUpP = createDrawStrokeController(arrowUpPortrait, true);
+      heroItems.arrowDownD = createDrawStrokeController(arrowDownDesktop, true);
+      heroItems.arrowDownP = createDrawStrokeController(arrowDownPortrait, true);
+
+      heroItems.scribbleMesh = addSpriteMesh(heroItems.scribbleD.tex, heroItems.scribbleD.bw, heroItems.scribbleD.bh);
+      heroItems.arrowUpMesh = addSpriteMesh(heroItems.arrowUpD.tex, heroItems.arrowUpD.bw, heroItems.arrowUpD.bh);
+      heroItems.arrowDownMesh = addSpriteMesh(heroItems.arrowDownD.tex, heroItems.arrowDownD.bw, heroItems.arrowDownD.bh, 0);
+
+      const drifterSpecs = [
+        ['lightning', 70, COL_INK],
+        ['plus', 20, COL_LILAC],
+        ['sparkle', 50, COL_LILAC],
+        ['asterisk', 20, COL_LILAC],
+        ['sparkle', 20, COL_LILAC],
+        ['sparkle', 20, COL_LILAC],
+        ['plus', 20, COL_LILAC],
+        ['sparkle', 50, COL_LILAC],
+        ['smiley', 70, COL_INK],
+      ];
+      for (const [kind, size, col] of drifterSpecs) {
+        const tex = buildIconTex(kind, col);
+        const mesh = addSpriteMesh(tex, size, size);
+        mesh.position.z = -5;
+        heroItems.drifters.push({
+          mesh, size,
+          x: Math.random() * W,
+          y: Math.random() * H,
+          rot: Math.random() * Math.PI * 2,
+          rand: 0.4 + Math.random() * 0.9,
+        });
+      }
+
+      // Section 2: "BAKED FRESH / DAILY"
+      const sec2Words = ['BAKED', 'FRESH', 'DAILY'].map((w) => buildWordLetters(w, 900, 200));
+      sec2Items.words = sec2Words;
+      sec2Items.wordContainers = sec2Words.map(() => new THREE.Group());
+      sec2Items.wordContainers.forEach((g) => sec2Items.group.add(g));
+
+      sec2Words.forEach((wObj, wIdx) => {
+        wObj.letters.forEach((l) => {
+          const randAnim = Math.random();
+          const mat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            uniforms: {
+              uTex: { value: l.tex },
+              uLiq: { value: liqB.texture },
+              uRes: { value: new THREE.Vector2(W, H) },
+              uGhost: { value: linColor(COL_SEC2_GHOST) },
+              uSolid: { value: linColor(COL_SEC2_TEXT) },
+              uCap: { value: l.cap },
+              uT: { value: 0 },
+              uTbg: { value: 0 },
+              uAnim: { value: randAnim },
+            },
+            vertexShader: `
+              varying vec2 vUv;
+              uniform float uCap;
+              uniform float uT;
+              uniform float uAnim;
+              void main() {
+                vUv = uv;
+                vec3 pos = position;
+                pos.y -= (240.0 + uAnim * 200.0 * (1.0 - uT)) / 200.0 * uCap;
+                pos.y += 240.0 / 200.0 * uCap * uT;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+              }
+            `,
+            fragmentShader: `
+              varying vec2 vUv;
+              uniform sampler2D uTex;
+              uniform sampler2D uLiq;
+              uniform vec2 uRes;
+              uniform vec3 uGhost;
+              uniform vec3 uSolid;
+              uniform float uT;
+              uniform float uTbg;
+              void main() {
+                float glyph = texture2D(uTex, vUv).r;
+                float alpha = glyph * uT;
+                if (alpha < 0.01) discard;
+                vec2 suv = gl_FragCoord.xy / uRes;
+                vec4 liq = texture2D(uLiq, suv);
+                float dist = (1.0 - distance(suv, vec2(0.5)) * 0.5) * uTbg;
+                float l = smoothstep(1.0 - (liq.r + liq.b) - dist, 0.5, 1.0);
+                vec3 col = mix(uGhost, uSolid, l);
+                gl_FragColor = vec4(col, alpha);
+              }
+            `,
+          });
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l.width, l.height), mat);
+          mesh.position.set(l.offsetX + l.advance * 0.48, 0, 0);
+          sec2Items.wordContainers[wIdx].add(mesh);
+          sec2Items.letters.push(mat);
+        });
+      });
+
+      const sec2IconSpecs = ['flower', 'squiggle', 'outlined', 'dots', 'flower', 'cupcake'];
+      for (const kind of sec2IconSpecs) {
+        const tex = buildIconTex(kind, COL_SEC2_TEXT);
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(44, 44),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false })
+        );
+        mesh.position.z = -5;
+        sec2Scene.add(mesh);
+        sec2Items.drifters.push({
+          mesh, size: 44,
+          x: Math.random() * W,
+          y: Math.random() * H,
+          rot: Math.random() * Math.PI * 2,
+          rand: 0.4 + Math.random() * 0.8,
+        });
+      }
+
+      const sec2Labels = ['100% EGGLESS', 'LIVE OVEN', 'CHILLED IN 90M', 'BELGIAN COCOA'];
+      sec2Items.edgeLabels = sec2Labels.map((txt) => {
+        const info = buildEdgeLabelTex(txt, COL_SEC2_TEXT);
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(info.w, info.h),
+          new THREE.MeshBasicMaterial({ map: info.tex, transparent: true, depthWrite: false })
+        );
+        sec2Scene.add(m);
+        return { m, ...info };
+      });
+
+      // Section 3: "PILE SPRINKLES / SKY HIGHER" + 100 Bakery Toppings
+      const sec3Words = ['PILE', 'SKY', 'SPRINKLES', 'HIGHER'].map((w) => buildWordLetters(w, 900, 200));
+      sec3Items.words = sec3Words;
+      sec3Items.wordContainers = sec3Words.map(() => new THREE.Group());
+      sec3Items.wordContainers.forEach((g) => sec3Items.group.add(g));
+
+      sec3Words.forEach((wObj, wIdx) => {
+        wObj.letters.forEach((l) => {
+          const rRand = Math.random();
+          const mat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            uniforms: {
+              uTex: { value: l.tex },
+              uPF: { value: pfRT.texture },
+              uRes: { value: new THREE.Vector2(W, H) },
+              uCream: { value: linColor(COL_CREAM) },
+              uTaro: { value: linColor(COL_SEC3_FILL) },
+              uCap: { value: l.cap },
+              uT: { value: 0 },
+              uTime: { value: 0 },
+              uRand: { value: rRand },
+            },
+            vertexShader: `
+              ${GLSL_NOISE}
+              varying vec2 vUv;
+              uniform float uCap;
+              uniform float uT;
+              uniform float uTime;
+              uniform float uRand;
+              void main() {
+                vUv = uv;
+                vec3 pos = position;
+                float breathe = smoothstep(0.0, 1.0, snoise(vec2(uTime * 0.45 + uRand * 0.1, uRand)) * 0.3 + 1.0);
+                float baseY = -0.38 * uCap;
+                pos.y = baseY + (pos.y - baseY) * mix(0.88, 1.12, breathe);
+                float sub = smoothstep(0.0, 0.4, uT);
+                pos.y -= (240.0 + uRand * 50.0 * (1.0 - sub)) / 200.0 * uCap;
+                pos.y += 240.0 / 200.0 * uCap * sub;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+              }
+            `,
+            fragmentShader: `
+              ${GLSL_NOISE}
+              varying vec2 vUv;
+              uniform sampler2D uTex;
+              uniform sampler2D uPF;
+              uniform vec2 uRes;
+              uniform vec3 uCream;
+              uniform vec3 uTaro;
+              uniform float uT;
+              uniform float uTime;
+              uniform float uRand;
+              void main() {
+                float glyph = texture2D(uTex, vUv).r;
+                float sub = smoothstep(0.0, 0.4, uT);
+                float alpha = glyph * sub;
+                if (alpha < 0.01) discard;
+
+                float n = abs(snoise(vUv * vec2(0.3, 0.2) * 6.0 + vec2(uTime * 0.4 + uRand * 0.25, uRand)));
+                float divider = 1.0 - (vUv.y + n * 0.2);
+                float t0 = crange(uT, 0.3, 1.0, 1.32, -0.4);
+                float t1 = crange(uT, 0.3, 1.0, 1.31, -0.42);
+                float ct = smoothstep(t1, t0, divider);
+
+                vec2 suv = gl_FragCoord.xy / uRes;
+                vec4 pf = texture2D(uPF, suv);
+                vec3 col = mix(uCream, uTaro, ct) + (pf.b * 0.55 + pf.g * 0.4) * ct * 0.35;
+                gl_FragColor = vec4(col, alpha);
+              }
+            `,
+          });
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l.width, l.height), mat);
+          mesh.position.set(l.offsetX + l.advance * 0.48, 0, 0);
+          sec3Items.wordContainers[wIdx].add(mesh);
+          sec3Items.letters.push({ mat, wIdx });
+        });
+      });
+
+      const sec3Labels = ['HAND PIPED', 'PURE DAIRY', 'VADODARA ATELIER', 'MIDNIGHT READY'];
+      sec3Items.edgeLabels = sec3Labels.map((txt) => {
+        const info = buildEdgeLabelTex(txt, COL_SEC3_FILL);
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(info.w, info.h),
+          new THREE.MeshBasicMaterial({ map: info.tex, transparent: true, depthWrite: false })
+        );
+        sec3Scene.add(m);
+        return { m, ...info };
+      });
+
+      // Toppings Pool (100 quads from bakery sprite quadrants)
+      for (let i = 0; i < 100; i++) {
+        const kind = i % 4;
+        const u0 = (kind % 2) * 0.5;
+        const v0 = kind < 2 ? 0.5 : 0.0;
+        const geo = new THREE.PlaneGeometry(1, 1);
+        const uvAttr = geo.attributes.uv;
+        for (let k = 0; k < uvAttr.count; k++) {
+          uvAttr.setXY(k, u0 + uvAttr.getX(k) * 0.5, v0 + uvAttr.getY(k) * 0.5);
+        }
+        const mat = new THREE.MeshBasicMaterial({ map: toppingsTex, transparent: true, depthWrite: false });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.visible = false;
+        mesh.position.z = 10 + (i % 5) * 0.1;
+        sec3Items.toppingsGroup.add(mesh);
+        sec3Items.pool.push({
+          mesh, mat, kind,
+          active: false, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vrot: 0, bornAt: 0,
+        });
+      }
+
+      layoutAll2D();
+    }
+
+    function layoutAll2D() {
+      if (!heroBuilt) return;
+      orthoCam.right = W;
+      orthoCam.top = H;
+      orthoCam.updateProjectionMatrix();
+
+      heroItems.letters.forEach((l) => l.mat.uniforms.uRes.value.set(W, H));
+      sec2Items.letters.forEach((m) => m.uniforms.uRes.value.set(W, H));
+      sec3Items.letters.forEach((l) => l.mat.uniforms.uRes.value.set(W, H));
+
+      const toY = (dy) => H - dy;
+
+      if (isPortrait) {
+        const pTL = mapPt(20, 60);
+        const pBR = mapPt(370, 212);
+        const pw = pBR.x - pTL.x;
+        const ph = pBR.y - pTL.y;
+        const pScaleY = ph / 220;
+        const pScaleX = Math.min(1, pw / (heroItems.pearlNaturalW * pScaleY)) * pScaleY;
+        heroItems.pearlGroup.rotation.z = 0;
+        heroItems.pearlGroup.scale.set(pScaleX, pScaleY, 1);
+        heroItems.pearlGroup.position.set(pTL.x, H - (pTL.y + ph * 0.5), 2);
+
+        const tTL = mapPt(178, 582);
+        const tBR = mapPt(370, 712);
+        const tw = tBR.x - tTL.x;
+        const th = tBR.y - tTL.y;
+        const tScaleY = th / 220;
+        const tScaleX = Math.min(1, tw / (heroItems.teaNaturalW * tScaleY)) * tScaleY;
+        heroItems.teaGroup.rotation.z = 0;
+        heroItems.teaGroup.scale.set(tScaleX, tScaleY, 1);
+        heroItems.teaGroup.position.set(tBR.x - heroItems.teaNaturalW * tScaleX, H - (tTL.y + th * 0.5), 2);
+
+        const sb = mapPt(322, 262);
+        heroItems.stickers.starburst.position.set(sb.x, toY(sb.y), 1);
+        heroItems.stickers.starburst.scale.setScalar((46 * 2 * scaleS) / 180);
+
+        heroItems.stickers.ringBadge.visible = false;
+        heroItems.curvedMesh.visible = false;
+
+        const pt = mapPt(195, 790);
+        heroItems.stickers.punchTag.position.set(pt.x, toY(pt.y), 3);
+        heroItems.stickers.punchTag.scale.set((190 * scaleS) / 223, (46 * scaleS) / 53, 1);
+
+        const st = mapPt(300, 792);
+        heroItems.stickers.scrollTag.position.set(st.x, toY(st.y), 3);
+        heroItems.stickers.scrollTag.scale.set((150 * scaleS) / 200, (40 * scaleS) / 53, 1);
+
+        const ey = mapPt(70, 620);
+        heroItems.stickers.eyes.position.set(ey.x, toY(ey.y), 1);
+        heroItems.stickers.eyes.scale.setScalar(0.62 * scaleS);
+
+        const sm = mapPt(42, 792);
+        heroItems.stickers.smiley.position.set(sm.x, toY(sm.y), 1);
+        heroItems.stickers.smiley.scale.setScalar((52 * scaleS) / 110);
+
+        const sc = mapPt(300, 330);
+        heroItems.stickers.starCluster.position.set(sc.x, toY(sc.y), 3);
+        heroItems.stickers.starCluster.scale.setScalar(0.8 * scaleS);
+
+        heroItems.scribbleActive = heroItems.scribbleP;
+        heroItems.arrowUpActive = heroItems.arrowUpP;
+        heroItems.arrowDownActive = heroItems.arrowDownP;
+      } else {
+        const pTL = mapPt(35, 130);
+        const pBR = mapPt(268, 672);
+        const capW = pBR.x - pTL.x;
+        const lenH = pBR.y - pTL.y;
+        const sy = capW / 220;
+        const sx = Math.min(1, lenH / (heroItems.pearlNaturalW * sy)) * sy;
+        heroItems.pearlGroup.rotation.z = Math.PI * 0.5;
+        heroItems.pearlGroup.scale.set(sx, sy, 1);
+        heroItems.pearlGroup.position.set((pTL.x + pBR.x) * 0.5, H - pBR.y, 2);
+
+        const tTL = mapPt(1187, 228);
+        const tBR = mapPt(1415, 620);
+        const tCapW = tBR.x - tTL.x;
+        const tLenH = tBR.y - tTL.y;
+        const tsy = tCapW / 220;
+        const tsx = Math.min(1, tLenH / (heroItems.teaNaturalW * tsy)) * tsy;
+        heroItems.teaGroup.rotation.z = -Math.PI * 0.5;
+        heroItems.teaGroup.scale.set(tsx, tsy, 1);
+        heroItems.teaGroup.position.set((tTL.x + tBR.x) * 0.5, H - tTL.y, 2);
+
+        const sb = mapPt(430, 185);
+        heroItems.stickers.starburst.position.set(sb.x, toY(sb.y), 1);
+        heroItems.stickers.starburst.scale.setScalar((90 * 2 * scaleS) / 180);
+
+        const rb = mapPt(1037, 208);
+        heroItems.stickers.ringBadge.visible = true;
+        heroItems.stickers.ringBadge.position.set(rb.x, toY(rb.y), 1);
+        heroItems.stickers.ringBadge.scale.setScalar((88 * 2 * scaleS) / 176);
+
+        const cv = mapPt(718, 378);
+        heroItems.curvedMesh.visible = true;
+        heroItems.curvedMesh.position.set(cv.x, toY(cv.y), 1);
+        heroItems.curvedMesh.scale.setScalar(scaleS);
+
+        const pt = mapPt(720, 803);
+        heroItems.stickers.punchTag.position.set(pt.x, toY(pt.y), 3);
+        heroItems.stickers.punchTag.scale.setScalar(scaleS);
+
+        const st = mapPt(1040, 590);
+        heroItems.stickers.scrollTag.position.set(st.x, toY(st.y), 3);
+        heroItems.stickers.scrollTag.scale.setScalar(scaleS);
+
+        const ey = mapPt(122, 808);
+        heroItems.stickers.eyes.position.set(ey.x, toY(ey.y), 1);
+        heroItems.stickers.eyes.scale.setScalar(scaleS);
+
+        const sm = mapPt(1325, 778);
+        heroItems.stickers.smiley.position.set(sm.x, toY(sm.y), 1);
+        heroItems.stickers.smiley.scale.setScalar((116 * scaleS) / 110);
+
+        const sc = mapPt(868, 300);
+        heroItems.stickers.starCluster.position.set(sc.x, toY(sc.y), 3);
+        heroItems.stickers.starCluster.scale.setScalar(scaleS);
+
+        heroItems.scribbleActive = heroItems.scribbleD;
+        heroItems.arrowUpActive = heroItems.arrowUpD;
+        heroItems.arrowDownActive = heroItems.arrowDownD;
+      }
+
+      const syncStroke = (mesh, ctrl) => {
+        mesh.material.map = ctrl.tex;
+        mesh.material.needsUpdate = true;
+        const p = mapPt(ctrl.cx, ctrl.cy);
+        mesh.position.set(p.x, H - p.y, 1);
+        mesh.scale.set((ctrl.bw * scaleS) / mesh.geometry.parameters.width, (ctrl.bh * scaleS) / mesh.geometry.parameters.height, 1);
+      };
+      syncStroke(heroItems.scribbleMesh, heroItems.scribbleActive);
+      syncStroke(heroItems.arrowUpMesh, heroItems.arrowUpActive);
+      syncStroke(heroItems.arrowDownMesh, heroItems.arrowDownActive);
+
+      heroItems.drifters.forEach((d) => {
+        d.mesh.scale.setScalar(scaleS);
+      });
+
+      // Layout Section 2 words ("BAKED FRESH / DAILY")
+      const [wBaked, wFresh, wDaily] = sec2Items.words;
+      const [gBaked, gFresh, gDaily] = sec2Items.wordContainers;
+      if (!isPortrait) {
+        const capH = 200;
+        const gap = 0.02 * capH;
+        const gapX = 3 * gap;
+        const totalW = wBaked.width + gapX + wFresh.width;
+        const sDaily = totalW / wDaily.width;
+        const totalH = capH + gap + capH * sDaily;
+
+        gBaked.scale.set(1, 1, 1);
+        gFresh.scale.set(1, 1, 1);
+        gDaily.scale.set(sDaily, sDaily, 1);
+
+        gBaked.position.set(-0.505 * totalW, 0.482 * totalH - capH * 0.5, 0);
+        gFresh.position.set(-0.505 * totalW + wBaked.width + gapX, 0.482 * totalH - capH * 0.5, 0);
+        gDaily.position.set(-0.505 * totalW, 0.482 * totalH - capH - gap - capH * sDaily * 0.5, 0);
+
+        sec2Items.groupW = totalW;
+        sec2Items.groupH = totalH;
+      } else {
+        const widest = Math.max(wBaked.width, wFresh.width, wDaily.width);
+        const gap = 0.02 * 200;
+        const s0 = widest / wBaked.width, s1 = widest / wFresh.width, s2 = widest / wDaily.width;
+        const totalH = 200 * (s0 + s1 + s2) + 2 * gap;
+        gBaked.scale.set(s0, s0, 1);
+        gFresh.scale.set(s1, s1, 1);
+        gDaily.scale.set(s2, s2, 1);
+        gBaked.position.set(-0.51 * widest, 0.49 * totalH - 100 * s0, 0);
+        gFresh.position.set(-0.51 * widest, 0.49 * totalH - 200 * s0 - gap - 100 * s1, 0);
+        gDaily.position.set(-0.51 * widest, 0.49 * totalH - 200 * (s0 + s1) - 2 * gap - 100 * s2, 0);
+        sec2Items.groupW = widest;
+        sec2Items.groupH = totalH;
+      }
+      const fit2 = sec2Items.groupW / sec2Items.groupH > W / H
+        ? (W - 20) / sec2Items.groupW
+        : (H - 20) / sec2Items.groupH;
+      sec2Items.groupScale = 0.85 * fit2;
+      sec2Items.group.scale.setScalar(sec2Items.groupScale);
+
+      // Layout Section 3 words ("PILE SKY / SPRINKLES HIGHER")
+      const [wPile, wSky, wSprink, wHigh] = sec3Items.words;
+      const [gPile, gSky, gSprink, gHigh] = sec3Items.wordContainers;
+      if (!isPortrait) {
+        const col1W = Math.max(wPile.width, wSky.width);
+        const sP = col1W / wPile.width, sS = col1W / wSky.width;
+        const col2W = Math.max(wSprink.width, wHigh.width);
+        const sSp = col2W / wSprink.width, sHi = col2W / wHigh.width;
+
+        const gap = 0.02 * 200;
+        const h1 = 200 * (sP + sS) + gap;
+        const h2 = 200 * (sSp + sHi) + gap;
+        const eq = h1 / h2;
+        const totalH = h1;
+        const colGap = 40;
+        const totalW = col1W + colGap + col2W * eq;
+
+        gPile.scale.set(sP, sP, 1);
+        gSky.scale.set(sS, sS, 1);
+        gSprink.scale.set(sSp * eq, sSp * eq, 1);
+        gHigh.scale.set(sHi * eq, sHi * eq, 1);
+
+        gPile.position.set(-0.505 * totalW, 0.482 * totalH - 100 * sP, 0);
+        gSky.position.set(-0.505 * totalW, 0.482 * totalH - 200 * sP - gap - 100 * sS, 0);
+        gSprink.position.set(-0.505 * totalW + col1W + colGap, 0.482 * totalH - 100 * sSp * eq, 0);
+        gHigh.position.set(-0.505 * totalW + col1W + colGap, 0.482 * totalH - 200 * sSp * eq - gap - 100 * sHi * eq - 0.013 * (200 * sHi * eq), 0);
+
+        sec3Items.groupW = totalW;
+        sec3Items.groupH = totalH;
+        sec3Items.groupScale = Math.max(0.1, (W - 400) / totalW);
+      } else {
+        const widest = Math.max(wPile.width, wSky.width, wSprink.width, wHigh.width);
+        const gap = 0.02 * widest;
+        const s0 = widest / wPile.width, s1 = widest / wSky.width, s2 = widest / wSprink.width, s3 = widest / wHigh.width;
+        const totalH = 200 * (s0 + s1 + s2 + s3) + 3 * gap;
+        gPile.scale.set(s0, s0, 1);
+        gSky.scale.set(s1, s1, 1);
+        gSprink.scale.set(s2, s2, 1);
+        gHigh.scale.set(s3, s3, 1);
+        gPile.position.set(-0.5 * widest, 0.48 * totalH - 100 * s0, 0);
+        gSky.position.set(-0.5 * widest, 0.48 * totalH - 200 * s0 - gap - 100 * s1, 0);
+        gSprink.position.set(-0.5 * widest, 0.48 * totalH - 200 * (s0 + s1) - 2 * gap - 100 * s2, 0);
+        gHigh.position.set(-0.5 * widest, 0.48 * totalH - 200 * (s0 + s1 + s2) - 3 * gap - 100 * s3, 0);
+        sec3Items.groupW = widest;
+        sec3Items.groupH = totalH;
+        sec3Items.groupScale = Math.min((W - 40) / widest, (H - 50) / totalH) * 0.8;
+      }
+      sec3Items.group.scale.setScalar(sec3Items.groupScale);
+
+      const placeEdges = (arr) => {
+        const xOff = Math.max(18, 0.017 * W);
+        const yTop = H - 0.12 * H;
+        const yBot = H - 0.88 * H;
+        const sc = clamp(Math.max(11, 13 * scaleS) / 26, 0.42, 0.68);
+        arr[0].m.position.set(xOff, yTop, 5);
+        arr[0].m.rotation.z = Math.PI * 0.5;
+        arr[0].m.scale.setScalar(sc);
+        arr[1].m.position.set(xOff, yBot, 5);
+        arr[1].m.rotation.z = Math.PI * 0.5;
+        arr[1].m.scale.setScalar(sc);
+        arr[2].m.position.set(W - xOff, yTop, 5);
+        arr[2].m.rotation.z = -Math.PI * 0.5;
+        arr[2].m.scale.setScalar(sc);
+        arr[3].m.position.set(W - xOff, yBot, 5);
+        arr[3].m.rotation.z = -Math.PI * 0.5;
+        arr[3].m.scale.setScalar(sc);
+      };
+      placeEdges(sec2Items.edgeLabels);
+      placeEdges(sec3Items.edgeLabels);
+    }
+
+    // ---------------------------------------------------------
+    // GPU Particle Systems (Liquid Glaze, Choco Drops/Fizz, Trail & Composites)
+    // ---------------------------------------------------------
+    const trailScene = new THREE.Scene();
+    const trailMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPrev: { value: trailA.texture },
+        uPtr: { value: new THREE.Vector2(-2, -2) },
+        uVel: { value: 0 },
+        uAspect: { value: W / H },
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform sampler2D uPrev;
+        uniform vec2 uPtr;
+        uniform float uVel;
+        uniform float uAspect;
+        void main() {
+          vec4 prev = texture2D(uPrev, vUv);
+          vec3 col = prev.rgb * vec3(0.9, 0.965, 0.95);
+          vec2 d = (vUv - uPtr) * vec2(uAspect, 1.0);
+          float g = exp(-dot(d, d) / (0.06 * 0.06));
+          col.g += g * (0.25 + uVel * 0.9) * 0.14;
+          col.b += g * uVel * 0.18;
+          col.r += g * uVel * 0.6 * 0.15;
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `,
+    });
+    trailScene.add(new THREE.Mesh(fsGeo, trailMat));
+
+    const LIQ_COUNT = 1000;
+    const liqPos = new Float32Array(LIQ_COUNT * 3);
+    const liqSeeds = [];
+    const liqOrigin = new THREE.Vector2(W * 0.5, H * 0.5);
+    const liqState = [];
+    for (let i = 0; i < LIQ_COUNT; i++) {
+      const r0 = Math.random(), r1 = Math.random();
+      liqSeeds.push([r0, r1]);
+      const U = 0.28 * H;
+      liqState.push({
+        x: liqOrigin.x,
+        y: liqOrigin.y - (3 + r1 * 3) * U,
+      });
+    }
+    const liqGeo = new THREE.BufferGeometry();
+    liqGeo.setAttribute('position', new THREE.BufferAttribute(liqPos, 3));
+    const liqMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uPointSize: { value: 0.11 * H * 0.3 } },
+      vertexShader: `
+        uniform float uPointSize;
+        void main() {
+          gl_PointSize = uPointSize;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        void main() {
+          float dist = length(gl_PointCoord - vec2(0.5));
+          float d = max(0.0, 1.0 - 2.0 * dist);
+          if (d <= 0.0) discard;
+          gl_FragColor = vec4(0.2 * d, d, 2.0 * d, 1.0);
+        }
+      `,
+    });
+    const liqScene = new THREE.Scene();
+    const liqPoints = new THREE.Points(liqGeo, liqMat);
+    liqPoints.frustumCulled = false; // NEVER cull dynamically streamed liquid points!
+    liqScene.add(liqPoints);
+
+    const blurScene = new THREE.Scene();
+    const blurMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTex: { value: null },
+        uDir: { value: new THREE.Vector2(0.005, 0) },
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uDir;
+        void main() {
+          vec4 sum = vec4(0.0);
+          float w[7];
+          w[0]=0.145; w[1]=0.132; w[2]=0.106; w[3]=0.075; w[4]=0.047; w[5]=0.026; w[6]=0.013;
+          sum += texture2D(uTex, vUv) * w[0];
+          for (int i = 1; i <= 6; i++) {
+            vec2 off = uDir * float(i);
+            sum += texture2D(uTex, vUv + off) * w[i];
+            sum += texture2D(uTex, vUv - off) * w[i];
+          }
+          gl_FragColor = sum;
+        }
+      `,
+    });
+    blurScene.add(new THREE.Mesh(fsGeo, blurMat));
+
+    const PF_COUNT = isPhone ? 160 : 320;
+    const pfPos = new Float32Array(PF_COUNT * 3);
+    const pfSize = new Float32Array(PF_COUNT);
+    const pfType = new Float32Array(PF_COUNT);
+    const pfData = [];
+    for (let i = 0; i < PF_COUNT; i++) {
+      const isPearl = i < PF_COUNT * 0.45 ? 1 : 0;
+      const r = Math.random();
+      const baseSz = isPearl ? lerp(14, 30, r) : lerp(3, 9, r);
+      pfData.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        v: lerp(0.15, 0.6, Math.random()) * (isPearl ? 1 : 1.4),
+        r: Math.random(),
+        isPearl,
+        baseSz,
+      });
+      pfType[i] = isPearl;
+    }
+    const pfGeo = new THREE.BufferGeometry();
+    pfGeo.setAttribute('position', new THREE.BufferAttribute(pfPos, 3));
+    pfGeo.setAttribute('aSize', new THREE.BufferAttribute(pfSize, 1));
+    pfGeo.setAttribute('aType', new THREE.BufferAttribute(pfType, 1));
+    const pfMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uScale: { value: 0.5 } },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aType;
+        varying float vType;
+        uniform float uScale;
+        void main() {
+          vType = aType;
+          gl_PointSize = aSize * uScale;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying float vType;
+        void main() {
+          vec2 p = gl_PointCoord - vec2(0.5);
+          float d = length(p);
+          if (vType > 0.5) {
+            float disc = smoothstep(0.48, 0.41, d);
+            float dh = length(p - vec2(-0.17, -0.19));
+            float hi = smoothstep(0.16, 0.04, dh);
+            gl_FragColor = vec4(disc, hi, 0.0, 1.0);
+          } else {
+            float ring = smoothstep(0.48, 0.42, d) - smoothstep(0.32, 0.25, d);
+            float hi = smoothstep(0.18, 0.04, length(p - vec2(-0.14, -0.14)));
+            gl_FragColor = vec4(0.0, 0.0, clamp(ring + hi * 0.6, 0.0, 1.0), 1.0);
+          }
+        }
+      `,
+    });
+    const pfScene = new THREE.Scene();
+    const pfPoints = new THREE.Points(pfGeo, pfMat);
+    pfPoints.frustumCulled = false;
+    pfScene.add(pfPoints);
+
+    const heroCompScene = new THREE.Scene();
+    const heroCompMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScene: { value: heroBaseRT.texture },
+        uLiq: { value: liqB.texture },
+        uPF: { value: pfRT.texture },
+        uTrail: { value: trailA.texture },
+        uFoam: { value: REDUCE_MOTION ? 1.0 : 0.0 },
+        uInitScale: { value: REDUCE_MOTION ? 1.0 : 1.04 },
+        uTime: { value: 0 },
+        uAspect: { value: W / H },
+        uColLiq: { value: linColor(COL_INK) },
+        uColPearl: { value: linColor(COL_CHOCO) },
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        ${GLSL_NOISE}
+        varying vec2 vUv;
+        uniform sampler2D uScene;
+        uniform sampler2D uLiq;
+        uniform sampler2D uPF;
+        uniform sampler2D uTrail;
+        uniform float uFoam;
+        uniform float uInitScale;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform vec3 uColLiq;
+        uniform vec3 uColPearl;
+
+        void main() {
+          vec2 suv = (vUv - 0.5) / uInitScale + 0.5;
+          vec3 sceneCol = texture2D(uScene, suv).rgb;
+          vec4 liqTex = texture2D(uLiq, vUv);
+          vec4 pfTex = texture2D(uPF, vUv);
+          vec4 tr = texture2D(uTrail, vUv);
+
+          float liq = smoothstep(0.05, 0.13, liqTex.r + 0.25 * liqTex.g);
+          float pearlDisc = clamp(pfTex.r, 0.0, 1.0);
+          float hi = clamp(pfTex.g, 0.0, 1.0);
+          float fizz = clamp(pfTex.b, 0.0, 1.0);
+
+          vec3 col = mix(sceneCol, uColLiq, liq);
+          col = mix(col, uColPearl, pearlDisc * liq * 0.95);
+          col += (hi * liq * 0.55 + fizz * liq * 0.18);
+
+          float mask = 1.0;
+          if (uFoam < 1.0) {
+            vec2 st = vUv * vec2(uAspect, 1.0) * 7.0;
+            vec2 ip = floor(st);
+            vec2 fp = fract(st);
+            float minDist = 10.0;
+            for (int y = -1; y <= 1; y++) {
+              for (int x = -1; x <= 1; x++) {
+                vec2 nb = vec2(float(x), float(y));
+                vec2 h = hash22(ip + nb);
+                vec2 c = nb + 0.5 + 0.42 * sin(6.2831 * h + 1.5 * uFoam);
+                float d = length(c - fp);
+                float r = crange(uFoam, 0.42 * h.x, 0.5 + 0.42 * h.x, 0.0, 2.4 + 0.4 * h.y);
+                minDist = min(minDist, d - 0.62 * r);
+              }
+            }
+            mask = smoothstep(0.04, -0.04, minDist);
+          }
+
+          col = mix(uColLiq, col, mask);
+          col += min(tr.g, 0.15) * 0.05;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    heroCompScene.add(new THREE.Mesh(fsGeo, heroCompMat));
+
+    const sec2CompScene = new THREE.Scene();
+    const sec2CompMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScene: { value: sec2BaseRT.texture },
+        uPF: { value: pfRT.texture },
+        uTrail: { value: trailA.texture },
+        uTime: { value: 0 },
+        uColPearl: { value: linColor(COL_CHOCO) },
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        ${GLSL_NOISE}
+        varying vec2 vUv;
+        uniform sampler2D uScene;
+        uniform sampler2D uPF;
+        uniform sampler2D uTrail;
+        uniform float uTime;
+        uniform vec3 uColPearl;
+
+        float sineInOut(float t) {
+          return -0.5 * (cos(3.14159265 * clamp(t, 0.0, 1.0)) - 1.0);
+        }
+
+        void main() {
+          vec4 tr = texture2D(uTrail, vUv);
+          vec2 uvScaled = (vUv - 0.5) / (1.0 + tr.b * 0.08) + 0.5;
+          float center = mix(0.275, 0.725, (sin(uTime * 1.047 + uvScaled.x * 5.586) + 1.0) * 0.5);
+          float strength = sineInOut(crange(uvScaled.y, 0.0, center, 0.0, 1.0) * crange(uvScaled.y, center, 1.0, 1.0, 0.0));
+          vec2 off = vec2(sin(uTime * 1.022 + 1.619), sin(uTime * 1.022)) * 0.195 * vec2(strength + 0.119, strength + 0.1) * 0.08;
+
+          vec3 col = texture2D(uScene, clamp(uvScaled + off, 0.0, 1.0)).rgb;
+          vec4 pf = texture2D(uPF, vUv);
+          col = mix(col, uColPearl, clamp(pf.r, 0.0, 1.0) * 0.9);
+          col += pf.g * 0.5 + pf.b * 0.14;
+          col += smoothstep(0.9, 1.0, tr.g) * 0.06;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    sec2CompScene.add(new THREE.Mesh(fsGeo, sec2CompMat));
+
+    const finalScene = new THREE.Scene();
+    const finalMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uView1: { value: viewHeroRT.texture },
+        uView2: { value: viewSec2RT.texture },
+        uTrans: { value: 0 },
+        uTime: { value: 0 },
+        uVel: { value: 0 },
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        ${GLSL_NOISE}
+        ${GLSL_AASTEP}
+        varying vec2 vUv;
+        uniform sampler2D uView1;
+        uniform sampler2D uView2;
+        uniform float uTrans;
+        uniform float uTime;
+        uniform float uVel;
+
+        vec3 toSRGB(vec3 c) {
+          c = max(c, vec3(0.0));
+          vec3 lo = c * 12.92;
+          vec3 hi = pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055;
+          return mix(hi, lo, step(c, vec3(0.0031308)));
+        }
+
+        void main() {
+          float inc = crange(sin(((uTime * 0.5 + vUv.x) * 0.4) * 20.0), -1.0, 1.0, -0.2, 0.0);
+          float thresh = crange(uTrans, 0.0, 1.0, inc, 1.0);
+          float yVal = vUv.y + vUv.x * inc;
+          float cut = 1.0 - aastep(thresh, yVal);
+          float nOff = snoise(vUv * 8.0 + uTime * 0.6) * 0.006;
+          float cut2 = 1.0 - aastep(thresh + 0.012 + nOff, yVal);
+
+          float sc = 1.0 + (snoise(vUv * 3.0 + uTime * 0.2) * 0.03 + hash21(vUv + fract(uTime)) * 0.004) * uVel;
+          vec2 uvS = (vUv - 0.5) / sc + 0.5;
+
+          vec3 c1 = texture2D(uView1, uvS).rgb;
+          vec3 c2 = texture2D(uView2, uvS).rgb;
+          vec3 col = mix(c1, c2, cut);
+          float rim = clamp(cut2 - cut, 0.0, 1.0);
+          col *= mix(1.0, 1.1, rim);
+
+          gl_FragColor = vec4(toSRGB(col), 1.0);
+        }
+      `,
+    });
+    finalScene.add(new THREE.Mesh(fsGeo, finalMat));
+
+    function handleResize() {
+      layoutMetrics();
+      updateViews();
+      renderer.setPixelRatio(DPR);
+      renderer.setSize(W, H, false);
+
+      const rw = Math.round(W * DPR), rh = Math.round(H * DPR);
+      viewHeroRT.setSize(rw, rh);
+      viewSec2RT.setSize(rw, rh);
+      viewSec3RT.setSize(rw, rh);
+      heroBaseRT.setSize(rw, rh);
+      sec2BaseRT.setSize(rw, rh);
+      liqA.setSize(Math.max(64, Math.round(W * 0.3)), Math.max(64, Math.round(H * 0.3)));
+      liqB.setSize(Math.max(64, Math.round(W * 0.3)), Math.max(64, Math.round(H * 0.3)));
+      pfRT.setSize(Math.max(64, Math.round(W * 0.5)), Math.max(64, Math.round(H * 0.5)));
+      const tw = 160, th = Math.max(64, Math.round(160 * (H / W)));
+      trailA.setSize(tw, th);
+      trailB.setSize(tw, th);
+
+      liqMat.uniforms.uPointSize.value = 0.11 * H * 0.3;
+      heroCompMat.uniforms.uAspect.value = W / H;
+      trailMat.uniforms.uAspect.value = W / H;
+
+      layoutAll2D();
+    }
+    window.addEventListener('resize', handleResize, { passive: true });
+    handleResize();
+
+    let loaderDone = false;
+    let fadeStart = 0;
+    let sealState = REDUCE_MOTION ? 'open' : 'closed';
+    let sealOpenAt = 0;
+    let pourStarted = REDUCE_MOTION;
+    let pull = 0;
+    let dragging = false;
+    let downX = 0, downY = 0, downTime = 0;
+    let touchStartY = 0;
+    let barShown = false;
+
+    let pos = 0;
+    let prevPos = 0;
+    let scrollVel = 0;
+    let sec2T = 0;
+    let sec2Tbg = 0;
+
+    const ptrUv = new THREE.Vector2(-2, -2);
+    const prevPtrUv = new THREE.Vector2(-2, -2);
+    let ptrMoved = false;
+    let tiltTargetX = 0, tiltTargetY = 0;
+    let tiltX = 0, tiltY = 0;
+    let camX = 0, camY = 0;
+    let cursorScreenX = W * 0.5, cursorScreenY = H * 0.5;
+    let phoneToppingsTravel = 0;
+    let frameCounter = 0;
+
+    let nextBounceAt = 4000;
+    let bounceStart = -9999;
+
+    function triggerOpenSeal(now) {
+      if (sealState !== 'closed') return;
+      sealState = 'opening';
+      sealOpenAt = now;
+      document.documentElement.classList.remove('locked');
+    }
+
+    glCanvas.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+      downTime = performance.now();
+      if (sealState === 'closed' && loaderDone) dragging = true;
+      touchStartY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      cursorScreenX = e.clientX;
+      cursorScreenY = e.clientY;
+      ptrUv.set(e.clientX / W, 1 - e.clientY / H);
+      ptrMoved = true;
+
+      if (!isPhone) {
+        tiltTargetX = (e.clientX / W) * 2 - 1;
+        tiltTargetY = (e.clientY / H) * 2 - 1;
+      }
+
+      if (dragging && sealState === 'closed') {
+        const thresh = isPhone ? 0.5 * H : 0.25 * H;
+        pull = clamp((e.clientY - downY) / thresh, 0, 1);
+        if (pull >= 1) {
+          dragging = false;
+          triggerOpenSeal(performance.now());
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('pointerup', (e) => {
+      const dt = performance.now() - downTime;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (sealState === 'closed' && loaderDone && dist < 8 && dt < 500) {
+        triggerOpenSeal(performance.now());
+      }
+      dragging = false;
+    });
+
+    window.addEventListener('wheel', (e) => {
+      if (sealState === 'closed' && loaderDone && e.deltaY > 0) {
+        triggerOpenSeal(performance.now());
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (sealState === 'closed' && loaderDone && e.touches[0]) {
+        if (touchStartY - e.touches[0].clientY > 30) {
+          triggerOpenSeal(performance.now());
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (sealState === 'closed' && loaderDone && ['Enter', 'ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
+        triggerOpenSeal(performance.now());
+      }
+    });
+
+    function smoothNoise2D(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const u = fx * fx * (3 - 2 * fx);
+      const v = fy * fy * (3 - 2 * fy);
+      const n = (a, b) => (Math.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1;
+      return lerp(lerp(n(ix, iy), n(ix + 1, iy), u), lerp(n(ix, iy + 1), n(ix + 1, iy + 1), u), v);
+    }
+
+    let lastTs = performance.now();
+    let readyAt = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(64, Math.max(1, now - lastTs));
+      lastTs = now;
+      const tSec = now * 0.001;
+      frameCounter++;
+
+      // 1. Snappy Loader progress (100% ready as soon as fonts & procedural 3D cupcake finish)
+      if (!loaderDone) {
+        const targetPct = cupReady && spriteReady && fontsReady ? 100 : 88;
+        loaderPctShown += (targetPct - loaderPctShown) * 0.16;
+        if (targetPct === 100 && loaderPctShown > 99) loaderPctShown = 100;
+        loaderPctEl.textContent = Math.round(loaderPctShown) + '%';
+
+        if (cupReady && spriteReady && fontsReady) {
+          if (readyAt === 0) readyAt = now;
+          if (now - readyAt >= 550) {
+            loaderDone = true;
+            fadeStart = now;
+            loaderEl.classList.add('fade');
+            if (REDUCE_MOTION) {
+              document.documentElement.classList.remove('locked');
+              barEl.classList.add('on');
+              barShown = true;
+            }
+          }
+        }
+      }
+
+      if (!heroBuilt) return;
+
+      // 2. Scroll & View transitions
+      const scrollY = sealState === 'closed' ? 0 : window.scrollY;
+      const lerpf = REDUCE_MOTION ? 1 : isPhone ? 0.5 : 0.1;
+      pos += (scrollY - pos) * lerpf;
+      if (Math.abs(scrollY - pos) < 0.5) pos = scrollY;
+
+      const dPos = Math.abs(pos - prevPos);
+      prevPos = pos;
+      const instVel = clamp((dPos / dt) / 0.6, 0, 1);
+      scrollVel += (instVel - scrollVel) * 0.08;
+
+      if (isPhone && views[2] && pos >= views[2].start - H) {
+        phoneToppingsTravel += dPos;
+      }
+
+      let i1 = 0;
+      for (let i = 0; i < views.length; i++) {
+        if (views[i].start <= pos + 0.5) i1 = i;
+      }
+      const i2 = Math.min(views.length - 1, i1 + 1);
+      const transition = i1 === i2 ? 0 : clamp((pos + H - views[i2].start) / H, 0, 1);
+
+      // 3. Intro timings
+      const elapsed = loaderDone ? now - fadeStart : 0;
+      const init = REDUCE_MOTION ? 1 : loaderDone ? easeInOutExpo(clamp((elapsed - 600) / 2000, 0, 1)) : 0;
+      const foam = REDUCE_MOTION ? 1 : loaderDone ? clamp((elapsed - 1000) / 3000, 0, 1) : 0;
+      const starburstPop = REDUCE_MOTION ? 1 : loaderDone ? easeOutBack(clamp((elapsed - 1600) / 1000, 0, 1)) : 0;
+      const scribbleDraw = REDUCE_MOTION ? 1 : loaderDone ? easeOutCubic(clamp((elapsed - 1900) / 1000, 0, 1)) : 0;
+      const arrowDraw = REDUCE_MOTION ? 1 : loaderDone ? easeOutCubic(clamp((elapsed - 1900) / 2000, 0, 1)) : 0;
+      const tumbleT = REDUCE_MOTION ? 3.667 : loaderDone ? clamp((elapsed - 1900) / 1000, 0, 3.667) : 0;
+      const curvedRotT = REDUCE_MOTION ? 1 : loaderDone ? easeOutQuart(clamp((elapsed - 3900) / 2000, 0, 1)) : 0;
+
+      if (!REDUCE_MOTION && loaderDone && elapsed >= 5570) {
+        const shouldBar = pos < 0.55 * views[0].height;
+        if (shouldBar !== barShown) {
+          barShown = shouldBar;
+          barEl.classList.toggle('on', shouldBar);
+        }
+      }
+
+      if (!REDUCE_MOTION && loaderDone && elapsed >= 6270 && sealState === 'closed') {
+        triggerOpenSeal(now);
+      }
+
+      // 4. Glaze plunge keyframes
+      let sealTl = 3.667;
+      if (sealState === 'closed') {
+        if (!dragging) pull += (0 - pull) * 0.2;
+        sealTl = 3.667 + pull * (5.733 - 3.667);
+      } else if (sealState === 'opening') {
+        const opFrac = clamp((now - sealOpenAt) / 500, 0, 1);
+        sealTl = 3.667 + opFrac * (5.733 - 3.667);
+        if (opFrac >= 1) sealState = 'open';
+      } else {
+        sealTl = 5.733;
+      }
+
+      if (pipingToolMesh && holeMesh) {
+        let tab = 0;
+        if (sealTl <= 4.1) {
+          tab = (12.163 * bezTab1((sealTl - 3.667) / (4.1 - 3.667))) / 43.751;
+        } else {
+          tab = (12.163 + (43.751 - 12.163) * bezTab2((sealTl - 4.1) / (5.733 - 4.1))) / 43.751;
+        }
+        const holeTrack = sealTl <= 4.267 ? 0 : bezHole((sealTl - 4.267) / (5.733 - 4.267));
+
+        pipingToolMesh.rotation.z = ((-80 * Math.PI) / 180) * (1 - easeInOutExpo(clamp(tab * 1.25, 0, 1)));
+        pipingToolMesh.position.y = -0.55 * toolLength * easeOutCubic(clamp((tab - 0.62) / 0.38, 0, 1));
+        holeMesh.scale.setScalar(Math.max(0.0001, easeOutBack(holeTrack)));
+      }
+
+      if (sealState !== 'closed' && !pourStarted && now - sealOpenAt >= 700) {
+        pourStarted = true;
+        for (let i = 0; i < LIQ_COUNT; i++) {
+          liqState[i].x = liqOrigin.x + (Math.random() - 0.5) * 18;
+          liqState[i].y = liqOrigin.y;
+        }
+      }
+
+      // 5. Cursor Parallax & Trail Texture
+      if (!isPhone) {
+        tiltX += (tiltTargetX - tiltX) * 0.035;
+        tiltY += (tiltTargetY - tiltY) * 0.035;
+        camX += (tiltTargetX * 1 - camX) * 0.05;
+        camY += (-tiltTargetY * 0.5 - camY) * 0.05;
+
+        const vel = ptrMoved ? clamp(ptrUv.distanceTo(prevPtrUv) * 40, 0, 1) : 0;
+        prevPtrUv.copy(ptrUv);
+        ptrMoved = false;
+
+        trailMat.uniforms.uPrev.value = trailA.texture;
+        trailMat.uniforms.uPtr.value.copy(ptrUv);
+        trailMat.uniforms.uVel.value = vel;
+        renderer.setRenderTarget(trailB);
+        renderer.render(trailScene, fsCam);
+        [trailA, trailB] = [trailB, trailA];
+        heroItems.letters.forEach((l) => (l.mat.uniforms.uTrail.value = trailA.texture));
+        heroCompMat.uniforms.uTrail.value = trailA.texture;
+        sec2CompMat.uniforms.uTrail.value = trailA.texture;
+      }
+
+      const sp0 = clamp(pos / views[0].height, 0, 1);
+      const hp = crange(sp0, 0.423, 1, 0, 1);
+      const offset = 3 * (1 - init);
+
+      // 6. 3D Cupcake Choreography
+      if (cupReady) {
+        const cupDesignPos = isPortrait ? mapPt(195, 398) : mapPt(718, 388);
+        const cupDia = (isPortrait ? 250 : 398) * scaleS;
+        const unitPx = H / (2 * 6 * Math.tan(THREE.MathUtils.degToRad(15)));
+        const cScale = (cupDia / unitPx) / (2 * lidR);
+        cupWrapper.scale.setScalar(cScale);
+
+        const eT = bezTumble(clamp(tumbleT / 3.367, 0, 1));
+        const spin = ((27.6 + (-360 - 27.6) * eT) * Math.PI) / 180;
+        const lie = ((90 * (1 - eT)) * Math.PI) / 180;
+        const roll = ((-29.6 * (1 - eT)) * Math.PI) / 180;
+
+        cupPivot.rotation.y = spin;
+        cupGroup.rotation.set(offset + 0.1 * hp + lie, 0.1 * hp, roll + hp);
+        cupGroup.position.x = 2 * hp;
+
+        const focus = offset - hp;
+        cupCam.aspect = W / H;
+        cupCam.position.set(camX, camY + focus, 6);
+        cupCam.lookAt(0, focus, 0);
+        cupCam.setViewOffset(W, H, W * 0.5 - cupDesignPos.x, H * 0.5 - cupDesignPos.y, W, H);
+        cupCam.updateProjectionMatrix();
+
+        cupWrapper.updateMatrixWorld(true);
+        const wp = new THREE.Vector3();
+        holeAnchor.getWorldPosition(wp);
+        wp.project(cupCam);
+        liqOrigin.set((wp.x * 0.5 + 0.5) * W, (wp.y * 0.5 + 0.5) * H);
+      }
+
+      // 7. Hero 2D Layer
+      const parallaxX = isPhone ? 0 : range(-tiltX, -1, 1, -0.025 * H, 0.025 * H);
+      const parallaxY = isPhone ? 0 : range(tiltY, -1, 1, -0.021875 * H, 0.021875 * H);
+      const scrollLift = (H / 3) * hp;
+      hero2DScene.position.set(parallaxX, parallaxY + scrollLift, 0);
+
+      const titleZoom = 7 / (6 - (offset + 0.5 * hp - 1));
+      const aTrack = REDUCE_MOTION ? 1 : bezLetter(clamp((elapsed - 1900) / 1233, 0, 1));
+      const bTrackLeft = REDUCE_MOTION ? 1 : bezLetter(clamp((elapsed - 1900 - 467) / (1433 - 467), 0, 1));
+      const bTrackRight = REDUCE_MOTION ? 1 : bezLetter(clamp((elapsed - 1900 - 467) / (1400 - 467), 0, 1));
+
+      heroItems.letters.forEach((l) => {
+        l.mat.uniforms.uA.value = aTrack;
+        l.mat.uniforms.uB.value = l.word === 'FROST' ? bTrackLeft : bTrackRight;
+      });
+
+      const qMs = Math.floor(now / 125) * 125;
+      const cycleMs = qMs % 6000;
+      const jiggleVal = (dur, offDeg, jDeg) => {
+        if (REDUCE_MOTION || cycleMs > dur) return 0;
+        const p = cycleMs / dur;
+        const seed = Math.sin(qMs * 0.037) * jDeg;
+        return ((offDeg * Math.sin(Math.PI * p) + seed) * Math.PI) / 180;
+      };
+
+      let eyesOffsetY = 0;
+      if (!REDUCE_MOTION && now > nextBounceAt) {
+        bounceStart = now;
+        nextBounceAt = now + 3500 + Math.random() * 1000;
+      }
+      const bElapsed = now - bounceStart;
+      if (bElapsed >= 0 && bElapsed < 1200) {
+        if (bElapsed < 400) eyesOffsetY = 50 * scaleS * easeOutCubic(bElapsed / 400);
+        else eyesOffsetY = 50 * scaleS * (1 - easeOutBounce((bElapsed - 400) / 800));
+      }
+
+      heroItems.stickers.starburst.rotation.z = jiggleVal(1600, 4, 2);
+      heroItems.stickers.starburst.scale.setScalar(Math.max(0.0001, ((isPortrait ? 46 : 90) * 2 * scaleS / 180) * starburstPop * titleZoom));
+      heroItems.stickers.ringBadge.rotation.z = jiggleVal(800, -3, 3);
+      heroItems.stickers.smiley.rotation.z = jiggleVal(2000, 5, 2);
+
+      const eyBase = isPortrait ? mapPt(70, 620) : mapPt(122, 808);
+      heroItems.stickers.eyes.position.y = H - eyBase.y + eyesOffsetY;
+      heroItems.stickers.eyes.rotation.z = jiggleVal(1111, 5, 2);
+
+      if (REDUCE_MOTION) {
+        heroItems.stickers.punchTag.material.opacity = 1;
+        heroItems.arrowUpMesh.material.opacity = 1;
+        heroItems.scribbleActive.update(1);
+        heroItems.arrowUpActive.update(1);
+      } else {
+        const readyFade = loaderDone ? easeOutCubic(clamp((elapsed - 5570) / 360, 0, 1)) : 0;
+        const openDt = sealState === 'closed' ? -1 : now - sealOpenAt;
+
+        if (openDt < 0) {
+          heroItems.stickers.punchTag.material.opacity = readyFade;
+          heroItems.arrowUpMesh.material.opacity = 1;
+          heroItems.arrowUpActive.update(arrowDraw);
+          heroItems.scribbleActive.update(scribbleDraw);
+          heroItems.curvedMesh.rotation.z = ((-90 * (1 - curvedRotT)) * Math.PI) / 180;
+        } else {
+          heroItems.stickers.punchTag.material.opacity = 1 - clamp(openDt / 250, 0, 1);
+          heroItems.arrowUpMesh.material.opacity = 1 - clamp(openDt / 500, 0, 1);
+          heroItems.arrowDownMesh.material.opacity = 1;
+          heroItems.arrowDownActive.update(easeOutCubic(clamp(openDt / 2000, 0, 1)));
+          heroItems.stickers.scrollTag.material.opacity = easeOutCubic(clamp((openDt - 2500) / 360, 0, 1));
+          const starPulse = !REDUCE_MOTION && cycleMs <= 1600 ? 1 + 0.2 * Math.sin(Math.PI * (cycleMs / 1600)) : 1;
+          heroItems.stickers.starCluster.material.opacity = clamp((openDt - 200) / 350, 0, 1);
+          heroItems.stickers.starCluster.scale.setScalar((isPortrait ? 0.8 : 1) * scaleS * starPulse);
+          heroItems.curvedUniforms.uMaskActive.value = 0;
+
+          if (!isPhone) {
+            const loopP = ((openDt % 3200) < 1600)
+              ? 1 - (openDt % 1600) / 1600
+              : (openDt % 1600) / 1600;
+            heroItems.scribbleActive.update(loopP);
+          } else {
+            heroItems.scribbleActive.update(1);
+          }
+        }
+        heroItems.arrowUpMesh.rotation.z = jiggleVal(2000, 5, 2);
+        heroItems.arrowDownMesh.rotation.z = jiggleVal(2000, 5, 2);
+      }
+
+      heroItems.drifters.forEach((d) => {
+        d.y += (0.2 * dt * d.rand + 0.3);
+        d.rot += (dt * d.rand * 0.03 * Math.PI) / 180;
+        if (d.y > H + 40) {
+          d.y = -40;
+          d.x = Math.random() * W;
+        }
+        d.mesh.position.set(d.x, d.y, -5);
+        d.mesh.rotation.z = d.rot;
+      });
+
+      // 8. Liquid Caramel Glaze & Choco Pearl Fizz
+      const k = dt / 16.67;
+      const U = 0.28 * H;
+      for (let i = 0; i < LIQ_COUNT; i++) {
+        const p = liqState[i];
+        if (pourStarted) {
+          const [r0, r1] = liqSeeds[i];
+          const n = smoothNoise2D(r0 - 0.5 + now * 0.0002, r1 - 0.5 + now * 0.0002);
+          p.x += n * 0.02 * U * k;
+          p.y -= 0.06 * ((r1 + 0.5) * 0.5) * U * k;
+          if (p.y < liqOrigin.y - 3 * U) {
+            p.x = liqOrigin.x + (Math.random() - 0.5) * 14;
+            p.y = liqOrigin.y;
+          }
+        }
+        liqPos[i * 3] = p.x;
+        liqPos[i * 3 + 1] = p.y;
+      }
+      liqGeo.attributes.position.needsUpdate = true;
+
+      for (let i = 0; i < PF_COUNT; i++) {
+        const p = pfData[i];
+        p.y += (p.v * k * H) / 900;
+        p.x += Math.sin(now * 0.0012 + 20 * p.r) * 0.25;
+        if (p.y > H + 40) p.y = -40;
+        if (p.x > W + 40) p.x = -40;
+        if (p.x < -40) p.x = W + 40;
+        pfPos[i * 3] = p.x;
+        pfPos[i * 3 + 1] = p.y;
+        pfSize[i] = p.baseSz * clamp(H / 900, 0.7, 1.4);
+      }
+      pfGeo.attributes.position.needsUpdate = true;
+      pfGeo.attributes.aSize.needsUpdate = true;
+
+      renderer.setRenderTarget(liqA);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(liqScene, orthoCam);
+
+      blurMat.uniforms.uTex.value = liqA.texture;
+      blurMat.uniforms.uDir.value.set(0.005, 0);
+      renderer.setRenderTarget(liqB);
+      renderer.render(blurScene, fsCam);
+
+      blurMat.uniforms.uTex.value = liqB.texture;
+      blurMat.uniforms.uDir.value.set(0, 0.005);
+      renderer.setRenderTarget(liqA);
+      renderer.render(blurScene, fsCam);
+
+      blurMat.uniforms.uTex.value = liqA.texture;
+      blurMat.uniforms.uDir.value.set(0.005, 0);
+      renderer.setRenderTarget(liqB);
+      renderer.render(blurScene, fsCam);
+
+      renderer.setRenderTarget(pfRT);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(pfScene, orthoCam);
+
+      // ---------------------------------------------------------
+      // Render Active Views
+      // ---------------------------------------------------------
+      const activeSet = new Set([i1, transition > 0.001 ? i2 : i1]);
+
+      if (activeSet.has(0)) {
+        renderer.setRenderTarget(heroBaseRT);
+        renderer.setClearColor(linColor(COL_STAGE), 1);
+        renderer.clear();
+        renderer.autoClear = false;
+        if (cupReady) renderer.render(scene3D, cupCam);
+        renderer.clearDepth();
+        renderer.render(hero2DScene, orthoCam);
+        renderer.autoClear = true;
+
+        heroCompMat.uniforms.uFoam.value = foam;
+        heroCompMat.uniforms.uInitScale.value = lerp(1.04, 1, init);
+        heroCompMat.uniforms.uTime.value = tSec;
+        renderer.setRenderTarget(viewHeroRT);
+        renderer.render(heroCompScene, fsCam);
+      }
+
+      if (activeSet.has(1)) {
+        const sp2 = clamp((pos - views[1].start) / views[1].height, 0, 1);
+        const y2 = H * (isPhone ? 0.2 : 0.5) + range(sp2, 0, 1, -280, 690);
+        sec2Items.group.position.set(W * 0.5, y2, 0);
+
+        sec2T += (crange(sp2, 0.07, 0.14, 0, 1) - sec2T) * (REDUCE_MOTION ? 1 : 0.07);
+        sec2Tbg += (crange(sp2, 0, 0.5, 0, 1) - sec2Tbg) * (REDUCE_MOTION ? 1 : 0.07);
+        sec2Items.letters.forEach((m) => {
+          m.uniforms.uT.value = sec2T;
+          m.uniforms.uTbg.value = sec2Tbg;
+        });
+
+        sec2Items.drifters.forEach((d) => {
+          d.y += (0.2 * dt * d.rand + 0.3);
+          d.rot += (dt * d.rand * 0.03 * Math.PI) / 180;
+          if (d.y > H * 2) {
+            d.y = -40;
+            d.x = Math.random() * W;
+          }
+          d.mesh.position.set(d.x, d.y, -5);
+          d.mesh.rotation.z = d.rot;
+        });
+
+        renderer.setRenderTarget(sec2BaseRT);
+        renderer.setClearColor(linColor(COL_INK), 1);
+        renderer.clear();
+        renderer.render(sec2Scene, orthoCam);
+
+        sec2CompMat.uniforms.uTime.value = tSec;
+        renderer.setRenderTarget(viewSec2RT);
+        renderer.render(sec2CompScene, fsCam);
+      }
+
+      if (activeSet.has(2)) {
+        const sp3 = clamp((pos - views[2].start) / views[2].height, 0, 1);
+        const y3Screen = 0.25 * H + range(clamp(sp3, 0, 0.35), 0, 0.35, 200, 180) + range(clamp(sp3, 0.35, 1), 0.35, 1, 50, -400);
+        const px3 = isPhone ? 0 : -tiltX * 0.06 * H;
+        const py3 = isPhone ? 0 : tiltY * 0.0525 * H;
+        sec3Items.group.position.set(W * 0.5 + px3, H - y3Screen + py3, 0);
+
+        const wordTs = [
+          crange(sp3, 0.1, 0.38, 0, 1),
+          crange(sp3, 0.12, 0.39, 0, 1),
+          crange(sp3, 0.14, 0.43, 0, 1),
+          crange(sp3, 0.27, 0.59, 0, 1),
+        ];
+        sec3Items.letters.forEach((l) => {
+          l.mat.uniforms.uT.value = wordTs[l.wIdx];
+          l.mat.uniforms.uTime.value = tSec;
+        });
+
+        if (sp3 > 0 && spriteReady) {
+          let spawnNow = false;
+          let sx = cursorScreenX, sy = H - cursorScreenY;
+          if (isPhone) {
+            if (phoneToppingsTravel >= 80) {
+              phoneToppingsTravel = 0;
+              spawnNow = true;
+              sx = lerp(0.2 * W, 0.8 * W, Math.random());
+              sy = H - 0.12 * H;
+            }
+          } else if (frameCounter % 4 === 0) {
+            spawnNow = true;
+            sx = clamp(cursorScreenX + lerp(-6, 6, Math.random()), 20, W - 20);
+            sy = H - clamp(cursorScreenY, 10, H * 0.85);
+          }
+
+          if (spawnNow) {
+            let slot = sec3Items.pool.find((it) => !it.active);
+            if (!slot) {
+              slot = sec3Items.pool.reduce((a, b) => (a.bornAt < b.bornAt ? a : b));
+            }
+            slot.active = true;
+            slot.bornAt = now;
+            slot.x = sx;
+            slot.y = sy;
+            slot.vx = lerp(-20, 20, Math.random());
+            slot.vy = 0;
+            slot.rot = Math.random() * Math.PI * 2;
+            slot.vrot = lerp(-2, 2, Math.random());
+          }
+        }
+
+        const itemSz = 0.1 * H * (isPhone ? 1.1 : 1);
+        const unitU = H / 4.56;
+        const dtS = dt * 0.001;
+        const grav = 5 * unitU;
+        const maxFall = 2.2 * unitU;
+        const activeTops = sec3Items.pool.filter((p) => p.active);
+
+        for (const p of activeTops) {
+          p.vy = Math.max(-maxFall, p.vy - grav * dtS);
+          p.x += p.vx * dtS;
+          p.y += p.vy * dtS;
+          p.vrot = clamp(p.vrot, -1, 1);
+          p.rot += p.vrot * dtS;
+
+          const rad = (p.kind < 2 ? 0.34 : 0.3) * itemSz;
+          if (p.y < rad) {
+            p.y = rad;
+            p.vy = Math.abs(p.vy) * 0.05;
+            p.vx *= 0.9;
+            p.vrot *= 0.85;
+          }
+          if (p.x < -0.25 * W) { p.x = -0.25 * W; p.vx = Math.abs(p.vx) * 0.4; }
+          if (p.x > 1.25 * W) { p.x = 1.25 * W; p.vx = -Math.abs(p.vx) * 0.4; }
+        }
+
+        for (let pass = 0; pass < 3; pass++) {
+          for (let a = 0; a < activeTops.length; a++) {
+            const A = activeTops[a];
+            const rA = (A.kind < 2 ? 0.34 : 0.3) * itemSz;
+            for (let b = a + 1; b < activeTops.length; b++) {
+              const B = activeTops[b];
+              const rB = (B.kind < 2 ? 0.34 : 0.3) * itemSz;
+              const dx = B.x - A.x, dy = B.y - A.y;
+              const minD = rA + rB;
+              const d2 = dx * dx + dy * dy;
+              if (d2 > 0.0001 && d2 < minD * minD) {
+                const d = Math.sqrt(d2);
+                const nx = dx / d, ny = dy / d;
+                const ov = (minD - d) * 0.5;
+                A.x -= nx * ov; A.y -= ny * ov;
+                B.x += nx * ov; B.y += ny * ov;
+                const rvx = B.vx - A.vx, rvy = B.vy - A.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const imp = -0.5 * vn;
+                  A.vx -= nx * imp; A.vy -= ny * imp;
+                  B.vx += nx * imp; B.vy += ny * imp;
+                  A.vrot += (Math.random() - 0.5) * 0.4;
+                  B.vrot += (Math.random() - 0.5) * 0.4;
+                }
+              }
+            }
+            if (A.y < rA) A.y = rA;
+          }
+        }
+
+        for (const p of activeTops) {
+          p.mesh.visible = true;
+          const bornScale = clamp((now - p.bornAt) / 200, 0.01, 1);
+          p.mesh.scale.setScalar(itemSz * bornScale);
+          p.mesh.position.set(p.x, p.y, p.mesh.position.z);
+          p.mesh.rotation.z = p.rot;
+        }
+
+        renderer.setRenderTarget(viewSec3RT);
+        renderer.setClearColor(linColor(COL_LILAC), 1);
+        renderer.clear();
+        renderer.render(sec3Scene, orthoCam);
+      }
+
+      const rtList = [viewHeroRT, viewSec2RT, viewSec3RT];
+      finalMat.uniforms.uView1.value = rtList[i1].texture;
+      finalMat.uniforms.uView2.value = rtList[i2].texture;
+      finalMat.uniforms.uTrans.value = transition;
+      finalMat.uniforms.uTime.value = tSec;
+      finalMat.uniforms.uVel.value = scrollVel;
+
+      renderer.setRenderTarget(null);
+      renderer.render(finalScene, fsCam);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
