@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'motion/react';
 import { CakeProduct } from '../types';
-import { HeroSpriteCanvas } from './HeroSpriteCanvas';
+import { HeroSpriteCanvas, HeroSequenceConfig, prefetchHeroSequence } from './HeroSpriteCanvas';
 
 interface CakeArtHeroProps {
   featuredCakes: CakeProduct[];
@@ -14,7 +14,9 @@ interface HeroSceneConfig {
   theme: 'dark' | 'cream' | 'taupe';
   image: string;
   video?: string;
-  spriteSequence?: string;
+  /** Video-derived image sequence (see scripts/build-hero-sequences.py). Takes priority over `video`. */
+  sequence?: HeroSequenceConfig;
+  bgHex: string;
   eyebrow: string;
   titleLine1: string;
   titleLine2: string;
@@ -28,7 +30,16 @@ const HERO_SCENES: HeroSceneConfig[] = [
     id: 'art-of-the-cake',
     theme: 'dark',
     image: '/images/cake-layers-poster.jpg',
-    spriteSequence: '/sequences/cake',
+    bgHex: '#120B07',
+    sequence: {
+      path: '/sequences/cake',
+      sheetCount: 12,
+      frameWidth: 960,
+      frameHeight: 540,
+      playMs: 12500,
+      easing: 'cinematic',
+      focusX: 0.55,
+    },
     eyebrow: '',
     titleLine1: 'THE ART OF',
     titleLine2: 'THE CAKE',
@@ -40,8 +51,20 @@ const HERO_SCENES: HeroSceneConfig[] = [
   {
     id: 'perfect-cheesecake',
     theme: 'cream',
-    image: '/images/hero-cheesecake-pour.jpg',
+    // Poster = first frame of the sequence so the hand-off to the canvas is seamless.
+    image: '/sequences/hero-cheesecake/poster.webp',
     video: '/videos/hero-cheesecake-pour.mp4',
+    bgHex: '#EFE8DD',
+    sequence: {
+      path: '/sequences/hero-cheesecake',
+      sheetCount: 12,
+      frameCount: 108,
+      frameWidth: 1280,
+      frameHeight: 720,
+      playMs: 10500,
+      easing: 'smooth',
+      focusX: 0.68,
+    },
     eyebrow: 'Cacao & Cream • 100% Eggless',
     titleLine1: 'THE ART OF PERFECT',
     titleLine2: 'CHEESECAKE',
@@ -53,8 +76,18 @@ const HERO_SCENES: HeroSceneConfig[] = [
   {
     id: 'cacao-floral',
     theme: 'taupe',
-    image: '/images/hero-floral-3d.jpg',
+    image: '/sequences/hero-floral/poster.webp',
     video: '/videos/hero-floral-3d.mp4',
+    bgHex: '#D8CBB8',
+    sequence: {
+      path: '/sequences/hero-floral',
+      sheetCount: 11,
+      frameCount: 94,
+      frameWidth: 1280,
+      frameHeight: 720,
+      playMs: 10000,
+      easing: 'smooth',
+    },
     eyebrow: '3D Couture Tiers • Vadodara Atelier',
     titleLine1: 'OUR BAKERY',
     titleLine2: 'CREATIONS',
@@ -146,6 +179,24 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
     setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length);
   };
 
+  // Image-sequence slides advance once per play-through (hover keeps them looping).
+  const advanceScene = React.useCallback(() => {
+    playCountRef.current = 0;
+    setSceneIdx((prev) => (prev + 1) % HERO_SCENES.length);
+  }, []);
+
+  // Warm the next slide's frames in the background so it starts instantly.
+  useEffect(() => {
+    const next = HERO_SCENES[(sceneIdx + 1) % HERO_SCENES.length];
+    if (!next.sequence) return;
+    const t = window.setTimeout(() => {
+      const poster = new Image();
+      poster.src = next.image;
+      prefetchHeroSequence(next.sequence!);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [sceneIdx]);
+
   // Smooth 3-Layer Mouse Depth Parallax (ZERO React state updates on mousemove)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -177,7 +228,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
   const scene = HERO_SCENES[sceneIdx];
   const activeCake = featuredCakes[scene.cakeIndex] || featuredCakes[0];
   const isDark = scene.theme === 'dark';
-  const hasSpriteScrub = Boolean(scene.spriteSequence);
+  const hasSpriteScrub = Boolean(scene.sequence);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!containerRef.current || window.innerWidth < 768) return;
@@ -231,7 +282,7 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={`relative w-full h-[calc(100svh-76px)] min-h-[540px] max-h-[680px] bg-[#FDFBF7] flex items-center justify-center overflow-hidden select-none ${
-        hasSpriteScrub ? 'cursor-grab active:cursor-grabbing' : ''
+        hasSpriteScrub ? 'cursor-grab active:cursor-grabbing touch-pan-y' : ''
       }`}
     >
       {/* SCROLL-TO-CARD SHRINKING FLOATING FRAME */}
@@ -259,16 +310,18 @@ export const CakeArtHero: React.FC<CakeArtHeroProps> = ({
               transition={{ duration: 0.45, ease: 'easeOut' }}
               className="absolute inset-0 w-full h-full pointer-events-none"
             >
-              {scene.spriteSequence ? (
+              {scene.sequence ? (
                 <HeroSpriteCanvas
-                  sequenceBasePath={scene.spriteSequence}
+                  sequence={scene.sequence}
                   posterSrc={scene.image}
-                  bgHex="#120B07"
+                  posterAlt={`${scene.titleLine1} ${scene.titleLine2}`}
+                  bgHex={scene.bgHex}
                   isPaused={isPaused}
                   isActive={HERO_SCENES[sceneIdx].id === scene.id}
-                  onCycleComplete={handleVideoEnded}
+                  onCycleComplete={advanceScene}
                   scrubOffsetRef={scrubOffsetRef}
                   isScrubbingRef={isScrubbingRef}
+                  mediaClassName="sm:translate-x-[6%] lg:translate-x-[8%] scale-[1.06]"
                 />
               ) : (
                 <>
