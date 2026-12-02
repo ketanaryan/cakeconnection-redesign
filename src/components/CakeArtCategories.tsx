@@ -53,6 +53,14 @@ const CATEGORIES: CategoryItem[] = [
       'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=700&q=80',
   },
   {
+    id: 'stacks',
+    title: 'Buttermilk Stacks',
+    subtitle: 'Warm Griddle Pancakes & Syrups',
+    tag: 'STACKS Bar',
+    image:
+      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064950_55427a9a-006f-4ddd-a99f-02659141874a.png&w=700&q=85',
+  },
+  {
     id: 'flowers',
     title: 'Floral Bouquets',
     subtitle: 'Dutch Roses, Lilies & Tulips',

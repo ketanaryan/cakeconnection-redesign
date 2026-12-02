@@ -11,9 +11,10 @@ interface CakeArtHeaderProps {
 
 const NAV_ITEMS = [
   { id: 'top', label: 'Home', href: '#' },
+  { id: 'cupcake-atelier', label: 'Cupcake 3D', href: '#cupcake-atelier' },
   { id: 'shop', label: 'Cake Art Shop', href: '#shop' },
+  { id: 'pancake-stacks', label: 'Pancake Bar', href: '#pancake-stacks' },
   { id: 'about', label: 'Our Story', href: '#about' },
-  { id: 'recipes', label: 'Journal', href: '#recipes' },
   { id: 'reviews', label: 'Reviews', href: '#reviews' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
@@ -38,7 +39,7 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
         return;
       }
 
-      const sectionIds = ['contact', 'reviews', 'recipes', 'about', 'shop'];
+      const sectionIds = ['contact', 'reviews', 'about', 'pancake-stacks', 'shop', 'cupcake-atelier'];
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (el) {
@@ -95,8 +96,8 @@ export const CakeArtHeader: React.FC<CakeArtHeaderProps> = ({
                 key={item.id}
                 href={item.href}
                 onClick={() => setActiveNav(item.id)}
-                className={`relative px-3 py-1.5 rounded-full transition-colors ${
-                  item.id === 'recipes' ? 'hidden lg:inline-flex' : 'inline-flex'
+                className={`relative px-2.5 lg:px-3 py-1.5 rounded-full transition-colors ${
+                  item.id === 'reviews' ? 'hidden xl:inline-flex' : 'inline-flex'
                 } ${
                   isActive
                     ? 'text-[#E86C60] bg-[#FDF2F0]'

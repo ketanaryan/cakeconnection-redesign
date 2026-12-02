@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { CakeArtHeader } from './components/CakeArtHeader';
 import { CakeArtHero } from './components/CakeArtHero';
@@ -6,10 +6,20 @@ import { FlavourScrollShowcase } from './components/FlavourScrollShowcase';
 import { CakeArtCategories } from './components/CakeArtCategories';
 import { CakeArtAbout } from './components/CakeArtAbout';
 import { CakeArtShop } from './components/CakeArtShop';
-import { CAKE_PRODUCTS, FLORAL_BOUQUETS } from './data/mockData';
+import { CAKE_PRODUCTS, FLORAL_BOUQUETS, VADODARA_ZONES } from './data/mockData';
 import { CakeProduct, CartItem } from './types';
 
-// Lazy-load below-the-fold sections & modals so initial bundle is tiny on slow phones
+// Lazy-load heavy WebGL/Canvas & below-the-fold sections so initial bundle is tiny on slow phones
+const CupcakeAtelierShowcase = lazy(() =>
+  import('./components/CupcakeAtelierShowcase').then((m) => ({
+    default: m.CupcakeAtelierShowcase,
+  }))
+);
+const StacksPancakeShowcase = lazy(() =>
+  import('./components/StacksPancakeShowcase').then((m) => ({
+    default: m.StacksPancakeShowcase,
+  }))
+);
 const FloralBloomScrollShowcase = lazy(() =>
   import('./components/FloralBloomScrollShowcase').then((m) => ({
     default: m.FloralBloomScrollShowcase,
@@ -45,22 +55,52 @@ const CartDrawer = lazy(() =>
   import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
 );
 
+const DEFAULT_CART: CartItem[] = [
+  {
+    id: 'initial-truffle',
+    productId: 'belgian-truffle-noir',
+    name: 'Belgian Truffle Noir',
+    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80',
+    weight: '1kg (Serves 8-10)',
+    price: 1388,
+    quantity: 1,
+    message: 'Happy Anniversary Mom & Dad',
+  },
+];
+
 export const App: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: 'initial-truffle',
-      productId: 'belgian-truffle-noir',
-      name: 'Belgian Truffle Noir',
-      image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80',
-      weight: '1kg (Serves 8-10)',
-      price: 1388,
-      quantity: 1,
-      message: 'Happy Anniversary Mom & Dad',
-    },
-  ]);
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('cc_cart_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return DEFAULT_CART;
+  });
+  const [selectedZoneName, setSelectedZoneName] = useState<string>(() => {
+    try {
+      return localStorage.getItem('cc_zone_v1') || VADODARA_ZONES[0].name;
+    } catch {
+      return VADODARA_ZONES[0].name;
+    }
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [quickViewCake, setQuickViewCake] = useState<CakeProduct | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cc_cart_v1', JSON.stringify(cartItems));
+    } catch {}
+  }, [cartItems]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cc_zone_v1', selectedZoneName);
+    } catch {}
+  }, [selectedZoneName]);
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
@@ -168,6 +208,13 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
         />
 
+        {/* 3. Interactive Three.js 3D Cupcake Atelier & Glaze Bar */}
+        <Suspense fallback={<div className="h-[620px] bg-[#1B0B04]" />}>
+          <CupcakeAtelierShowcase
+            onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
+          />
+        </Suspense>
+
         {/* 4. Circular Categories Showcase */}
         <CakeArtCategories
           onSelectCategory={(catId) => setActiveCategory(catId)}
@@ -181,6 +228,14 @@ export const App: React.FC = () => {
           onSelectProduct={(cake) => setQuickViewCake(cake)}
           onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
         />
+
+        {/* 5.5 STACKS Pinned Scroll-Story Pancake Bar (Interactive Syrup Dye + 3-Layer Stack) */}
+        <Suspense fallback={<div className="h-screen bg-[#FAF2D8]" />}>
+          <StacksPancakeShowcase
+            stacksProducts={CAKE_PRODUCTS.filter((p) => p.category === 'stacks')}
+            onAddToCart={(cake, weight, msg) => handleAddToCart(cake, weight, msg)}
+          />
+        </Suspense>
 
         {/* 6. Scroll-Scrubbed 3D Floral Couture Bloom Experience (Sunlit Ivory) */}
         <Suspense fallback={<div className="h-screen bg-[#EAE3D7]" />}>
@@ -213,7 +268,10 @@ export const App: React.FC = () => {
         {/* 6–11. Below-the-Fold Sections (Code-Split for Fast Mobile Load) */}
         <Suspense fallback={<div className="h-40" />}>
           <CakeArtPromoBanner onOpenDelivery={scrollToDelivery} />
-          <DeliveryRadar />
+          <DeliveryRadar
+            selectedZoneName={selectedZoneName}
+            onSelectZoneName={setSelectedZoneName}
+          />
           <CakeArtRecipes />
           <ReviewsSection />
           <CakeArtInstagram />
@@ -236,6 +294,8 @@ export const App: React.FC = () => {
           isOpen={isCartOpen}
           onClose={() => setIsCartOpen(false)}
           items={cartItems}
+          selectedZoneName={selectedZoneName}
+          onSelectZoneName={setSelectedZoneName}
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
           onClearCart={handleClearCart}

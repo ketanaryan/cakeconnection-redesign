@@ -336,7 +336,14 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
   onAddToCart,
 }) => {
   const [selectedWeights, setSelectedWeights] = useState<Record<string, string>>({});
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [favorites, setFavorites] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem('cc_favs_v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
 
   // Optional Gift / Tasting Box Builder state
@@ -346,12 +353,13 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
   const [boxNote, setBoxNote] = useState('');
 
   const categories = [
-    { id: 'all', label: 'All Cakes' },
+    { id: 'all', label: 'All Desserts' },
     { id: 'birthday', label: 'Birthday' },
     { id: 'wedding', label: 'Wedding Tiers' },
     { id: 'truffle', label: 'Belgian Truffles' },
     { id: 'cheesecake', label: 'Cheesecakes' },
     { id: 'cupcakes', label: 'Cupcakes & Bites' },
+    { id: 'stacks', label: 'Buttermilk Stacks' },
     { id: 'flowers', label: 'Floral Bouquets' },
   ];
 
@@ -382,7 +390,13 @@ export const CakeArtShop: React.FC<CakeArtShopProps> = ({
   };
 
   const toggleFavorite = (cakeId: string) => {
-    setFavorites((prev) => ({ ...prev, [cakeId]: !prev[cakeId] }));
+    setFavorites((prev) => {
+      const next = { ...prev, [cakeId]: !prev[cakeId] };
+      try {
+        localStorage.setItem('cc_favs_v1', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
   const boxPrice = boxSize === 4 ? 640 : 920;

@@ -9,6 +9,8 @@ interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
+  selectedZoneName?: string;
+  onSelectZoneName?: (zoneName: string) => void;
   onUpdateQuantity: (id: string, delta: number) => void;
   onRemoveItem: (id: string) => void;
   onClearCart: () => void;
@@ -18,16 +20,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
   items,
+  selectedZoneName,
+  onSelectZoneName,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
 }) => {
-  const [selectedZone, setSelectedZone] = useState(VADODARA_ZONES[0].name);
+  const [localZone, setLocalZone] = useState(VADODARA_ZONES[0].name);
+  const selectedZone = selectedZoneName ?? localZone;
+  const setSelectedZone = (z: string) => {
+    setLocalZone(z);
+    onSelectZoneName?.(z);
+  };
   const [deliverySlot, setDeliverySlot] = useState<'express' | 'evening' | 'midnight'>('express');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [orderRef, setOrderRef] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -55,6 +65,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       colors: ['#E86C60', '#F6C5C0', '#D4A373', '#2E7D32'],
     });
 
+    setOrderRef(`#CC-${Math.floor(100000 + Math.random() * 900000)}`);
     setOrderConfirmed(true);
   };
 
@@ -145,7 +156,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#EFEAE4] w-full text-left text-xs text-[#5E524D] mb-6 space-y-1.5">
                     <div className="flex justify-between">
                       <span className="text-stone-500">Order Ref:</span>
-                      <span className="font-mono text-[#E86C60] font-bold">#CC-{Math.floor(100000 + Math.random() * 900000)}</span>
+                      <span className="font-mono text-[#E86C60] font-bold">{orderRef}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-stone-500">Delivery Locality:</span>

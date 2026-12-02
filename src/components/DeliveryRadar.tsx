@@ -2,9 +2,25 @@ import React, { useState } from 'react';
 import { MapPin, Clock, Moon, CheckCircle, Shield, Truck } from 'lucide-react';
 import { VADODARA_ZONES } from '../data/mockData';
 
-export const DeliveryRadar: React.FC = () => {
-  const [selectedZone, setSelectedZone] = useState(VADODARA_ZONES[0]);
+interface DeliveryRadarProps {
+  selectedZoneName?: string;
+  onSelectZoneName?: (zoneName: string) => void;
+}
+
+export const DeliveryRadar: React.FC<DeliveryRadarProps> = ({
+  selectedZoneName,
+  onSelectZoneName,
+}) => {
+  const [localZone, setLocalZone] = useState(VADODARA_ZONES[0].name);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const activeName = selectedZoneName ?? localZone;
+  const selectedZone = VADODARA_ZONES.find((z) => z.name === activeName) || VADODARA_ZONES[0];
+
+  const handleSelectZone = (name: string) => {
+    setLocalZone(name);
+    onSelectZoneName?.(name);
+  };
 
   const filteredZones = VADODARA_ZONES.filter(
     (z) =>
@@ -60,7 +76,7 @@ export const DeliveryRadar: React.FC = () => {
                   return (
                     <button
                       key={zone.name}
-                      onClick={() => setSelectedZone(zone)}
+                      onClick={() => handleSelectZone(zone.name)}
                       className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
                         isSelected
                           ? 'border-[#E86C60] bg-[#FDF2F0] text-[#2B2523]'

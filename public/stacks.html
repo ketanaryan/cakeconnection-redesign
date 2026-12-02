@@ -1653,6 +1653,14 @@
 
       let bumpTimer = null;
       function addToCart(sourceBeat) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'STACKS_ADD_ITEM',
+            sourceBeat,
+            syrup: currentSyrup,
+          }, window.location.origin);
+          return;
+        }
         if (sourceBeat === 'two') {
           cart.push({
             name: 'STACKS TWO',

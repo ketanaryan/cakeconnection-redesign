@@ -14,13 +14,20 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   onClose,
   onAddToCart,
 }) => {
-  if (!cake) return null;
-
-  const [selectedWeight, setSelectedWeight] = useState(cake.weights[0].weight);
+  const [selectedWeight, setSelectedWeight] = useState(cake?.weights[0].weight ?? '');
   const [customMessage, setCustomMessage] = useState('');
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
+    if (cake) {
+      setSelectedWeight(cake.weights[0].weight);
+      setCustomMessage('');
+      setAdded(false);
+    }
+  }, [cake]);
+
+  useEffect(() => {
+    if (!cake) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -28,7 +35,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [cake, onClose]);
+
+  if (!cake) return null;
 
   const isFlower = cake.category === 'flowers';
   const weightObj = cake.weights.find((w) => w.weight === selectedWeight) || cake.weights[0];

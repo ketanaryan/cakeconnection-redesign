@@ -1,0 +1,10 @@
+Input Image          Input Layer        Hidden Layer 1      Hidden Layer 2       Output Layer
+  (28x28 Grid)         (Flattened)           (ReLU)              (ReLU)             (Softmax)
+
+  ┌──────────┐
+  │   ╭──╮   │           ( x1 ) ───────────► ( h1 ) ───────────► ( h1 ) ───────────► ( 0 ) 1%
+  │   │  │   │           ( x2 ) ───────────► ( h2 ) ───────────► ( h2 ) ───────────► ( 1 ) 0%
+  │   ╰──┤   │             ⋮                   ⋮                   ⋮                   ⋮
+  │      │   │           (x784) ───────────► (h128) ───────────► (h64 ) ───────────► ( 9 ) 96% ◄─ Predicted!
+  └──────────┘
+   784 Pixels          784 Neurons         128 Neurons         64 Neurons          10 Neurons

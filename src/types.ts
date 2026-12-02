@@ -1,7 +1,7 @@
 export interface CakeProduct {
   id: string;
   name: string;
-  category: 'all' | 'birthday' | 'wedding' | 'truffle' | 'cheesecake' | 'cupcakes' | 'flowers';
+  category: 'all' | 'birthday' | 'wedding' | 'truffle' | 'cheesecake' | 'cupcakes' | 'stacks' | 'flowers';
   tagline: string;
   description: string;
   basePrice: number; // for 500g
