@@ -1,0 +1,1748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STACKS · Buttermilk pancakes</title>
+  <style>
+    @font-face {
+      font-family: 'Anton';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'DM Sans';
+      font-style: normal;
+      font-weight: 100 1000;
+      font-display: swap;
+      src: url('https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2') format('woff2');
+    }
+
+    :root {
+      --bg: #FAF2D8;
+      --head: #B8501A;
+      --ink: #3F2E12;
+      --muted: #8A7A5C;
+      --paper: #FFFBEF;
+      --ease: cubic-bezier(.25, .75, .2, 1);
+      --u: min(calc(100vw / 1440), calc(100vh / 900));
+      --screens: 12.35;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #story {
+      position: relative;
+      height: calc(var(--screens) * 100vh);
+      width: 100%;
+    }
+
+    #stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Header */
+    .nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(22 * var(--u)) calc(40 * var(--u));
+      pointer-events: none;
+    }
+
+    .nav > * {
+      pointer-events: auto;
+    }
+
+    .wordmark {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: calc(34 * var(--u));
+      letter-spacing: .01em;
+      color: var(--head);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      font-weight: 600;
+      font-size: calc(17 * var(--u));
+      letter-spacing: .08em;
+      color: var(--ink);
+    }
+
+    .cart-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(28 * var(--u));
+      min-width: calc(28 * var(--u));
+      padding: 0 calc(8 * var(--u));
+      border-radius: 99px;
+      background: var(--head);
+      color: #fff;
+      font-size: calc(14 * var(--u));
+      font-weight: 600;
+      transform: scale(1);
+      transition: transform .45s var(--ease);
+    }
+
+    .cart-count.bump {
+      transform: scale(1.25);
+    }
+
+    /* Beats */
+    .beat {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .beat.on {
+      pointer-events: auto;
+    }
+
+    .fx {
+      opacity: 0;
+      transform: translateY(calc(14 * var(--u)));
+      transition: opacity .3s ease-out, transform .5s var(--ease);
+    }
+
+    .beat.on .fx {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .beat.on .d1 { transition-delay: .05s; }
+    .beat.on .d2 { transition-delay: .10s; }
+    .beat.on .d3 { transition-delay: .15s; }
+
+    /* Shared typography */
+    .eyebrow {
+      font-weight: 600;
+      font-size: calc(15 * var(--u));
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .copy {
+      font-weight: 400;
+      font-size: calc(17.5 * var(--u));
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .big {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--head);
+      line-height: .93;
+      letter-spacing: .005em;
+    }
+
+    .title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(26 * var(--u));
+      text-align: center;
+      font-size: calc(112 * var(--u));
+      pointer-events: none;
+    }
+
+    .title.sm {
+      font-size: calc(92 * var(--u));
+    }
+
+    .sm-br {
+      display: none;
+    }
+
+    /* Beat 0 — Hero */
+    .hero-top {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(50 * var(--u));
+      width: calc(560 * var(--u));
+      text-align: center;
+    }
+
+    .hero-top .copy {
+      margin-top: calc(12 * var(--u));
+    }
+
+    .hero-head {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(22 * var(--u));
+      text-align: center;
+      font-size: calc(112 * var(--u));
+      pointer-events: none;
+    }
+
+    .hero-head .line {
+      display: block;
+      overflow: hidden;
+      line-height: 1.08;
+      padding-top: .02em;
+      margin-bottom: -.12em;
+    }
+
+    .hero-head .line span {
+      display: block;
+      transform: translateY(105%);
+      transition: transform .45s var(--ease) 0s;
+    }
+
+    html.loaded .beat[data-beat="hero"].on .hero-head .line span {
+      transform: translateY(0);
+      transition: transform 1s var(--ease) 0s;
+    }
+
+    html.loaded .beat[data-beat="hero"].on .hero-head .line:nth-child(2) span {
+      transition-delay: .08s;
+    }
+
+    /* Scroll badge */
+    .scroll-badge {
+      position: absolute;
+      left: calc(40 * var(--u));
+      bottom: calc(36 * var(--u));
+      width: calc(128 * var(--u));
+      height: calc(128 * var(--u));
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+
+    .badge-ring {
+      width: 100%;
+      height: 100%;
+      animation: spin 14s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .badge-ring text {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 10.6px;
+      letter-spacing: .16em;
+      fill: var(--ink);
+    }
+
+    .badge-dot {
+      position: absolute;
+      width: calc(56 * var(--u));
+      height: calc(56 * var(--u));
+      border-radius: 50%;
+      background: var(--head);
+      display: grid;
+      place-items: center;
+      transition: transform .5s var(--ease);
+    }
+
+    .scroll-badge:hover .badge-dot {
+      transform: scale(1.08);
+    }
+
+    .badge-dot svg {
+      width: 44%;
+      height: 44%;
+    }
+
+    /* Beat top */
+    .beat-top {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(72 * var(--u));
+      width: calc(520 * var(--u));
+      text-align: center;
+    }
+
+    .beat-top .copy {
+      margin-top: calc(10 * var(--u));
+    }
+
+    /* Price */
+    .price {
+      position: absolute;
+      right: calc(40 * var(--u));
+      top: calc(84 * var(--u));
+      text-align: right;
+    }
+
+    .price .num {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: calc(46 * var(--u));
+      color: var(--head);
+      line-height: 1;
+    }
+
+    .price .sub {
+      margin-top: calc(6 * var(--u));
+      font-size: calc(13 * var(--u));
+      letter-spacing: .04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Swatches */
+    .swatches {
+      position: absolute;
+      left: calc(40 * var(--u));
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: calc(14 * var(--u));
+    }
+
+    .swatch {
+      position: relative;
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      border-radius: 50%;
+      transition: transform .45s var(--ease);
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch::after {
+      content: '';
+      position: absolute;
+      inset: calc(-6 * var(--u));
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      opacity: 0;
+      transform: scale(.8);
+      transition: opacity .3s ease, transform .45s var(--ease);
+      pointer-events: none;
+    }
+
+    .swatch[aria-pressed="true"]::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ADD CTA */
+    .add {
+      position: absolute;
+      right: calc(40 * var(--u));
+      bottom: calc(40 * var(--u));
+      width: calc(72 * var(--u));
+      height: calc(72 * var(--u));
+      border-radius: 50%;
+      background: var(--head);
+      color: #fff;
+      font-weight: 700;
+      font-size: calc(13 * var(--u));
+      letter-spacing: .1em;
+      display: grid;
+      place-items: center;
+      transition: transform .45s var(--ease);
+    }
+
+    .add:hover {
+      transform: scale(1.07);
+    }
+
+    /* Hotspots & Pill */
+    .hotspot {
+      position: absolute;
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      margin-left: calc(-15 * var(--u));
+      margin-top: calc(-15 * var(--u));
+      display: grid;
+      place-items: center;
+      z-index: 11;
+    }
+
+    .hotspot .h-dot {
+      width: calc(12 * var(--u));
+      height: calc(12 * var(--u));
+      border-radius: 50%;
+      background: var(--head);
+      box-shadow: 0 0 0 calc(5 * var(--u)) rgba(184, 80, 26, .22);
+      transition: transform .4s var(--ease);
+    }
+
+    .hotspot:hover .h-dot,
+    .hotspot.active .h-dot {
+      transform: scale(1.25);
+    }
+
+    #pill {
+      position: absolute;
+      transform: translate(-50%, calc(-100% + 6 * var(--u)));
+      background: var(--paper);
+      border: 1px solid rgba(63, 46, 18, .25);
+      border-radius: 99px;
+      padding: calc(6 * var(--u)) calc(14 * var(--u));
+      font-weight: 600;
+      font-size: calc(13 * var(--u));
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--ink);
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s ease, transform .45s var(--ease);
+    }
+
+    #pill.show {
+      opacity: 1;
+      transform: translate(-50%, -100%);
+    }
+
+    /* Cart veil & drawer */
+    .veil {
+      position: fixed;
+      inset: 0;
+      background: rgba(184, 80, 26, .18);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s ease;
+    }
+
+    body.cart-open .veil {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 92vw);
+      background: var(--paper);
+      z-index: 41;
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform .65s cubic-bezier(.3, 0, .15, 1);
+      box-shadow: -12px 0 40px rgba(63, 46, 18, .12);
+    }
+
+    body.cart-open .drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: 34px;
+      color: var(--head);
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+
+    .drawer-close {
+      position: fixed;
+      top: 24px;
+      right: 20px;
+      width: 36px;
+      height: 36px;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+
+    .cart-list {
+      flex: 1;
+      margin-top: 22px;
+      overflow-y: auto;
+    }
+
+    .cart-empty {
+      font-size: 15px;
+      color: var(--muted);
+      padding: 18px 0;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(63, 46, 18, .14);
+    }
+
+    .cart-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      background-size: 330% auto;
+      background-position: 50% 64%;
+      background-repeat: no-repeat;
+    }
+
+    .cart-name {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .04em;
+      color: var(--ink);
+    }
+
+    .cart-var {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cart-price {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .cart-foot {
+      margin-top: auto;
+    }
+
+    .cart-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 16px 0;
+      color: var(--ink);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 99px;
+      background: var(--head);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Section 8: Small screens (<= 820px wide OR portrait) */
+    @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+      :root {
+        --u: calc(100vw / 430);
+      }
+
+      .nav {
+        padding: 16px 20px;
+      }
+
+      .wordmark {
+        font-size: 30px;
+      }
+
+      .cart-btn {
+        font-size: 14px;
+        gap: 8px;
+      }
+
+      .cart-count {
+        height: 24px;
+        min-width: 24px;
+        padding: 0 7px;
+        font-size: 12px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+      }
+
+      .copy {
+        font-size: 15px;
+      }
+
+      .hero-top,
+      .beat-top {
+        top: 72px;
+        width: calc(100vw - 40px);
+      }
+
+      .hero-head,
+      .title {
+        font-size: min(19vw, 104px);
+        bottom: max(28px, 4vh);
+      }
+
+      .title.sm {
+        font-size: min(11vw, 64px);
+      }
+
+      .sm-br {
+        display: inline;
+      }
+
+      .scroll-badge {
+        left: auto;
+        right: 18px;
+        bottom: auto;
+        top: calc(100vh - max(28px, 4vh) - 2 * min(19vw, 104px) - 110px);
+        width: 92px;
+        height: 92px;
+      }
+
+      .badge-dot {
+        width: 40px;
+        height: 40px;
+      }
+
+      .price {
+        top: auto;
+        right: 20px;
+        bottom: calc(max(28px, 4vh) + min(19vw, 104px) + 22px);
+      }
+
+      .price .num {
+        font-size: 30px;
+      }
+
+      .price .sub {
+        font-size: 11px;
+      }
+
+      .swatches {
+        left: auto;
+        right: 20px;
+        top: auto;
+        bottom: calc(max(28px, 4vh) + min(19vw, 104px) + 22px + 92px);
+        transform: none;
+        flex-direction: row;
+        gap: 12px;
+      }
+
+      .swatch {
+        width: 28px;
+        height: 28px;
+      }
+
+      .swatch::after {
+        inset: -5px;
+      }
+
+      .add {
+        right: auto;
+        left: 20px;
+        bottom: calc(max(28px, 4vh) + min(19vw, 104px) + 22px);
+        width: 60px;
+        height: 60px;
+        font-size: 11px;
+      }
+
+      #pill {
+        font-size: 11px;
+        padding: 5px 11px;
+      }
+    }
+
+    /* Section 9: Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .hero-head .line span {
+        transform: translateY(0) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="story">
+    <div id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+
+      <header class="nav">
+        <a href="./" class="wordmark">STACKS</a>
+        <button type="button" class="cart-btn" id="open-cart" aria-label="Open cart">
+          <span>CART</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </header>
+
+      <!-- Beat 0: Hero -->
+      <div class="beat on" data-beat="hero">
+        <div class="hero-top">
+          <div class="eyebrow fx">STACKS · BUTTERMILK PANCAKES</div>
+          <p class="copy fx d1">
+            Two thick buttermilk rounds, slow-cooked on cast iron. Pour on the honey, sit back, stay a while.
+          </p>
+        </div>
+
+        <h1 class="big hero-head" aria-label="Hard to say no to.">
+          <span class="line"><span>HARD TO</span></span>
+          <span class="line"><span>SAY NO TO.</span></span>
+        </h1>
+
+        <button type="button" class="scroll-badge fx d2" id="scroll-down" aria-label="Scroll down">
+          <svg class="badge-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <path id="badge-circle" d="M 60,60 m -47,0 a 47,47 0 1,1 94,0 a 47,47 0 1,1 -94,0" />
+            </defs>
+            <text>
+              <textPath href="#badge-circle" startOffset="0%">
+                ONE MORE BITE · SCROLL · ONE MORE BITE · SCROLL ·
+              </textPath>
+            </text>
+          </svg>
+          <span class="badge-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <polyline points="6 13 12 19 18 13" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Beat 2: YOUR TURN -->
+      <div class="beat" data-beat="turn">
+        <h2 class="big title fx">YOUR TURN.</h2>
+      </div>
+
+      <!-- Beat 3: STACKS TWO -->
+      <div class="beat" data-beat="two">
+        <div class="beat-top">
+          <div class="eyebrow fx">STACKS · THE DOUBLE</div>
+          <p class="copy fx d1">
+            Two buttermilk rounds, butter on top. Pick a syrup and watch it soak right through.
+          </p>
+        </div>
+
+        <div class="price fx d1">
+          <div class="num">€12.90</div>
+          <div class="sub">PER STACK · SERVES ONE</div>
+        </div>
+
+        <div class="swatches fx d2" role="group" aria-label="Syrup">
+          <button type="button" class="swatch" data-syrup="honey" style="background:#F2C13F" aria-label="Honey" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-syrup="vanilla" style="background:#E9D9C6" aria-label="Vanilla cream" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-syrup="straw" style="background:#F4ACBB" aria-label="Strawberry" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-syrup="cocoa" style="background:#8D5433" aria-label="Cocoa maple" aria-pressed="false"></button>
+        </div>
+
+        <button type="button" class="add fx d3" data-add="two">ADD</button>
+        <h2 class="big title fx">STACKS TWO.</h2>
+      </div>
+
+      <!-- Beat 5: ONE MORE -->
+      <div class="beat" data-beat="more">
+        <div class="beat-top">
+          <div class="eyebrow fx">STACKS · THE TRIPLE</div>
+          <p class="copy fx d1">
+            A third round, dropped on warm. Same honey, more of it. No regrets, no leftovers.
+          </p>
+        </div>
+
+        <div class="price fx d1">
+          <div class="num">€16.40</div>
+          <div class="sub">PER STACK · SERVES ONE, BARELY</div>
+        </div>
+
+        <button type="button" class="hotspot fx d2" data-band="0" aria-label="Top pancake">
+          <span class="h-dot"></span>
+        </button>
+        <button type="button" class="hotspot fx d2" data-band="1" aria-label="Middle pancake">
+          <span class="h-dot"></span>
+        </button>
+        <button type="button" class="hotspot fx d2" data-band="2" aria-label="Bottom pancake">
+          <span class="h-dot"></span>
+        </button>
+
+        <div id="pill" aria-hidden="true"></div>
+
+        <button type="button" class="add fx d3" data-add="more">ADD</button>
+        <h2 class="big title fx">ONE MORE.</h2>
+      </div>
+
+      <!-- Beat 7: TOLD YOU -->
+      <div class="beat" data-beat="told">
+        <div class="price fx d1">
+          <div class="num">€16.40</div>
+          <div class="sub">PER STACK · SERVES ONE, BARELY</div>
+        </div>
+
+        <button type="button" class="add fx d2" data-add="told">ADD</button>
+        <h2 class="big title sm fx">
+          TOLD YOU.<br class="sm-br" /> HARD TO SAY NO TO.
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Veil & Drawer -->
+  <div class="veil" id="veil"></div>
+  <aside class="drawer" id="drawer" aria-label="Cart">
+    <div class="drawer-head">
+      <div class="drawer-title">CART</div>
+      <button type="button" class="drawer-close" id="close-cart" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-list" id="cart-list">
+      <div class="cart-empty">Nothing on the plate yet.</div>
+    </div>
+    <div class="cart-foot">
+      <div class="cart-total">
+        <span>TOTAL</span>
+        <span id="cart-total">€0.00</span>
+      </div>
+      <button type="button" class="checkout-btn" id="checkout-btn">CHECKOUT</button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      const STILLS_URLS = {
+        hero: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064826_180e5be9-7b69-4397-b0bd-d42953e9bc8b.png&w=1920&q=85',
+        honey: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064900_a814f648-5361-4144-8702-5565b0a058fe.png&w=1920&q=85',
+        vanilla: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064938_9e351d09-258e-4b7c-bfef-c8ab63ce88c9.png&w=1920&q=85',
+        straw: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064942_0eb4000d-6ed7-41c4-87c4-7c9a757fc0c6.png&w=1920&q=85',
+        cocoa: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064946_f0d3ce72-1fae-423a-8000-889dd3cceae5.png&w=1920&q=85',
+        three: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_064950_55427a9a-006f-4ddd-a99f-02659141874a.png&w=1920&q=85',
+        seated: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_065031_edb169b4-37d5-4e4e-bb5f-94a23adad1b4.png&w=1920&q=85'
+      };
+
+      const CLIPS = [
+        {
+          id: 'c1',
+          url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_071946_40ed96f8-fbe7-46a9-96bd-b30b1275eb54.mp4',
+          lastFrame: 105,
+          startStill: 'hero',
+          endStill: 'honey'
+        },
+        {
+          id: 'c2',
+          url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_065031_63806a5c-4d8e-455c-b359-1b564cb85bdd.mp4',
+          lastFrame: 72,
+          startStill: 'honey',
+          endStill: 'three'
+        },
+        {
+          id: 'c3',
+          url: 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_065112_8bec2082-ad59-4ac7-9821-9ae353a54f5c.mp4',
+          lastFrame: 70,
+          startStill: 'three',
+          endStill: 'seated'
+        }
+      ];
+
+      const SEGS = [
+        { key: 'hero', len: 0.35 },
+        { key: 'c1', len: 2.6 },
+        { key: 'turn', len: 1.0 },
+        { key: 'two', len: 1.8 },
+        { key: 'c2', len: 1.5 },
+        { key: 'more', len: 1.8 },
+        { key: 'c3', len: 1.4 },
+        { key: 'told', len: 0.9 }
+      ];
+
+      let acc = 0;
+      const SEG_MAP = {};
+      for (const s of SEGS) {
+        s.start = acc;
+        acc += s.len;
+        s.end = acc;
+        SEG_MAP[s.key] = s;
+      }
+      const TOTAL = acc; // 11.35
+      document.documentElement.style.setProperty('--screens', String(TOTAL + 1));
+
+      const SYRUP_NAMES = {
+        honey: 'Honey',
+        vanilla: 'Vanilla cream',
+        straw: 'Strawberry',
+        cocoa: 'Cocoa maple'
+      };
+
+      const BANDS = [
+        { y0: 360, y1: 578, label: 'FRESH OFF THE GRIDDLE', dot: [1112, 470] },
+        { y0: 578, y1: 688, label: 'BUTTERMILK ROUND', dot: [770, 640] },
+        { y0: 688, y1: 800, label: 'HONEY SOAKED', dot: [1150, 752] }
+      ];
+
+      const BG_COLOR = '#FAF2D8';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const storyEl = document.getElementById('story');
+      const stageEl = document.getElementById('stage');
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const beatEls = Array.from(document.querySelectorAll('.beat'));
+      const swatchEls = Array.from(document.querySelectorAll('.swatch'));
+      const hotspotEls = Array.from(document.querySelectorAll('.hotspot'));
+      const pillEl = document.getElementById('pill');
+
+      // State
+      const stills = {};
+      const clipFrames = {
+        c1: new Array(106).fill(null),
+        c2: new Array(73).fill(null),
+        c3: new Array(71).fill(null)
+      };
+
+      let target = 0;
+      let shown = 0;
+      let currentBeat = 'hero';
+      let currentSyrup = 'honey';
+      let fromSyrup = 'honey';
+      let toSyrup = 'honey';
+      let dyeAnimating = false;
+      let dyeStart = 0;
+      let dyeSeed = 1.7;
+      let activeBand = -1;
+      let dimValue = 0;
+      let dirty = true;
+      let needsRectUpdate = true;
+
+      // Offscreen canvases for dye compositing
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d');
+      const compCanvas = document.createElement('canvas');
+      const compCtx = compCanvas.getContext('2d');
+
+      // Preload stills (hero first)
+      function loadStill(key, url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const done = () => {
+              stills[key] = img;
+              dirty = true;
+              resolve(img);
+            };
+            if (img.decode) img.decode().then(done).catch(done);
+            else done();
+          };
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      const failsafeTimer = setTimeout(() => {
+        if (!document.documentElement.classList.contains('loaded')) {
+          document.documentElement.classList.add('loaded');
+        }
+      }, 1800);
+
+      loadStill('hero', STILLS_URLS.hero).then(() => {
+        requestAnimationFrame(() => {
+          clearTimeout(failsafeTimer);
+          document.documentElement.classList.add('loaded');
+          dirty = true;
+        });
+      });
+
+      for (const [k, u] of Object.entries(STILLS_URLS)) {
+        if (k !== 'hero') loadStill(k, u);
+      }
+
+      // Sequential JPEG blob frame caching for smooth two-way scrubbing
+      async function cacheClip(clip) {
+        if (reduceMotion) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        let cw = Math.round(Math.max(window.innerWidth, window.innerHeight * (16 / 9)) * dpr);
+        cw = Math.max(854, Math.min(1280, cw));
+        if (window.innerWidth < 700) cw = Math.min(cw, 960);
+        const ch = Math.round(cw * 9 / 16);
+
+        const grabCanvas = document.createElement('canvas');
+        grabCanvas.width = cw;
+        grabCanvas.height = ch;
+        const grabCtx = grabCanvas.getContext('2d');
+
+        const slots = clipFrames[clip.id];
+        const totalSlots = clip.lastFrame + 1;
+
+        const video = document.createElement('video');
+        video.crossOrigin = 'anonymous';
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.src = clip.url;
+
+        await new Promise((res) => {
+          const onReady = () => res();
+          video.addEventListener('canplay', onReady, { once: true });
+          video.addEventListener('error', onReady, { once: true });
+          video.load();
+        });
+
+        if (video.readyState < 2) {
+          video.removeAttribute('src');
+          return;
+        }
+
+        function storeSlot(idx) {
+          if (idx < 0 || idx > clip.lastFrame || slots[idx]) return;
+          slots[idx] = 'pending';
+          try {
+            grabCtx.drawImage(video, 0, 0, cw, ch);
+            grabCanvas.toBlob((blob) => {
+              if (!blob) {
+                slots[idx] = null;
+                return;
+              }
+              const objUrl = URL.createObjectURL(blob);
+              const img = new Image();
+              img.onload = () => {
+                const commit = () => {
+                  slots[idx] = img;
+                  dirty = true;
+                };
+                if (img.decode) img.decode().then(commit).catch(commit);
+                else commit();
+              };
+              img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                slots[idx] = null;
+              };
+              img.src = objUrl;
+            }, 'image/jpeg', 0.88);
+          } catch {
+            slots[idx] = null;
+          }
+        }
+
+        if (typeof video.requestVideoFrameCallback === 'function') {
+          await new Promise((resolve) => {
+            let finished = false;
+            const finish = () => {
+              if (finished) return;
+              finished = true;
+              clearTimeout(safety);
+              video.pause();
+              resolve();
+            };
+            const safety = setTimeout(finish, 20000);
+            video.addEventListener('ended', finish, { once: true });
+
+            const onFrame = (_now, meta) => {
+              if (finished) return;
+              const n = Math.round(meta.mediaTime * 25);
+              if (n >= 0 && n <= clip.lastFrame) {
+                storeSlot(n);
+              }
+              if (meta.mediaTime * 25 >= clip.lastFrame + 0.5) {
+                finish();
+                return;
+              }
+              video.requestVideoFrameCallback(onFrame);
+            };
+
+            video.requestVideoFrameCallback(onFrame);
+            video.play().catch(finish);
+          });
+        } else {
+          video.pause();
+        }
+
+        // Fill pass: re-seek any empty slots sequentially
+        for (let n = 0; n < totalSlots; n++) {
+          if (slots[n]) continue;
+          await new Promise((res) => {
+            let done = false;
+            const onSeeked = () => {
+              if (done) return;
+              done = true;
+              clearTimeout(t);
+              storeSlot(n);
+              res();
+            };
+            const t = setTimeout(() => {
+              if (done) return;
+              done = true;
+              res();
+            }, 350);
+            video.addEventListener('seeked', onSeeked, { once: true });
+            video.currentTime = (n + 0.5) / 25;
+          });
+        }
+
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+
+      if (!reduceMotion) {
+        (async () => {
+          for (const clip of CLIPS) {
+            await cacheClip(clip);
+          }
+        })();
+      }
+
+      // Compute placement rectangle R in CSS pixels
+      let lastR = { rx: 0, ry: 0, rw: 1440, rh: 900, W: 1440, H: 900, dpr: 1 };
+
+      function computeR() {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(W * dpr);
+        const th = Math.round(H * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        let rx, ry, rw, rh;
+        if (W / H >= 1.15 && W > 820) {
+          const s = (0.92 * H) / 1080;
+          rw = 1920 * s;
+          rh = 1080 * s;
+          rx = (W - rw) / 2;
+          ry = (H - rh) / 2 - 0.035 * H;
+        } else {
+          const k = W < 600 ? 2.45 : 1.95;
+          const s = Math.min((W * k) / 1920, (H * 1.05) / 1080);
+          rw = 1920 * s;
+          rh = 1080 * s;
+          rx = (W - rw) / 2;
+          ry = (H - rh) / 2;
+        }
+
+        lastR = { rx, ry, rw, rh, W, H, dpr };
+        needsRectUpdate = false;
+        positionHotspots();
+      }
+
+      function positionHotspots() {
+        const { rx, ry, rw, rh } = lastR;
+        hotspotEls.forEach((btn) => {
+          const idx = Number(btn.dataset.band);
+          const band = BANDS[idx];
+          if (!band) return;
+          const sx = rx + (band.dot[0] / 1920) * rw;
+          const sy = ry + (band.dot[1] / 1080) * rh;
+          btn.style.left = sx + 'px';
+          btn.style.top = sy + 'px';
+        });
+
+        if (activeBand >= 0 && currentBeat === 'more') {
+          const b = BANDS[activeBand];
+          const px = rx + (962.5 / 1920) * rw;
+          const py = ry + ((b.y0 + 6) / 1080) * rh;
+          pillEl.style.left = px + 'px';
+          pillEl.style.top = py + 'px';
+          pillEl.textContent = b.label;
+          pillEl.classList.add('show');
+        } else {
+          pillEl.classList.remove('show');
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        needsRectUpdate = true;
+        dirty = true;
+      }, { passive: true });
+
+      function getDecoded(slots, idx) {
+        const img = slots[idx];
+        return img && img !== 'pending' ? img : null;
+      }
+
+      function findNearest(slots, idx) {
+        const exact = getDecoded(slots, idx);
+        if (exact) return exact;
+        for (let d = 1; d <= 11; d++) {
+          if (idx - d >= 0) {
+            const a = getDecoded(slots, idx - d);
+            if (a) return a;
+          }
+          if (idx + d < slots.length) {
+            const b = getDecoded(slots, idx + d);
+            if (b) return b;
+          }
+        }
+        return null;
+      }
+
+      function drawImageInR(source, alpha = 1) {
+        if (!source) return;
+        const { rx, ry, rw, rh } = lastR;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(source, rx, ry, rw, rh);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawClipFrame(clip, p) {
+        const { startStill, endStill, lastFrame, id } = clip;
+        if (reduceMotion) {
+          drawImageInR(stills[p < 0.5 ? startStill : endStill]);
+          return;
+        }
+
+        const slots = clipFrames[id];
+        const f = Math.max(0, Math.min(lastFrame, p * lastFrame));
+        const f0 = Math.floor(f);
+        const f1 = Math.min(lastFrame, f0 + 1);
+        const frac = f - f0;
+
+        const img0 = findNearest(slots, f0);
+        if (!img0) {
+          drawImageInR(stills[p < 0.5 ? startStill : endStill]);
+          return;
+        }
+
+        drawImageInR(img0, 1);
+        if (frac > 0.01 && f1 !== f0) {
+          const img1 = getDecoded(slots, f1);
+          if (img1) {
+            drawImageInR(img1, frac);
+          }
+        }
+      }
+
+      function drawDye(now) {
+        const { rx, ry, rw, rh } = lastR;
+        const fromImg = stills[fromSyrup] || stills.honey;
+        const toImg = stills[toSyrup] || stills.honey;
+
+        if (!dyeAnimating || reduceMotion) {
+          drawImageInR(toImg);
+          return;
+        }
+
+        const t = Math.min(1, Math.max(0, (now - dyeStart) / 760));
+        if (t >= 1) {
+          dyeAnimating = false;
+          fromSyrup = toSyrup;
+          drawImageInR(toImg);
+          return;
+        }
+
+        drawImageInR(fromImg);
+
+        const mw = Math.max(40, Math.round(rw / 3));
+        const mh = Math.max(30, Math.round(rh / 3));
+        if (maskCanvas.width !== mw || maskCanvas.height !== mh) {
+          maskCanvas.width = mw;
+          maskCanvas.height = mh;
+        }
+
+        const cw = Math.max(80, Math.round(rw));
+        const ch = Math.max(60, Math.round(rh));
+        if (compCanvas.width !== cw || compCanvas.height !== ch) {
+          compCanvas.width = cw;
+          compCanvas.height = ch;
+        }
+
+        // Organic 72-point polar blob mask centred at (50%, 60%)
+        maskCtx.clearRect(0, 0, mw, mh);
+        const blurPx = Math.max(2, 0.012 * mw);
+        maskCtx.save();
+        if ('filter' in maskCtx) maskCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
+        maskCtx.fillStyle = '#FFFFFF';
+        maskCtx.beginPath();
+
+        const e = t * (1.15 - 0.15 * t);
+        const baseR = 0.185 * mw * e;
+        const cx = 0.5 * mw;
+        const cy = 0.6 * mh;
+
+        for (let k = 0; k < 72; k++) {
+          const a = (k / 72) * Math.PI * 2;
+          const mult =
+            1 +
+            0.16 * Math.sin(5 * a + dyeSeed + 5 * t) +
+            0.09 * Math.sin(9 * a - 1.7 * dyeSeed - 3.4 * t) +
+            0.05 * Math.sin(14 * a + 0.6 * dyeSeed);
+          const rad = baseR * mult;
+          const px = cx + rad * 1.25 * Math.cos(a);
+          const py = cy + rad * 0.9 * Math.sin(a);
+          if (k === 0) maskCtx.moveTo(px, py);
+          else maskCtx.lineTo(px, py);
+        }
+        maskCtx.closePath();
+        maskCtx.fill();
+        maskCtx.restore();
+
+        // Composite "to" still masked by blob
+        if (toImg) {
+          compCtx.clearRect(0, 0, cw, ch);
+          compCtx.globalCompositeOperation = 'source-over';
+          compCtx.drawImage(toImg, 0, 0, cw, ch);
+          compCtx.globalCompositeOperation = 'destination-in';
+          compCtx.drawImage(maskCanvas, 0, 0, cw, ch);
+          compCtx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(compCanvas, rx, ry, rw, rh);
+        }
+      }
+
+      function featherEdges() {
+        const { rx, ry, rw, rh, W, H } = lastR;
+
+        if (rx > 0.5) {
+          const w = 0.2 * rw;
+          const g = ctx.createLinearGradient(rx, 0, rx + w, 0);
+          g.addColorStop(0, BG_COLOR);
+          g.addColorStop(1, 'rgba(250,242,216,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(rx - 1, ry, w + 1, rh);
+        }
+
+        if (rx + rw < W - 0.5) {
+          const w = 0.2 * rw;
+          const xRight = rx + rw;
+          const g = ctx.createLinearGradient(xRight, 0, xRight - w, 0);
+          g.addColorStop(0, BG_COLOR);
+          g.addColorStop(1, 'rgba(250,242,216,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(xRight - w, ry, w + 1, rh);
+        }
+
+        if (ry > 0.5) {
+          const h = 0.08 * rh;
+          const g = ctx.createLinearGradient(0, ry, 0, ry + h);
+          g.addColorStop(0, BG_COLOR);
+          g.addColorStop(1, 'rgba(250,242,216,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(rx, ry - 1, rw, h + 1);
+        }
+
+        if (ry + rh < H - 0.5) {
+          const h = 0.08 * rh;
+          const yBot = ry + rh;
+          const g = ctx.createLinearGradient(0, yBot, 0, yBot - h);
+          g.addColorStop(0, BG_COLOR);
+          g.addColorStop(1, 'rgba(250,242,216,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(rx, yBot - h, rw, h + 1);
+        }
+      }
+
+      function drawDimming() {
+        if (dimValue <= 0.005 || activeBand < 0) return;
+        const { rx, ry, rw, rh } = lastR;
+        const sx = (fx) => rx + (fx / 1920) * rw;
+        const sy = (fy) => ry + (fy / 1080) * rh;
+
+        const bx = sx(540);
+        const by = sy(330);
+        const bw = sx(1385) - bx;
+        const bh = sy(860) - by;
+
+        const band = BANDS[activeBand];
+        const hx = sx(680);
+        const hy = sy(band.y0);
+        const hw = sx(1245) - hx;
+        const hh = sy(band.y1) - hy;
+
+        ctx.save();
+        ctx.fillStyle = `rgba(250,242,216,${(0.55 * dimValue).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.rect(0, 0, lastR.W, lastR.H);
+        ctx.rect(hx, hy, hw, hh);
+        ctx.fill('evenodd');
+        ctx.restore();
+      }
+
+      function renderScene(now) {
+        if (needsRectUpdate) computeR();
+        const { W, H, dpr } = lastR;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = BG_COLOR;
+        ctx.fillRect(0, 0, W, H);
+
+        const s = shown;
+
+        if (s < SEG_MAP.c1.start) {
+          drawImageInR(stills.hero);
+        } else if (s < SEG_MAP.c1.end) {
+          const p = (s - SEG_MAP.c1.start) / SEG_MAP.c1.len;
+          drawClipFrame(CLIPS[0], p);
+        } else if (s < SEG_MAP.c2.start) {
+          if (currentSyrup !== 'honey' || dyeAnimating) {
+            drawDye(now);
+          } else {
+            drawImageInR(stills.honey);
+          }
+        } else if (s < SEG_MAP.c2.end) {
+          const p = (s - SEG_MAP.c2.start) / SEG_MAP.c2.len;
+          drawClipFrame(CLIPS[1], p);
+        } else if (s < SEG_MAP.c3.start) {
+          if (reduceMotion) {
+            drawImageInR(stills.three);
+          } else {
+            const held = getDecoded(clipFrames.c2, CLIPS[1].lastFrame);
+            drawImageInR(held || stills.three);
+          }
+        } else if (s < SEG_MAP.c3.end) {
+          const p = (s - SEG_MAP.c3.start) / SEG_MAP.c3.len;
+          drawClipFrame(CLIPS[2], p);
+        } else {
+          if (reduceMotion) {
+            drawImageInR(stills.seated);
+          } else {
+            const held = getDecoded(clipFrames.c3, CLIPS[2].lastFrame);
+            drawImageInR(held || stills.seated);
+          }
+        }
+
+        featherEdges();
+        drawDimming();
+      }
+
+      // Compute beat from target scroll position
+      function computeBeat(t) {
+        if (t < SEG_MAP.c1.start + 0.1 * SEG_MAP.c1.len) return 'hero';
+        if (t >= SEG_MAP.c1.end - 0.06 * SEG_MAP.c1.len && t < SEG_MAP.turn.end - 0.25 * SEG_MAP.turn.len) return 'turn';
+        if (t >= SEG_MAP.turn.end && t < SEG_MAP.c2.start + 0.08 * SEG_MAP.c2.len) return 'two';
+        if (t >= SEG_MAP.c2.end - 0.04 * SEG_MAP.c2.len && t < SEG_MAP.c3.start + 0.08 * SEG_MAP.c3.len) return 'more';
+        if (t >= SEG_MAP.c3.end - 0.08 * SEG_MAP.c3.len) return 'told';
+        return null;
+      }
+
+      function setBeatUI(next) {
+        if (next === currentBeat) return;
+        currentBeat = next;
+        beatEls.forEach((el) => {
+          el.classList.toggle('on', el.dataset.beat === next);
+        });
+        if (next !== 'more') {
+          activeBand = -1;
+          hotspotEls.forEach((h) => h.classList.remove('active'));
+          pillEl.classList.remove('show');
+        }
+        positionHotspots();
+      }
+
+      function resetSyrupToHoney() {
+        if (currentSyrup === 'honey' && !dyeAnimating) return;
+        currentSyrup = 'honey';
+        fromSyrup = 'honey';
+        toSyrup = 'honey';
+        dyeAnimating = false;
+        swatchEls.forEach((sw) => {
+          sw.setAttribute('aria-pressed', sw.dataset.syrup === 'honey' ? 'true' : 'false');
+        });
+        dirty = true;
+      }
+
+      // Scroll tracking
+      function updateTargetFromScroll() {
+        const rect = storyEl.getBoundingClientRect();
+        const scrollable = Math.max(1, storyEl.offsetHeight - window.innerHeight);
+        const norm = Math.max(0, Math.min(1, -rect.top / scrollable));
+        target = norm * TOTAL;
+        dirty = true;
+      }
+
+      window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+      updateTargetFromScroll();
+
+      // Swatch interactions (Beat 3)
+      swatchEls.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.syrup;
+          if (!next || next === currentSyrup) return;
+
+          if (dyeAnimating) {
+            const elapsedFrac = (performance.now() - dyeStart) / 760;
+            fromSyrup = elapsedFrac >= 0.5 ? toSyrup : fromSyrup;
+          } else {
+            fromSyrup = currentSyrup;
+          }
+
+          currentSyrup = next;
+          toSyrup = next;
+          swatchEls.forEach((sw) => {
+            sw.setAttribute('aria-pressed', sw.dataset.syrup === next ? 'true' : 'false');
+          });
+
+          if (reduceMotion) {
+            fromSyrup = next;
+            dyeAnimating = false;
+          } else {
+            dyeAnimating = true;
+            dyeStart = performance.now();
+            dyeSeed = Math.random() * Math.PI * 2;
+          }
+          dirty = true;
+        });
+      });
+
+      // Scroll badge -> smooth scroll to start of "turn"
+      document.getElementById('scroll-down').addEventListener('click', () => {
+        const scrollable = Math.max(1, storyEl.offsetHeight - window.innerHeight);
+        const top = (SEG_MAP.turn.start / TOTAL) * scrollable;
+        window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+
+      // Beat 5: Canvas band hover + Hotspot hover/tap
+      function setBand(idx) {
+        if (idx === activeBand) return;
+        activeBand = idx;
+        hotspotEls.forEach((h) => {
+          h.classList.toggle('active', Number(h.dataset.band) === idx);
+        });
+        positionHotspots();
+        dirty = true;
+      }
+
+      hotspotEls.forEach((btn) => {
+        const bIdx = Number(btn.dataset.band);
+        btn.addEventListener('mouseenter', () => setBand(bIdx));
+        btn.addEventListener('mouseleave', () => setBand(-1));
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setBand(activeBand === bIdx ? -1 : bIdx);
+        });
+      });
+
+      stageEl.addEventListener('mousemove', (e) => {
+        if (currentBeat !== 'more') return;
+        if (e.target.closest('.hotspot') || e.target.closest('.add')) return;
+        const { rx, ry, rw, rh } = lastR;
+        const fx = ((e.clientX - rx) / rw) * 1920;
+        const fy = ((e.clientY - ry) / rh) * 1080;
+
+        let found = -1;
+        if (fx >= 680 && fx <= 1245) {
+          for (let i = 0; i < BANDS.length; i++) {
+            if (fy >= BANDS[i].y0 && fy <= BANDS[i].y1) {
+              found = i;
+              break;
+            }
+          }
+        }
+        setBand(found);
+      });
+
+      stageEl.addEventListener('mouseleave', () => {
+        if (activeBand >= 0) setBand(-1);
+      });
+
+      // Cart logic
+      const cart = [];
+      const cartCountEl = document.getElementById('cart-count');
+      const cartListEl = document.getElementById('cart-list');
+      const cartTotalEl = document.getElementById('cart-total');
+
+      function openCart() {
+        document.body.classList.add('cart-open');
+      }
+
+      function closeCart() {
+        document.body.classList.remove('cart-open');
+      }
+
+      document.getElementById('open-cart').addEventListener('click', openCart);
+      document.getElementById('close-cart').addEventListener('click', closeCart);
+      document.getElementById('veil').addEventListener('click', closeCart);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCart();
+      });
+
+      function renderCart() {
+        cartCountEl.textContent = String(cart.length);
+        if (cart.length === 0) {
+          cartListEl.innerHTML = '<div class="cart-empty">Nothing on the plate yet.</div>';
+          cartTotalEl.textContent = '€0.00';
+          return;
+        }
+
+        let sum = 0;
+        cartListEl.innerHTML = cart
+          .map((item) => {
+            sum += item.price;
+            const thumbUrl = STILLS_URLS[item.thumb] || STILLS_URLS.honey;
+            return `
+              <div class="cart-row">
+                <div class="cart-thumb" style="background-image:url('${thumbUrl}')"></div>
+                <div>
+                  <div class="cart-name">${item.name}</div>
+                  <div class="cart-var">${item.variant}</div>
+                </div>
+                <div class="cart-price">€${item.price.toFixed(2)}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        cartTotalEl.textContent = `€${sum.toFixed(2)}`;
+      }
+
+      let bumpTimer = null;
+      function addToCart(sourceBeat) {
+        if (sourceBeat === 'two') {
+          cart.push({
+            name: 'STACKS TWO',
+            variant: `${SYRUP_NAMES[currentSyrup] || 'Honey'} · 2 rounds`,
+            price: 12.9,
+            thumb: currentSyrup
+          });
+        } else {
+          cart.push({
+            name: 'STACKS ONE MORE',
+            variant: 'Honey · 3 rounds',
+            price: 16.4,
+            thumb: 'three'
+          });
+        }
+
+        renderCart();
+        cartCountEl.classList.add('bump');
+        clearTimeout(bumpTimer);
+        bumpTimer = setTimeout(() => cartCountEl.classList.remove('bump'), 300);
+        openCart();
+      }
+
+      document.querySelectorAll('.add').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.add));
+      });
+
+      document.getElementById('checkout-btn').addEventListener('click', () => {
+        if (cart.length === 0) return;
+        const btn = document.getElementById('checkout-btn');
+        btn.textContent = 'ORDER PLACED ✓';
+        setTimeout(() => {
+          cart.length = 0;
+          renderCart();
+          btn.textContent = 'CHECKOUT';
+          closeCart();
+        }, 1200);
+      });
+
+      // Single rAF loop
+      let lastNow = performance.now();
+      function loop(now) {
+        const dt = Math.min(64, Math.max(0, now - lastNow));
+        lastNow = now;
+
+        // Smooth shown toward target
+        const diff = target - shown;
+        if (reduceMotion || Math.abs(diff) < 0.0005) {
+          if (shown !== target) {
+            shown = target;
+            dirty = true;
+          }
+        } else {
+          const factor = 1 - Math.exp(-dt / 150);
+          shown += diff * factor;
+          dirty = true;
+        }
+
+        // Beat toggles from target
+        setBeatUI(computeBeat(target));
+
+        // Reset syrup to honey when scrolling into c2
+        if (shown >= SEG_MAP.c2.start + 0.02) {
+          resetSyrupToHoney();
+        }
+
+        // Dimming animation toward target band
+        const dimTarget = currentBeat === 'more' && activeBand >= 0 ? 1 : 0;
+        if (Math.abs(dimTarget - dimValue) > 0.005) {
+          dimValue += (dimTarget - dimValue) * (reduceMotion ? 1 : 0.18);
+          dirty = true;
+        } else if (dimValue !== dimTarget) {
+          dimValue = dimTarget;
+          dirty = true;
+        }
+
+        if (dyeAnimating) dirty = true;
+
+        if (dirty) {
+          dirty = false;
+          renderScene(now);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      computeR();
+      renderScene(performance.now());
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
