@@ -268,7 +268,8 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
 
-    const scene = new THREE.Scene();
+    const cupScene = new THREE.Scene();
+    const fgScene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
     camera.position.set(0, 0.25, 5.2);
     camera.lookAt(0, -0.05, 0);
@@ -276,43 +277,53 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.65;
+    cupScene.environment = envRT.texture;
+    cupScene.environmentIntensity = 0.65;
 
     const hemi = new THREE.HemisphereLight('#FFF5E6', '#2B1409', 0.75);
-    scene.add(hemi);
+    cupScene.add(hemi);
     const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.25);
     keyLight.position.set(-2.5, 4, 5);
-    scene.add(keyLight);
+    cupScene.add(keyLight);
     const rimLight = new THREE.DirectionalLight('#FFD7A8', 0.65);
     rimLight.position.set(3.5, -1, 3);
-    scene.add(rimLight);
+    cupScene.add(rimLight);
 
-    // 3D Cupcake assembly (slightly tilted toward viewer so fluted skirt + frosting lid + pour read cleanly)
+    // Offscreen RenderTargets for silky 2D Metaball Glaze Cascade
+    const makeRT = (w: number, h: number) =>
+      new THREE.WebGLRenderTarget(Math.max(4, w), Math.max(4, h), {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
+    const baseRT = makeRT(700, 460);
+    const liqRT = makeRT(350, 230);
+
+    // 3D Cupcake assembly (smooth fluted wrapper, cocoa sponge crown, piped cream collar)
     const cupRoot = new THREE.Group();
-    cupRoot.rotation.x = 0.78;
-    cupRoot.position.y = 0.36;
-    scene.add(cupRoot);
+    cupRoot.rotation.x = 0.82;
+    cupRoot.position.y = 0.38;
+    cupScene.add(cupRoot);
 
-    const linerGeo = new THREE.CylinderGeometry(1.03, 0.72, 1.12, 48, 1, false);
+    const linerGeo = new THREE.CylinderGeometry(1.03, 0.72, 1.12, 88, 1, false);
     const pos = linerGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const vx = pos.getX(i), vz = pos.getZ(i);
       const rad = Math.hypot(vx, vz);
       if (rad > 0.1) {
         const ang = Math.atan2(vz, vx);
-        const sc = (rad + Math.cos(ang * 24) * 0.036) / rad;
+        const sc = (rad + Math.cos(ang * 24) * 0.026) / rad;
         pos.setX(i, vx * sc);
         pos.setZ(i, vz * sc);
       }
     }
     linerGeo.computeVertexNormals();
-    const linerMat = new THREE.MeshStandardMaterial({ color: '#C9894A', roughness: 0.44, metalness: 0.05 });
+    const linerMat = new THREE.MeshStandardMaterial({ color: '#C9894A', roughness: 0.42, metalness: 0.04 });
     const liner = new THREE.Mesh(linerGeo, linerMat);
     liner.position.y = -0.68;
     cupRoot.add(liner);
 
-    const spongeGeo = new THREE.SphereGeometry(0.99, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    const spongeGeo = new THREE.SphereGeometry(0.99, 48, 22, 0, Math.PI * 2, 0, Math.PI * 0.52);
     spongeGeo.scale(1, 0.2, 1);
     const sponge = new THREE.Mesh(
       spongeGeo,
@@ -321,23 +332,23 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
     sponge.position.y = -0.22;
     cupRoot.add(sponge);
 
-    const collarMat = new THREE.MeshStandardMaterial({ color: '#F2E6D5', roughness: 0.48 });
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.115, 18, 56), collarMat);
+    const collarMat = new THREE.MeshStandardMaterial({ color: '#F2E6D5', roughness: 0.44 });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.125, 24, 80), collarMat);
     collar.rotation.x = Math.PI * 0.5;
     collar.position.y = -0.04;
     cupRoot.add(collar);
 
     const frostTex = makeFrostingTopTexture();
-    const lidMat = new THREE.MeshStandardMaterial({ map: frostTex, roughness: 0.46 });
-    const lid = new THREE.Mesh(new THREE.CircleGeometry(0.96, 56), lidMat);
+    const lidMat = new THREE.MeshStandardMaterial({ map: frostTex, roughness: 0.44 });
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(0.96, 64), lidMat);
     lid.rotation.x = -Math.PI * 0.5;
     lid.position.y = 0.005;
     cupRoot.add(lid);
 
     const holeMat = new THREE.MeshBasicMaterial({ color: glazeRef.current.holeColor });
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.19, 32), holeMat);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.19, 36), holeMat);
     hole.rotation.x = -Math.PI * 0.5;
-    hole.position.y = 0.008;
+    hole.position.y = 0.009;
     hole.scale.setScalar(0.001);
     cupRoot.add(hole);
 
@@ -353,44 +364,143 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
       clearcoat: 0.65,
       side: THREE.DoubleSide,
     });
-    const stickGeo = new THREE.CylinderGeometry(0.105, 0.09, 1.3, 28, 1, true);
+    const stickGeo = new THREE.CylinderGeometry(0.095, 0.085, 1.3, 32, 1, true);
     stickGeo.translate(0, 0.65, 0);
     toolGroup.add(new THREE.Mesh(stickGeo, stickMat));
     toolGroup.position.set(0.32, 0.06, 0.04);
     toolGroup.rotation.z = -0.72;
     toolAxis.add(toolGroup);
 
-    // 3D Pouring Caramel Stream + Falling Glaze Droplets (screen space aligned in 3D)
-    const pourGroup = new THREE.Group();
-    scene.add(pourGroup);
-    const streamMat = new THREE.MeshStandardMaterial({
-      color: glazeRef.current.streamColor,
-      roughness: 0.18,
-      metalness: 0.05,
-    });
+    // Metaball Glaze Density Particle System (fuses cleanly into silky liquid stream!)
+    const MAX_GLAZE_PTS = 160;
+    const liqPositions = new Float32Array(MAX_GLAZE_PTS * 3);
+    const liqSizes = new Float32Array(MAX_GLAZE_PTS);
+    const liqGeo = new THREE.BufferGeometry();
+    liqGeo.setAttribute('position', new THREE.BufferAttribute(liqPositions, 3));
+    liqGeo.setAttribute('aSize', new THREE.BufferAttribute(liqSizes, 1));
 
-    interface PourDrop {
-      mesh: THREE.Mesh;
+    const liqScene = new THREE.Scene();
+    const orthoCam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
+    const liqPtMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uDpr: { value: 1 } },
+      vertexShader: `
+        attribute float aSize;
+        uniform float uDpr;
+        void main() {
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
+          gl_PointSize = aSize * uDpr;
+        }
+      `,
+      fragmentShader: `
+        void main() {
+          float r = length(gl_PointCoord - 0.5) * 2.0;
+          if (r > 1.0) discard;
+          float d = exp(-r * r * 3.1);
+          gl_FragColor = vec4(d, d, d, 1.0);
+        }
+      `,
+    });
+    const liqPoints = new THREE.Points(liqGeo, liqPtMat);
+    liqPoints.frustumCulled = false;
+    liqScene.add(liqPoints);
+
+    // Metaball Liquid Composite Pass (Base 3D Cupcake + Silky Glaze Ribbon + Studio Gloss)
+    const compScene = new THREE.Scene();
+    const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const compMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uBase: { value: baseRT.texture },
+        uLiq: { value: liqRT.texture },
+        uGlazeCol: { value: new THREE.Color(glazeRef.current.streamColor) },
+        uShadowCol: { value: new THREE.Color(glazeRef.current.holeColor) },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uBase;
+        uniform sampler2D uLiq;
+        uniform vec3 uGlazeCol;
+        uniform vec3 uShadowCol;
+        varying vec2 vUv;
+        void main() {
+          vec4 base = texture2D(uBase, vUv);
+          float d = texture2D(uLiq, vUv).r;
+          float px = 0.0025;
+          float dR = texture2D(uLiq, vUv + vec2(px, 0.0)).r;
+          float dL = texture2D(uLiq, vUv - vec2(px, 0.0)).r;
+          float dU = texture2D(uLiq, vUv + vec2(0.0, px)).r;
+          float dD = texture2D(uLiq, vUv - vec2(0.0, px)).r;
+
+          float alpha = smoothstep(0.42, 0.48, d);
+          // Smooth meniscus bevel + specular highlight streak on viscous glaze
+          float rimL = clamp((d - dL) * 2.4, 0.0, 1.0);
+          float rimU = clamp((d - dU) * 1.6, 0.0, 1.0);
+          float depthGrad = smoothstep(0.42, 1.35, d);
+          float spec = smoothstep(0.55, 0.95, rimL * 0.75 + (1.0 - depthGrad) * 0.45) * 0.24;
+
+          vec3 liquid = mix(uShadowCol * 0.9 + uGlazeCol * 0.25, uGlazeCol, mix(0.62, 1.0, depthGrad));
+          liquid = mix(liquid, uGlazeCol * 1.18 + vec3(0.12, 0.09, 0.06), clamp(rimU * 0.55 + spec, 0.0, 0.45));
+
+          vec3 col = mix(base.rgb, liquid, alpha);
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    compScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compMat));
+
+    interface GlazeParticle {
       active: boolean;
       x: number;
       y: number;
+      vx: number;
       vy: number;
-      size: number;
-      isDark: boolean;
+      baseSize: number;
+      wobblePhase: number;
     }
-    const streamGeo = new THREE.SphereGeometry(0.13, 18, 14);
-    const darkDropMat = new THREE.MeshStandardMaterial({ color: '#2A1208', roughness: 0.15 });
-    const streamDrops: PourDrop[] = [];
-    for (let i = 0; i < 42; i++) {
-      const isDark = i % 5 === 0;
-      const m = new THREE.Mesh(streamGeo, isDark ? darkDropMat : streamMat);
-      m.visible = false;
-      pourGroup.add(m);
-      streamDrops.push({ mesh: m, active: false, x: 0, y: 0, vy: 0, size: 1, isDark });
+    const glazeParticles: GlazeParticle[] = Array.from({ length: MAX_GLAZE_PTS }, () => ({
+      active: false,
+      x: -2,
+      y: -2,
+      vx: 0,
+      vy: 0,
+      baseSize: 0,
+      wobblePhase: 0,
+    }));
+
+    // Glossy Dark Chocolate Pearls inside the Glaze (crisp textured sprites, zero polygon facets)
+    const toppingSheet = makeBakeryToppingsSheet();
+    interface StreamPearl {
+      sprite: THREE.Sprite;
+      active: boolean;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+    }
+    const streamPearls: StreamPearl[] = [];
+    const pearlTex = toppingSheet.clone();
+    pearlTex.needsUpdate = true;
+    pearlTex.repeat.set(0.5, 0.5);
+    pearlTex.offset.set(0, 0.5); // Dark chocolate sphere quadrant
+    for (let i = 0; i < 14; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pearlTex, transparent: true }));
+      sp.visible = false;
+      sp.position.z = 1.08;
+      fgScene.add(sp);
+      streamPearls.push({ sprite: sp, active: false, x: 0, y: 0, vx: 0, vy: 0 });
     }
 
     // Interactive Falling Bakery Toppings (circle collisions inside canvas)
-    const toppingSheet = makeBakeryToppingsSheet();
     interface ToppingItem {
       sprite: THREE.Sprite;
       active: boolean;
@@ -413,7 +523,7 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
       const sp = new THREE.Sprite(mat);
       sp.visible = false;
       sp.position.z = 1.15;
-      scene.add(sp);
+      fgScene.add(sp);
       toppings.push({
         sprite: sp,
         active: false,
@@ -430,8 +540,12 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
     let pourState: 'idle' | 'plunging' | 'pouring' = 'idle';
     let plungeElapsed = 0;
     let streamSpawnAcc = 0;
+    let pearlSpawnAcc = 0;
     let pointerX = 0;
     let pointerY = 0;
+    let stageW = 700;
+    let stageH = 460;
+    const holeWorldPos = new THREE.Vector3();
 
     const triggerPour = () => {
       if (pourState === 'idle') {
@@ -439,7 +553,6 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
         plungeElapsed = 0;
         setIsPoured(true);
       } else {
-        // Extra splash of glaze + toppings!
         rainToppings(0, 0.9);
       }
     };
@@ -451,9 +564,17 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
       toolGroup.visible = true;
       toolGroup.position.set(0.32, 0.06, 0.04);
       toolGroup.rotation.z = -0.72;
-      streamDrops.forEach((d) => {
-        d.active = false;
-        d.mesh.visible = false;
+      glazeParticles.forEach((p, idx) => {
+        p.active = false;
+        liqPositions[idx * 3] = -2;
+        liqPositions[idx * 3 + 1] = -2;
+        liqSizes[idx] = 0;
+      });
+      liqGeo.attributes.position.needsUpdate = true;
+      liqGeo.attributes.aSize.needsUpdate = true;
+      streamPearls.forEach((p) => {
+        p.active = false;
+        p.sprite.visible = false;
       });
       toppings.forEach((t) => {
         t.active = false;
@@ -488,11 +609,16 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
 
     const handleResize = () => {
       if (!host) return;
-      const w = Math.max(200, host.clientWidth);
-      const h = Math.max(200, host.clientHeight);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
+      stageW = Math.max(200, host.clientWidth);
+      stageH = Math.max(200, host.clientHeight);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(stageW, stageH, false);
+      camera.aspect = stageW / stageH;
       camera.updateProjectionMatrix();
+      baseRT.setSize(Math.round(stageW * dpr), Math.round(stageH * dpr));
+      liqRT.setSize(Math.max(64, Math.round(stageW * 0.55)), Math.max(64, Math.round(stageH * 0.55)));
+      liqPtMat.uniforms.uDpr.value = 0.55;
     };
     handleResize();
 
@@ -527,12 +653,13 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
       prev = now;
 
       // Keep shader colors aligned to selected glaze
-      streamMat.color.lerp(new THREE.Color(glazeRef.current.streamColor), 0.14);
+      compMat.uniforms.uGlazeCol.value.lerp(new THREE.Color(glazeRef.current.streamColor), 0.14);
+      compMat.uniforms.uShadowCol.value.lerp(new THREE.Color(glazeRef.current.holeColor), 0.14);
       holeMat.color.lerp(new THREE.Color(glazeRef.current.holeColor), 0.14);
 
       // Gentle cursor tilt on cupcake
       cupRoot.rotation.y += (pointerX * 0.22 - cupRoot.rotation.y) * 0.06;
-      cupRoot.rotation.x += (0.78 - pointerY * 0.1 - cupRoot.rotation.x) * 0.06;
+      cupRoot.rotation.x += (0.82 - pointerY * 0.08 - cupRoot.rotation.x) * 0.06;
 
       if (pourState === 'plunging') {
         plungeElapsed += dt;
@@ -554,42 +681,86 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
         }
       }
 
+      // Project molten glaze hole coordinates cleanly into normalized UV space [0..1]
+      cupScene.updateMatrixWorld();
+      hole.getWorldPosition(holeWorldPos);
+      holeWorldPos.project(camera);
+      const holeUvX = (holeWorldPos.x + 1) * 0.5;
+      const holeUvY = (holeWorldPos.y + 1) * 0.5;
+
       if (pourState === 'pouring') {
         hole.scale.setScalar(1);
-        streamSpawnAcc += dt * 24;
+        streamSpawnAcc += dt * 42;
         while (streamSpawnAcc >= 1) {
           streamSpawnAcc -= 1;
-          const idle = streamDrops.find((d) => !d.active);
+          const idle = glazeParticles.find((d) => !d.active);
           if (idle) {
             idle.active = true;
-            idle.x = (Math.random() - 0.5) * (idle.isDark ? 0.18 : 0.14);
-            idle.y = 0.34;
-            idle.vy = -0.9 - Math.random() * 0.5;
-            idle.size = idle.isDark ? 0.42 + Math.random() * 0.24 : 0.85 + Math.random() * 0.65;
-            idle.mesh.visible = true;
+            idle.x = holeUvX + (Math.random() - 0.5) * 0.015;
+            idle.y = holeUvY;
+            idle.vx = (Math.random() - 0.5) * 0.025;
+            idle.vy = -0.34 - Math.random() * 0.14;
+            idle.baseSize = Math.min(stageW, stageH) * (0.20 + Math.random() * 0.08);
+            idle.wobblePhase = Math.random() * Math.PI * 2;
+          }
+        }
+
+        pearlSpawnAcc += dt * 4.5;
+        while (pearlSpawnAcc >= 1) {
+          pearlSpawnAcc -= 1;
+          const idleP = streamPearls.find((p) => !p.active);
+          if (idleP) {
+            idleP.active = true;
+            idleP.x = (Math.random() - 0.5) * 0.24;
+            idleP.y = 0.34;
+            idleP.vx = (Math.random() - 0.5) * 0.16;
+            idleP.vy = -1.05 - Math.random() * 0.45;
+            const s = 0.11 + Math.random() * 0.07;
+            idleP.sprite.scale.setScalar(s);
+            idleP.sprite.visible = true;
           }
         }
       }
 
-      // Update pouring stream blobs
-      for (const d of streamDrops) {
-        if (!d.active) continue;
-        d.vy -= 1.85 * dt;
-        d.y += d.vy * dt;
-        const widen = 1 + Math.max(0, 0.34 - d.y) * 0.45;
-        d.mesh.position.set(d.x * widen, d.y, d.isDark ? 0.55 : 0.48);
-        d.mesh.scale.set(
-          d.size * (d.isDark ? 1 : 0.9 + Math.max(0, 0.34 - d.y) * 0.5),
-          d.size * (d.isDark ? 1 : 1.35),
-          d.size * 0.8
-        );
-        if (d.y < -1.55) {
-          d.active = false;
-          d.mesh.visible = false;
+      // Update silky metaball glaze cascade particles
+      let liqDirty = false;
+      for (let i = 0; i < MAX_GLAZE_PTS; i++) {
+        const p = glazeParticles[i];
+        if (!p.active) continue;
+        liqDirty = true;
+        p.vy -= 0.38 * dt;
+        p.x += (p.vx + Math.sin(now * 0.004 + p.wobblePhase) * 0.022) * dt;
+        p.y += p.vy * dt;
+        const fallen = Math.max(0, holeUvY - p.y);
+        liqPositions[i * 3] = p.x;
+        liqPositions[i * 3 + 1] = p.y;
+        liqSizes[i] = p.baseSize * (1 + fallen * 0.72);
+        if (p.y < -0.15) {
+          p.active = false;
+          liqPositions[i * 3] = -2;
+          liqPositions[i * 3 + 1] = -2;
+          liqSizes[i] = 0;
+        }
+      }
+      if (liqDirty) {
+        liqGeo.attributes.position.needsUpdate = true;
+        liqGeo.attributes.aSize.needsUpdate = true;
+      }
+
+      // Update chocolate drops inside glaze stream
+      for (const sp of streamPearls) {
+        if (!sp.active) continue;
+        sp.vy -= 1.6 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.sprite.position.set(sp.x, sp.y, 1.08);
+        if (sp.y < -1.55) {
+          sp.active = false;
+          sp.sprite.visible = false;
         }
       }
 
-      // Update toppings physics (floor at y = -1.18)
+      // Update toppings physics (floor at y = -1.16)
       const floorY = -1.16;
       const wallX = 1.65;
       for (let i = 0; i < toppings.length; i++) {
@@ -629,7 +800,30 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
         (a.sprite.material as THREE.SpriteMaterial).rotation = a.rot;
       }
 
-      renderer.render(scene, camera);
+      // 4-Pass Seamless Render:
+      // 1) 3D Cupcake into baseRT
+      renderer.autoClear = true;
+      renderer.setClearColor(0x150803, 1);
+      renderer.setRenderTarget(baseRT);
+      renderer.clear();
+      renderer.render(cupScene, camera);
+
+      // 2) Metaball Liquid Density Field into liqRT
+      renderer.setClearColor(0x000000, 1);
+      renderer.setRenderTarget(liqRT);
+      renderer.clear();
+      renderer.render(liqScene, orthoCam);
+
+      // 3) Smooth Metaball Composite to Screen
+      renderer.setRenderTarget(null);
+      renderer.clear();
+      renderer.render(compScene, fsCam);
+
+      // 4) Glossy Chocolate Pearls & Bakery Toppings Sprites Overlay
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(fgScene, camera);
+      renderer.autoClear = true;
     };
 
     rafId = requestAnimationFrame(animate);
@@ -640,6 +834,8 @@ export const CupcakeAtelierShowcase: React.FC<CupcakeAtelierShowcaseProps> = ({
       ro.disconnect();
       io.disconnect();
       host.removeEventListener('pointermove', onPointerMove);
+      baseRT.dispose();
+      liqRT.dispose();
       envRT.dispose();
       pmrem.dispose();
       roomEnv.dispose();
