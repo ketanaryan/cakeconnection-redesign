@@ -16,6 +16,10 @@ const CupcakeAtelierShowcase = lazy(() =>
     default: m.CupcakeAtelierShowcase,
   }))
 );
+const ExplodedCakeShowcase = lazy(() =>
+  import('./components/ExplodedCakeShowcase').then((m) => ({ default: m.ExplodedCakeShowcase }))
+);
+const SIGNATURE_LAYER_CAKE = CAKE_PRODUCTS.find((p) => p.id === 'signature-five-layer-raspberry')!;
 const StacksPancakeShowcase = lazy(() =>
   import('./components/StacksPancakeShowcase').then((m) => ({
     default: m.StacksPancakeShowcase,
@@ -208,6 +212,18 @@ export const App: React.FC = () => {
           featuredCakes={CAKE_PRODUCTS}
           onOrderCake={(cake, weight) => handleAddToCart(cake, weight)}
         />
+
+        {/* 1.5 Scroll-Scrubbed Exploded Signature Cake (layer-by-layer deconstruction) */}
+        <SectionBoundary name="ExplodedCake">
+          <Suspense fallback={<div className="h-svh bg-[#ECE0C9]" />}>
+            <ExplodedCakeShowcase
+              topInset={64}
+              pageColor="#FDFBF7"
+              onCustomize={() => setQuickViewCake(SIGNATURE_LAYER_CAKE)}
+              onOrder={() => handleAddToCart(SIGNATURE_LAYER_CAKE, SIGNATURE_LAYER_CAKE.weights[1].weight)}
+            />
+          </Suspense>
+        </SectionBoundary>
 
         {/* 2. Pinned Horizontal Scroll-Driven Flavour Showcase */}
         <FlavourScrollShowcase
