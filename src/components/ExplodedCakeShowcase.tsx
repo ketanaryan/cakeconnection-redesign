@@ -118,6 +118,7 @@ function anchorsAt(designFrame: number): number[] {
 
 interface ExplodedCakeShowcaseProps {
   framesPath?: string;
+  eager?: boolean;
   onCustomize?: () => void;
   onOrder?: () => void;
   /** Height (px) of a sticky site header overlapping the stage, so nothing hides under it. */
@@ -131,6 +132,7 @@ interface ExplodedCakeShowcaseProps {
 
 export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
   framesPath = '/frames',
+  eager = false,
   onCustomize,
   onOrder,
   topInset = 0,
@@ -251,6 +253,7 @@ export const ExplodedCakeShowcase: React.FC<ExplodedCakeShowcaseProps> = ({
       if (hudRef.current)
         hudRef.current.style.transform = `translate3d(${(-L.parX * 4).toFixed(2)}px, ${(-L.parY * 4).toFixed(2)}px, 0)`;
     },
+    eager,
   });
 
   useEffect(() => {
